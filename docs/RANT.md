@@ -24,7 +24,7 @@ Rant 用 Tauri 承载 React 界面，后台沿用 Antumi 的 Node.js core、daem
 
 ### 跟进上游
 
-Rant 以 `e61f3126` 为基准，core 的 `rpc/`、`bootstrap/` 拆分与上游的 `rpc-handlers.ts`、`main.ts` 结构不同。Rant 的工作分支是 `rant`；`main` 跟随 `upstream/main`，`upstream` 指向本机 Antumi 仓库，push 已禁用。新的 Rant remote 建好后用 `git remote add origin <地址>`，再把 `rant` 推上去。
+Rant 以 `e61f3126` 为基准，core 的 `rpc/`、`bootstrap/` 拆分与上游的 `rpc-handlers.ts`、`main.ts` 结构不同。Rant 的工作分支是 `rant`，远端 `origin` 是 [silenzio111/rant](https://github.com/silenzio111/rant)，默认分支也是 `rant`。`main` 跟随 `upstream/main`，`upstream` 指向 Antumi 仓库，push 已禁用。
 
 跟进上游时先 fetch `upstream/main`，在 `rant` 分支上 rebase 或合并，再重放本地改动；不要把 Rant 的提交推回上游。协议版本、daemon 线路和 `pnpm-lock.yaml` 以本仓库为准。
 

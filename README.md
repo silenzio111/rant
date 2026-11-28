@@ -2,15 +2,15 @@
 
 # Rant
 
-Rant 基于 Antumi，桌面版使用 Tauri，目前支持 Apple 芯片和 Intel Mac。下文的 Antumi 下载和演示属于上游项目。Rant 的构建、安装和功能范围见 [桌面端说明](docs/RANT.md)。
+Rant 基于 Antumi，桌面版使用 Tauri，目前支持 Apple 芯片和 Intel Mac。代码在 [silenzio111/rant](https://github.com/silenzio111/rant)；下文的 Antumi 下载和演示属于上游项目。Rant 的构建、安装和功能范围见 [桌面端说明](docs/RANT.md)。
 
 **让已经装好的 Claude Code、Codex 等 Agent 自动排查 bug、替你在群里答疑、几个一起把活做完。**
 
-[![Release](https://img.shields.io/github/v/release/flyhero/antumi?include_prereleases&label=release&color=blue)](https://github.com/flyhero/antumi/releases)
-[![Downloads](https://img.shields.io/github/downloads/flyhero/antumi/total?color=blue)](https://github.com/flyhero/antumi/releases)
+[![Release](https://img.shields.io/github/v/release/flyhero/antumi?include_prereleases&label=upstream&color=blue)](https://github.com/flyhero/antumi/releases)
+[![Downloads](https://img.shields.io/github/downloads/flyhero/antumi/total?label=upstream%20downloads&color=blue)](https://github.com/flyhero/antumi/releases)
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
 [![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)](docs/MOBILE.md)
-[![License](https://img.shields.io/github/license/flyhero/antumi?color=lightgrey)](LICENSE)
+[![License](https://img.shields.io/github/license/silenzio111/rant?color=lightgrey)](LICENSE)
 
 [上游 Antumi 下载](https://github.com/flyhero/antumi/releases) · [三分钟开始](#三分钟开始) · [主要能力](#主要能力) · [支持的 Agent](#支持的-agent) · [文档](#文档)
 
@@ -112,18 +112,17 @@ GitHub、Jira、Linear、禅道的新 issue 一同步进来，Rant 就自动开�
 需要 Apple 芯片或 Intel Mac、Node ≥ 22.13、pnpm 12、Rust 和 Xcode Command Line Tools。
 
 ```bash
-# 在 Rant 仓库根目录
+git clone https://github.com/silenzio111/rant.git
+cd rant
 pnpm install
 pnpm dev
 ```
 
-手动试用时用测试目录，避免碰到自己的真实数据：
+开发版默认使用独立的 `~/.rant-dev`，不会连接正式数据。也可以显式指定：
 
 ```bash
-pnpm dev
+ANTUMI_HOME=~/.rant-dev pnpm dev
 ```
-
-开发版默认使用独立的 `~/.rant-dev`，不会连接正式数据。
 
 `pnpm dev` 启动 Tauri 桌面端及 Rant 的 Node.js 后端。支持 Apple 芯片和 Intel Mac。`pnpm build` 构建界面、后台和桌面壳，`pnpm dist:mac` 生成自带 Node.js 的 `.app` 和 `.dmg`。产物在 `packages/desktop-tauri/src-tauri/target/release/bundle/`，步骤见[发版与打包](docs/RELEASING.md)。
 
@@ -191,7 +190,7 @@ pnpm dev
 
   <img src="docs/assets/wechat-group.jpg" alt="Antumi 微信交流群" width="200" />
 
-- **Issues**：用下来哪里别扭、想接哪个 Agent，欢迎提 [issue](https://github.com/flyhero/antumi/issues)。
+- **Issues**：用下来哪里别扭、想接哪个 Agent，欢迎提 [issue](https://github.com/silenzio111/rant/issues)。
 - **LINUX DO**：感谢 [LINUX DO](https://linux.do) 社区的支持。
 - **V2EX**：感谢 [V2EX](https://www.v2ex.com) 社区的支持。
 

@@ -2,15 +2,15 @@
 
 # Rant
 
-Rant is based on Antumi and uses Tauri on Apple silicon and Intel Macs. The Antumi downloads and demos below are from the upstream project. See the [Rant desktop notes](docs/RANT.md) for build instructions and supported features.
+Rant is based on Antumi and uses Tauri on Apple silicon and Intel Macs. The code is at [silenzio111/rant](https://github.com/silenzio111/rant); the Antumi downloads and demos below are from the upstream project. See the [Rant desktop notes](docs/RANT.md) for build instructions and supported features.
 
 **Put the Claude Code, Codex and other agents you already have to work: investigating bugs, answering your colleagues in chat, and building together.**
 
-[![Release](https://img.shields.io/github/v/release/flyhero/antumi?include_prereleases&label=release&color=blue)](https://github.com/flyhero/antumi/releases)
-[![Downloads](https://img.shields.io/github/downloads/flyhero/antumi/total?color=blue)](https://github.com/flyhero/antumi/releases)
+[![Release](https://img.shields.io/github/v/release/flyhero/antumi?include_prereleases&label=upstream&color=blue)](https://github.com/flyhero/antumi/releases)
+[![Downloads](https://img.shields.io/github/downloads/flyhero/antumi/total?label=upstream%20downloads&color=blue)](https://github.com/flyhero/antumi/releases)
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
 [![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)](docs/MOBILE.md)
-[![License](https://img.shields.io/github/license/flyhero/antumi?color=lightgrey)](LICENSE)
+[![License](https://img.shields.io/github/license/silenzio111/rant?color=lightgrey)](LICENSE)
 
 [Upstream Antumi download](https://github.com/flyhero/antumi/releases) · [Start in three minutes](#start-in-three-minutes) · [Highlights](#highlights) · [Supported agents](#supported-agents) · [Docs](#docs)
 
@@ -112,18 +112,17 @@ Open Rant from Applications and choose Allow when it first requests notification
 Building from source requires an Apple silicon or Intel Mac, Node ≥ 22.13, pnpm 12, Rust, and the Xcode Command Line Tools. The packaged app includes Node.
 
 ```bash
-# in the Rant repository root
+git clone https://github.com/silenzio111/rant.git
+cd rant
 pnpm install
 pnpm dev
 ```
 
-For a hands-on try, use a separate home so your real data stays untouched:
+The development build uses `~/.rant-dev` by default and never connects to production data. You can also set it explicitly:
 
 ```bash
-pnpm dev
+ANTUMI_HOME=~/.rant-dev pnpm dev
 ```
-
-The development build uses `~/.rant-dev` by default and never connects to production data.
 
 Run `pnpm dist:mac` to build the Apple silicon `.app` and `.dmg` in `packages/desktop-tauri/src-tauri/target/release/bundle/`. See [Releasing](docs/RELEASING.md).
 
@@ -191,7 +190,7 @@ Shortcuts you will use: <kbd>N</kbd> on the board to note a task, <kbd>⌘</kbd>
 
   <img src="docs/assets/wechat-group.jpg" alt="Antumi WeChat group" width="200" />
 
-- **Issues**: if something feels awkward, or you want another agent connected, open an [issue](https://github.com/flyhero/antumi/issues).
+- **Issues**: if something feels awkward, or you want another agent connected, open an [issue](https://github.com/silenzio111/rant/issues).
 - **LINUX DO**: thanks to the [LINUX DO](https://linux.do) community for their support.
 - **V2EX**: thanks to the [V2EX](https://www.v2ex.com) community for their support.
 
