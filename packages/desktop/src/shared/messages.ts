@@ -363,7 +363,7 @@ export const MESSAGES = {
   "ProjectColor.red": {"zh": "红色", "en": "Red"},
   "ProjectColor.pink": {"zh": "粉色", "en": "Pink"},
   "ProjectColor.purple": {"zh": "紫色", "en": "Purple"},
-  "MarkdownTheme.communityAvailable": {"zh": "以下主题由作者通过项目 PR 提交，审核后随 Antumi 版本发布，安装后可离线使用。", "en": "These themes are contributed by PR, reviewed, and included in Antumi releases. Installed themes work offline."},
+  "MarkdownTheme.communityAvailable": {"zh": "以下主题由作者通过项目 PR 提交，审核后随 Rant 版本发布，安装后可离线使用。", "en": "These themes are contributed by PR, reviewed, and included in Rant releases. Installed themes work offline."},
   "MarkdownTheme.contribute": {"zh": "提交社区主题", "en": "Contribute a theme"},
   "MarkdownTheme.update": {"zh": "更新并使用", "en": "Update and use"},
   "MarkdownTheme.useInstalled": {"zh": "使用已安装主题", "en": "Use installed theme"},
