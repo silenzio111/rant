@@ -142,8 +142,10 @@ export function fileUrl(path: string): string {
 // as well spares waiting for it, and answers with the tabs there are.
 export async function openFileInBrowser(path: string, conversationId: string): Promise<void> {
   showBrowserPanel(null)
-  const url = fileUrl(path)
   const tab = await perform(async (rpc) => {
+    const create = window.antumi?.browserPreviewCreate
+    const url = create ? await create(path, conversationId) : fileUrl(path)
+    if (typeof url !== 'string') return null
     const open = (await rpc.call('browser.watchAll', {})).find((each) => each.conversationId === conversationId && each.url === url)
     return open
       ? rpc.call('browser.userNavigate', { tabId: open.id, to: { history: 'reload' } })

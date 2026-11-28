@@ -67,8 +67,9 @@ export function sshTarget(host: SshHost, destination: string): LinuxTarget {
   return {
     run: (argv, options) => runOverSsh(host, destination, argv, options),
     spawn: (argv, options = {}) => spawnOverSsh(host, destination, argv, options.env),
-    launch(name, argv, env) {
-      void runOverSsh(host, destination, ['/bin/sh', '-c', LAUNCH_SCRIPT, 'sh', name, ...argv], { env })
+    async launch(name, argv, env) {
+      const result = await runOverSsh(host, destination, ['/bin/sh', '-c', LAUNCH_SCRIPT, 'sh', name, ...argv], { env })
+      if (result.code !== 0) throw new Error(`Could not start ${name} on ${destination}: ${said(result)}`)
     }
   }
 }

@@ -51,6 +51,7 @@ export function followRequestPopup(): void {
     root.style.setProperty('--notch-height', `${notch?.height ?? 0}px`)
     useGeometry.setState(geometry, true)
   })
+  window.antumi?.requestPopupReady?.()
 }
 
 // The card's chat does what the card cannot in the main window, where the whole of it is.

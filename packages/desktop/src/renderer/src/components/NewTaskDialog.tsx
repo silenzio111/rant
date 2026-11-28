@@ -167,7 +167,7 @@ export function NewTaskDialog() {
       <div className="modal-body new-task-body">
         <header className="new-task-header">
           <div className="new-task-breadcrumb">
-            <span>Antumi</span>
+            <span>Rant</span>
             <span className="new-task-breadcrumb-separator" aria-hidden="true">›</span>
             <h2 id={`${ids}-heading`}>{t('NewTaskDialog.createdManually')}</h2>
           </div>

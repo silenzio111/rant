@@ -4,7 +4,7 @@ import { ATTACHMENT_CHUNK_BYTES, IMAGE_MIME_TYPES, MAX_ATTACHMENT_BYTES } from '
 import { bytesToBase64 } from './base64'
 import { CLIPBOARD_TYPE, heldPastePath, isHeldPaste, pathTarget, placeTargets, type Mention, type MentionedText, type MentionTarget } from './chat-mentions'
 import { useCore } from './core-store'
-import { canPathFiles, pathForFile, putDropped } from './desktop-bridge'
+import { canPathFiles, filesHere, onNativeFileDrop, pathForFile, putDropped, putDroppedPath } from './desktop-bridge'
 import { t } from './i18n'
 
 // Past this many characters a paste goes to the agent as a file it reads rather than in the
@@ -133,6 +133,32 @@ export function useComposerFiles({ conversationId, cwd, input, setValue, addImag
   const onDragOver = (event: DragEvent) => {
     if ((images || mentions) && event.dataTransfer.types.includes('Files')) event.preventDefault()
   }
+
+  useLayoutEffect(() => {
+    const editor = input.current
+    const composer = editor?.dom.closest<HTMLElement>('.chat-input-card')
+    if (!editor || !composer || !mentions || readOnly) return
+    return onNativeFileDrop(composer, ({ paths, x, y }) => {
+      const entries = paths.filter(({ path, directory }) => !images || directory || !/\.(png|jpe?g|gif|webp)$/i.test(path))
+      if (entries.length === 0) return
+      if (!filesHere()) {
+        setPasting((count) => count + 1)
+        void Promise.all(entries.map(async ({ path, directory }) => {
+          const answer = await putDroppedPath(path)
+          if (!answer) return null
+          if ('path' in answer) return pathTarget(answer.path, directory ? 'directory' : 'file', cwd)
+          useCore.setState({ error: answer.error })
+          return null
+        })).then((targets) => {
+          setPasting((count) => count - 1)
+          if (input.current === editor) place(targets.filter((target) => target !== null), null)
+        })
+        return
+      }
+      place(entries.map(({ path, directory }) => pathTarget(path, directory ? 'directory' : 'file', cwd)),
+        editor.posAtCoords({ x, y }, false))
+    })
+  })
 
   // Whether anything was taken: what was not stays with the event it came in. A backend with no
   // path to this machine's files (a server) gets them put there first (docs/REMOTE.md), and they

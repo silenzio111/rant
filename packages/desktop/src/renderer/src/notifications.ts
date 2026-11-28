@@ -62,6 +62,7 @@ export function startNotifications(): void {
       setInboxTab(target.key)
     } else setRoutinesOpen(true, 'routines')
   })
+  window.antumi?.notificationReady?.()
 }
 
 // The quota advice already told of, kept across restarts so a relaunch does not tell it again.

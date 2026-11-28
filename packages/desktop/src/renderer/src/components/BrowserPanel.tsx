@@ -1,9 +1,9 @@
 import { localized, t, tr } from '../i18n'
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import type { BrowserTab, BrowserViewport } from '@antumi/protocol'
-import { ALL_TABS, openUserBrowserTab, selectBrowserTab, useBrowserTabs, useConversationAgents, useConversationNames, useWatchAllBrowser } from '../browser-state'
+import { ALL_TABS, focusBrowserTab, openUserBrowserTab, selectBrowserTab, useBrowserTabs, useConversationAgents, useConversationNames, useWatchAllBrowser } from '../browser-state'
 import { perform, useCore } from '../core-store'
-import { canShowNativeBrowser, onBrowserFocused, reportBrowserBounds, showNativeBrowserTab } from '../desktop-bridge'
+import { canShowNativeBrowser, onBrowserFocused, reportBrowserBounds, showNativeBrowserTab, usesSystemBrowserView } from '../desktop-bridge'
 import { BookmarksButton, BookmarkStar } from './BrowserBookmarks'
 import { ChatPicker } from './ChatPicker'
 import { AgentIcon, ArrowLeftIcon, ArrowRightIcon, CameraIcon, CloseIcon, CustomSizeIcon, FitPanelIcon, GlobeIcon, LaptopIcon, MonitorIcon, PhoneIcon, PlusIcon, RefreshIcon, TabletIcon } from './icons'
@@ -117,7 +117,8 @@ function NativeStage({ tab }: { tab: BrowserTab }) {
   useLayoutEffect(() => {
     const element = stage.current
     if (!element || !canShowNativeBrowser()) return
-    showNativeBrowserTab(tab.id)
+    const systemView = usesSystemBrowserView()
+    if (!systemView) showNativeBrowserTab(tab.id)
     let last = ''
     let handle = 0
     let until = 0
@@ -126,7 +127,8 @@ function NativeStage({ tab }: { tab: BrowserTab }) {
       const key = `${rect.x},${rect.y},${rect.width},${rect.height}`
       if (key === last) return false
       last = key
-      reportBrowserBounds(rect)
+      if (systemView) showNativeBrowserTab(tab.id, { x: rect.x, y: rect.y, width: rect.width, height: rect.height })
+      else reportBrowserBounds(rect)
       if (held) {
         const scale = Math.min(1, rect.width / held.width, rect.height / held.height)
         setFrame({ width: Math.round(held.width * scale), height: Math.round(held.height * scale) })
@@ -172,6 +174,7 @@ export function BrowserPanel() {
   const collaboration = useCore((state) => state.rpc?.features.includes('browser-collaboration') ?? false)
   const { tabs, selectedId } = useWatchAllBrowser()
   const downloads = useBrowserDownloads()
+  const systemView = usesSystemBrowserView()
   const tab = tabs.find((each) => each.id === selectedId) ?? null
   const [address, setAddress] = useState('')
   const [editing, setEditing] = useState(false)
@@ -180,6 +183,7 @@ export function BrowserPanel() {
     if (!editing) setAddress(tab?.url ?? '')
   }, [tab?.url, editing])
   useEffect(() => onBrowserFocused((tabId, focused) => setFocusedTab((was) => (focused ? tabId : was === tabId ? null : was))), [])
+  useEffect(() => window.antumi?.onBrowserPopup?.(focusBrowserTab), [])
   // What is typed, once it differs from the page, is looked up in the history; Esc puts the list away until the next keystroke.
   const [picked, setPicked] = useState(-1)
   const [dismissed, setDismissed] = useState(false)
@@ -261,7 +265,7 @@ export function BrowserPanel() {
             <BrowserDownloadsButton downloads={downloads} />
             <div className="browser-page-actions">
             <ViewportPicker tab={tab} />
-            {collaboration ? <><BrowserCaptureButton key={`capture:${tab.id}`} tab={tab} /><BrowserShareButton key={`share:${tab.id}`} tab={tab} /><BrowserDeveloperButton key={`developer:${tab.id}`} tab={tab} /></> : <button
+            {collaboration ? <><BrowserCaptureButton key={`capture:${tab.id}`} tab={tab} /><BrowserShareButton key={`share:${tab.id}`} tab={tab} />{!systemView && <BrowserDeveloperButton key={`developer:${tab.id}`} tab={tab} />}</> : <button
               type="button"
               className="tool-button"
               aria-label={t('BrowserPanel.attachScreenshotToChat')}
@@ -279,7 +283,7 @@ export function BrowserPanel() {
               <button type="button" className="link-button" onClick={() => void perform((rpc) => rpc.call('browser.handBack', { tabId: tab.id }))}>{t('BrowserPanel.returnControlToAgent')}</button>
             )}
             <span className="chat-dock-spacer" />
-            {focused && <span className="muted">{t('BrowserPanel.escToReturnToAppShiftEscTo')}</span>}
+            {focused && !systemView && <span className="muted">{t('BrowserPanel.escToReturnToAppShiftEscTo')}</span>}
           </div>
         </>
       ) : (

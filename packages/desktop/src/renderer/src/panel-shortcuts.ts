@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 import type { PanelShortcutAction } from '../../shared/panel-shortcuts'
-import { ShortcutAction, SHORTCUTS, type ShortcutInput } from '../../shared/keyboard-shortcuts'
+import { reservedActionShortcut, shortcutBindings, shortcutConflict, shortcutWorksInBrowser, ShortcutAction, SHORTCUTS, type ShortcutInput } from '../../shared/keyboard-shortcuts'
 import { closePanelWindow, focusPanelWindow, forwardPanelShortcut, onBrowserShortcut, sendPanelCommand, syncPanelShortcuts } from './desktop-bridge'
 import type { PanelKind } from '../../shared/panel-window'
 import { focusSplitPane, openSearch, setNewTaskOpen, toggleSplit, toggleBrowserPanel, toggleFilesPanel, toggleGitPanel, toggleTerminalPanel, setSettingsOpen, useCore } from './core-store'
 import { toggleSidebar } from './components/WindowBrand'
 import { usePreferences } from './preferences'
-import { isShortcut, recordingShortcut, useShortcutLabel } from './keyboard-shortcuts'
+import { isShortcut, recordingShortcut, SHORTCUT_PLATFORM, useShortcutLabel } from './keyboard-shortcuts'
 
 export { SHORTCUT_PLATFORM } from './keyboard-shortcuts'
 
@@ -105,7 +105,14 @@ export function usePanelWindowShortcuts(kind: PanelKind): void {
 
 export function usePanelShortcuts(): void {
   const settings = usePreferences((state) => state.panelShortcuts)
-  useEffect(() => { syncPanelShortcuts(settings) }, [settings])
+  useEffect(() => {
+    syncPanelShortcuts(settings)
+    window.antumi?.syncBrowserShortcuts?.(ShortcutAction.options.filter(shortcutWorksInBrowser).flatMap((action) =>
+      shortcutBindings(settings, SHORTCUT_PLATFORM, action)
+        .filter((binding) => !reservedActionShortcut(action, binding, SHORTCUT_PLATFORM) && shortcutConflict(settings, SHORTCUT_PLATFORM, action, [binding]) === null)
+        .map((binding) => ({ ...binding, action }))
+    ))
+  }, [settings])
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (recordingShortcut()) return

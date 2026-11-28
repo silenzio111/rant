@@ -7,6 +7,7 @@ import { useBrowserSupported } from '../core-store'
 import { canRevealFile, revealFile } from '../desktop-bridge'
 import { previewUrl } from '../file-links'
 import { LocalImageViewer } from './ChatMarkdown'
+import { LocalPreviewFrame } from './LocalPreviewFrame'
 import { ChatPaths } from './ChatToolCard'
 import { ChatToolIcon } from './ChatToolIcon'
 import { RefreshIcon } from './icons'
@@ -46,7 +47,7 @@ function FileBody({ file, src, awake, onView }: { file: PreviewSetFile; src: str
   const [missing, setMissing] = useState(false)
   if (file.status === 'running') return <p className="chat-preview-note muted">{t('ChatPreviewCard.preparingPreview')}</p>
   if (file.status === 'failed' || file.status === 'denied') return <p className="chat-preview-note muted">{file.output ?? t('ChatPreviewCard.couldNotDisplayThisFile')}</p>
-  if (isPreviewPage(file.path)) return <iframe className="chat-preview-frame" title={labelOf(file)} src={src} sandbox="allow-scripts" referrerPolicy="no-referrer" inert={!awake} />
+  if (isPreviewPage(file.path)) return <LocalPreviewFrame path={file.path} src={src} title={labelOf(file)} awake={awake} />
   if (missing) return <StoredPicture image={file.stored} path={file.path} />
   return (
     <button type="button" className="chat-preview-shot" aria-label={t('ChatPreviewCard.viewImage', { label: labelOf(file) })} onClick={onView}>

@@ -9,13 +9,17 @@ const NO_ITEMS: readonly ChatItem[] = []
 // group chat member's, a delegation's) may show the same one at once. The first watches it and
 // fetches its latest page; the last to let go drops it, so none pulls it from under another, and a
 // second holder leaves the earlier pages the chat view loaded alone.
-const holders = new Map<string, number>()
+const holders = new Map<string, { count: number; stopRefreshing: () => void }>()
 
 export function holdChat(rpc: Pick<RpcConnection, 'call'>, id: string): () => void {
-  const held = holders.get(id) ?? 0
-  holders.set(id, held + 1)
-  // The page arrives for whoever holds the chat by then, which may be a later holder.
-  if (held === 0) {
+  const held = holders.get(id)
+  if (held) {
+    held.count += 1
+  } else {
+    const refresh = () => { void rpc.call('conversations.watchChat', { id }).catch(() => {}) }
+    const browser = typeof window === 'undefined' ? null : window
+    browser?.addEventListener('focus', refresh)
+    holders.set(id, { count: 1, stopRefreshing: () => browser?.removeEventListener('focus', refresh) })
     rpc.call('conversations.watchChat', { id }).then(
       (result) => holders.has(id) && setChatPage(id, result),
       () => {}
@@ -25,11 +29,9 @@ export function holdChat(rpc: Pick<RpcConnection, 'call'>, id: string): () => vo
   return () => {
     if (released) return
     released = true
-    const left = (holders.get(id) ?? 1) - 1
-    if (left > 0) {
-      holders.set(id, left)
-      return
-    }
+    const current = holders.get(id)
+    if (!current || --current.count > 0) return
+    current.stopRefreshing()
     holders.delete(id)
     dropChat(id)
     void rpc.call('conversations.unwatchChat', { id }).catch(() => {})

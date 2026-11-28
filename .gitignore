@@ -7,3 +7,6 @@ dist/
 .env*
 .idea/
 work/
+packages/desktop-tauri/src-tauri/target/
+packages/desktop-tauri/src-tauri/resources/
+packages/desktop-tauri/src-tauri/gen/

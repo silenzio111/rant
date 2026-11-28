@@ -6,6 +6,7 @@ import { useBrowserSupported } from '../core-store'
 import { canRevealFile, revealFile } from '../desktop-bridge'
 import { previewUrl } from '../file-links'
 import { LocalImageViewer } from './ChatMarkdown'
+import { LocalPreviewFrame } from './LocalPreviewFrame'
 import { ChatPaths } from './ChatToolCard'
 import { RefreshIcon } from './icons'
 import { ChatToolIcon } from './ChatToolIcon'
@@ -69,7 +70,7 @@ function SinglePreview({ conversationId, item, path, title, stored }: { conversa
   // The call arrives before it runs, and the file it names may still be on its way (written by a
   // call beside it); the tool checks it is there, so the page loads once the call is done.
   const pending = item.status === 'running'
-  const src = `antumi-preview://file${path}?v=${generation}`
+  const src = `${previewUrl(path)}?v=${generation}`
   return (
     <div className="chat-preview" data-status={item.status} onPointerEnter={() => setAwake(true)}>
       <div className="chat-preview-head">
@@ -91,8 +92,8 @@ function SinglePreview({ conversationId, item, path, title, stored }: { conversa
         : pending
           ? <p className="chat-preview-note muted">{t('ChatPreviewCard.preparingPreview')}</p>
           : isPreviewImage(path)
-            ? <PreviewImage key={generation} path={path} src={`${previewUrl(path)}?v=${generation}`} label={title ?? path} stored={stored} />
-            : <iframe key={generation} className="chat-preview-frame" title={title ?? path} src={src} sandbox="allow-scripts" referrerPolicy="no-referrer" inert={!awake} />}
+            ? <PreviewImage key={generation} path={path} src={src} label={title ?? path} stored={stored} />
+            : <LocalPreviewFrame key={generation} path={path} src={src} title={title ?? path} awake={awake} />}
     </div>
   )
 }

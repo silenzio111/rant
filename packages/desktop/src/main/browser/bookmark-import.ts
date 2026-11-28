@@ -56,6 +56,7 @@ export async function findBookmarkSources(places: BookmarkPlaces): Promise<Bookm
     const userData = path.join(root, dir)
     const profiles = await profilesOf(userData)
     const sources = await Promise.all(profiles.map(async ({ dir: profileDir, name }) => {
+      if (!validBrowserProfileDir(profileDir)) return []
       const raw = await readSmall(path.join(userData, profileDir, 'Bookmarks'))
       const count = raw === null ? 0 : chromiumBookmarks(safeJson(raw)).length
       return count > 0 ? [{ id: `${browser.id}/${profileDir}`, browser: browser.name, profile: name, count }] : []
@@ -71,6 +72,12 @@ export async function readBookmarkSource(id: string, places: BookmarkPlaces): Pr
   const raw = located ? await readSmall(located.file) : null
   if (raw === null) throw new Error('bookmarks-unreadable')
   return chromiumBookmarks(safeJson(raw))
+}
+
+export async function readExportedBookmarks(file: string): Promise<BookmarkFields[]> {
+  const raw = await readSmall(file)
+  if (raw === null) throw new Error('bookmarks-unreadable')
+  return htmlBookmarks(raw)
 }
 
 const ChromiumNode = z.object({

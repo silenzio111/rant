@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { PluginPageTheme } from '@antumi/protocol'
@@ -22,7 +23,13 @@ describe('plugin page theme', () => {
   })
 
   it('names only tokens the stylesheet defines', () => {
-    const css = readFileSync(new URL('./styles.css', import.meta.url), 'utf8')
+    const entry = new URL('./styles.css', import.meta.url)
+    const source = readFileSync(entry, 'utf8')
+    const imports = Array.from(source.matchAll(/^@import "(\.\/[^"]+\.css)";$/gm), ([, stylesheet]) => {
+      assert(stylesheet)
+      return readFileSync(new URL(stylesheet, entry), 'utf8')
+    })
+    const css = [source, ...imports].join('\n')
     for (const token of [...PLUGIN_PAGE_COLORS, ...PLUGIN_PAGE_VALUES, ...PLUGIN_PAGE_TYPEFACE]) expect(css, token).toMatch(new RegExp(`\\n\\s*${token}:`))
   })
 })

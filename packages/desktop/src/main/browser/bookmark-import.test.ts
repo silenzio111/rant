@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { chromiumBookmarks, findBookmarkSources, htmlBookmarks, readBookmarkSource, type BookmarkPlaces } from './bookmark-import'
+import { chromiumBookmarks, findBookmarkSources, htmlBookmarks, readBookmarkSource, readExportedBookmarks, type BookmarkPlaces } from './bookmark-import'
 
 const chromiumFile = {
   version: 1,
@@ -96,5 +96,12 @@ describe('bookmark sources', () => {
     await expect(readBookmarkSource('chrome/../../Secrets', places)).rejects.toThrow('bookmarks-unreadable')
     await expect(readBookmarkSource('safari/Default', places)).rejects.toThrow('bookmarks-unreadable')
     await expect(readBookmarkSource('chrome/Profile 9', places)).rejects.toThrow('bookmarks-unreadable')
+  })
+
+  it('reads an exported HTML file without treating a directory as a bookmark file', async () => {
+    const file = path.join(home, 'export.html')
+    writeFileSync(file, '<DL><A HREF="https://example.com/">Example</A></DL>')
+    await expect(readExportedBookmarks(file)).resolves.toEqual([{ title: 'Example', url: 'https://example.com/', folder: null }])
+    await expect(readExportedBookmarks(home)).rejects.toThrow('bookmarks-unreadable')
   })
 })

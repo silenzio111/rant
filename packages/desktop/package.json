@@ -1,24 +1,18 @@
 {
   "name": "@antumi/desktop",
-  "productName": "Antumi",
+  "productName": "Rant",
   "version": "0.22.1-beta.3",
   "private": true,
-  "description": "Antumi desktop client",
+  "description": "React desktop interface for Rant",
   "repository": {
     "type": "git",
     "url": "https://github.com/flyhero/antumi.git"
   },
-  "main": "./out/main/index.js",
   "scripts": {
-    "dev": "install-electron && electron-vite dev",
     "dev:pet": "vite --config pet-playground.vite.config.mjs",
-    "build": "node ../../scripts/build-plugins.mjs && electron-vite build",
-    "preview": "install-electron && electron-vite preview",
-    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json",
-    "bundle:backend": "node scripts/bundle-backend.mjs",
-    "dist:mac": "electron-vite build && node scripts/bundle-backend.mjs --platform darwin && electron-builder --mac --publish never",
-    "dist:win": "electron-vite build && node scripts/bundle-backend.mjs --platform win32 && electron-builder --win --publish never",
-    "dist:linux": "electron-vite build && node scripts/bundle-backend.mjs --platform linux && electron-builder --linux --publish never"
+    "build": "pnpm run build:tauri",
+    "build:tauri": "vite build",
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
   },
   "dependencies": {
     "@fontsource-variable/geist-mono": "5.3.0",
@@ -50,8 +44,6 @@
     "@xterm/xterm": "6.0.0",
     "css-tree": "3.2.1",
     "electron": "44.4.3",
-    "electron-builder": "26.0.12",
-    "electron-vite": "5.0.0",
     "esbuild": "0.25.12",
     "lowlight": "3.3.0",
     "lucide": "1.17.0",

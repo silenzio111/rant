@@ -1,6 +1,6 @@
-// Bundles daemon, core, Antumi's MCP server and the phone and channel gateways into out/backend for a packaged app: one ESM file
-// each, run by Electron's binary as plain Node (ELECTRON_RUN_AS_NODE), so users need no Node
-// install. node-pty stays external: its prebuilt binding is copied beside the bundles.
+// Bundle daemon, core, Antumi's MCP server and the phone and channel gateways into out/backend:
+// one ESM file each, run by the app's bundled Node binary so users need no Node install.
+// node-pty stays external: its prebuilt binding is copied beside the bundles.
 import { execFileSync } from 'node:child_process'
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -28,6 +28,7 @@ const banner = `import { createRequire as __antumiRequire } from 'node:module';\
 const forLinuxBackend = process.argv.includes('--linux-backend')
   ? [['backend-tunnel', 'packages/core/src/backend-tunnel-main.ts'], ['backend-control', 'packages/core/src/backend-control-main.ts']]
   : []
+const forTauri = process.argv.includes('--tauri')
 
 for (const [name, entry] of [
   ['daemon', 'packages/daemon/src/main.ts'],
@@ -40,7 +41,14 @@ for (const [name, entry] of [
   ['channel-gateway', 'packages/core/src/channel-gateway-main.ts'],
   // CodeArts' bridge, which an agent stage runs (codearts-bridge-command.ts).
   ['codearts-bridge', 'packages/core/src/codearts-bridge-main.ts'],
-  ...forLinuxBackend
+  ...forLinuxBackend,
+  ...(forTauri ? [
+    ['rant-start', 'packages/desktop-tauri/start-backend.ts'],
+    ['remote-backend', 'packages/desktop/src/main/ssh/tauri-backend.ts'],
+    ['browser-host', 'packages/desktop-tauri/browser-host.ts'],
+    ['browser-preferences', 'packages/desktop-tauri/browser-preferences.ts'],
+    ['desktop-update', 'packages/desktop-tauri/desktop-update.ts']
+  ] : [])
 ]) {
   await build({
     entryPoints: [path.join(repo, entry)],
@@ -75,7 +83,12 @@ await build({
 // build/Release: only the binding is taken, so Linux builds on Linux, for this machine's arch.
 const platformFlag = process.argv.indexOf('--platform')
 const platform = platformFlag === -1 ? process.platform : process.argv[platformFlag + 1]
-const PREBUILDS = { darwin: ['prebuilds/darwin-arm64', 'prebuilds/darwin-x64'], win32: ['prebuilds/win32-x64'], linux: ['build/Release/pty.node'] }
+const archFlag = process.argv.indexOf('--arch')
+const arch = archFlag === -1 ? process.arch : process.argv[archFlag + 1]
+if (platform === 'darwin' && forTauri && !['arm64', 'x64'].includes(arch)) {
+  throw new Error(`[bundle-backend] unsupported macOS architecture ${arch}`)
+}
+const PREBUILDS = { darwin: forTauri ? [`prebuilds/darwin-${arch}`] : ['prebuilds/darwin-arm64', 'prebuilds/darwin-x64'], win32: ['prebuilds/win32-x64'], linux: ['build/Release/pty.node'] }
 const prebuilds = PREBUILDS[platform]
 if (!prebuilds) throw new Error(`[bundle-backend] no package for platform ${platform}`)
 if (platform === 'linux' && process.platform !== 'linux') throw new Error('[bundle-backend] the Linux package builds on Linux: node-pty is compiled there')
@@ -92,7 +105,6 @@ for (const piece of prebuilds) {
   const helper = path.join(ptyOut, piece, 'spawn-helper')
   if (existsSync(helper)) chmodSync(helper, 0o755)
 }
-
 // A cached binding may have been compiled on a newer Linux than this package supports.
 if (platform === 'linux') {
   const binding = path.join(ptyOut, 'build/Release/pty.node')

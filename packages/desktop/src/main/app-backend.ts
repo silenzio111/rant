@@ -3,7 +3,6 @@ import { join } from 'node:path'
 import { compareVersions, type CoreEndpoint } from '@antumi/protocol'
 import { antumiPaths, readCoreEndpoint } from '@antumi/protocol/node'
 import type { BackendAccess, BackendLocation, BackendLocationState, BackendProblem } from '../shared/backend-location'
-import { ensureBackend, replaceOldDaemon } from './backend'
 import { readBackendLocation, writeBackendLocation } from './backend-location'
 import { backendAccess, type BackendElsewhere, type BackendFiles } from './linux-backend/backend-elsewhere'
 import { bundledLinuxBackend, type LinuxArch } from './linux-backend/bundled-archive'
@@ -20,6 +19,11 @@ import { WslSession } from './wsl/wsl-session'
 // can do (BackendElsewhere), never which kind it is.
 
 export type AppBackendOptions = {
+  local: {
+    start(): Promise<void>
+    replaceOldDaemon(): Promise<void>
+  }
+  home?: string
   // The user's choice, beside the app's other preferences.
   locationFile: string
   // The browser host's file when core is not on this machine to read the usual one.
@@ -50,9 +54,9 @@ export class AppBackend {
   // The archive a Linux machine of this architecture takes, where the installer put it; null in a
   // build without it.
   private linuxArchive(arch: LinuxArch): Promise<LinuxBackendArchive | null> {
-    if (this.options.packaged) return bundledLinuxBackend(this.options.resources, arch)
     const folder = this.options.linuxBackendFolder
-    return folder ? bundledLinuxBackend(folder, arch, '') : Promise.resolve(null)
+    if (folder) return bundledLinuxBackend(folder, arch, '')
+    return this.options.packaged ? bundledLinuxBackend(this.options.resources, arch) : Promise.resolve(null)
   }
 
   // The archive a WSL distro takes; null off Windows or in a build without it.
@@ -68,7 +72,7 @@ export class AppBackend {
   // Starts the backend where the user chose, once. One in WSL that will not start leaves the app
   // on this machine's, and `state` saying why.
   start(): Promise<void> {
-    this.started ??= this.decide().then(() => (this.session ? undefined : ensureBackend()))
+    this.started ??= this.decide().then(() => (this.session ? undefined : this.options.local.start()))
     return this.started
   }
 
@@ -83,8 +87,8 @@ export class AppBackend {
         if (!archive) return
         session = new WslSession({ distro: chosen.distro, version: this.options.version, archive, fetchNode: fetchNodeInto(this.options.nodeCache) })
       } else if (chosen.kind === 'ssh') {
-        const real = nodeSshHost(join(antumiPaths().home, 'ssh'))
-        const config = this.options.packaged ? undefined : this.options.sshConfig
+        const real = nodeSshHost(join(antumiPaths(this.options.home).home, 'ssh'))
+        const config = this.options.sshConfig
         const host = config ? { ...real, spawn: (file: string, args: string[], spawnOptions: SpawnOptions) => real.spawn(file, ['-F', config, ...args], spawnOptions) } : real
         session = new SshSession({ destination: chosen.host, version: this.options.version, archive: (arch) => this.linuxArchive(arch), host, fetchNode: fetchNodeInto(this.options.nodeCache) })
       } else {
@@ -106,18 +110,18 @@ export class AppBackend {
   // the chosen one is still starting.
   async coreEndpoint(): Promise<CoreEndpoint | null> {
     await this.decide()
-    return this.session ? this.session.endpoint() : readCoreEndpoint()
+    return this.session ? this.session.endpoint() : readCoreEndpoint(this.options.home)
   }
 
   async replaceOldDaemon(): Promise<void> {
     await this.decide()
-    await (this.session ? this.session.replaceOldDaemon() : replaceOldDaemon())
+    await (this.session ? this.session.replaceOldDaemon() : this.options.local.replaceOldDaemon())
   }
 
   // Where the browser host says it listens. Core elsewhere is told through the tunnel instead, and
   // a core of this machine, left running from before, must not find the host as its own.
   browserHostFile(): string {
-    return this.session ? this.options.privateHostFile : antumiPaths().browserHostFile
+    return this.session ? this.options.privateHostFile : antumiPaths(this.options.home).browserHostFile
   }
 
   browserHostStarted(host: { port: number; token: string }): void {

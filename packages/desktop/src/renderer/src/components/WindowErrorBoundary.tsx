@@ -11,7 +11,7 @@ export class WindowErrorBoundary extends Component<{ children: ReactNode }, { er
   override render() {
     if (this.state.error === null) return this.props.children
     return <div className="app"><section className="detail-empty" role="alert"><div className="detail-empty-body">
-      <h2>Antumi</h2>
+      <h2>Rant</h2>
       <p>{t('ContactAuthor.crashed')}</p>
       <button type="button" className="button" onClick={() => location.reload()}>{t('ContactAuthor.reload')}</button>
     </div></section></div>

@@ -25,5 +25,13 @@ export const UpdateState = z.object({
 })
 export type UpdateState = z.infer<typeof UpdateState>
 
+export const UpdateAction = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('check') }),
+  z.object({ kind: z.literal('install') }),
+  z.object({ kind: z.literal('skip'), version: z.string().max(80).nullable() }),
+  z.object({ kind: z.literal('automatic'), value: z.boolean() }),
+  z.object({ kind: z.literal('prerelease'), value: z.boolean() })
+])
+
 export { compareVersions, isVersion } from '@antumi/protocol'
 

@@ -13,6 +13,8 @@ declare global {
   interface Window {
     antumi?: {
       platform: string
+      nativeTitleBar?: boolean
+      dragTitleBar?(): void
       onFullScreenChange(listener: (fullScreen: boolean) => void): () => void
       getCoreEndpoint(): Promise<unknown>
       // Absent from a main older than the renderer.
@@ -24,6 +26,10 @@ declare global {
       wallpaperClear?(): Promise<unknown>
       visualizationCreate?(document: string): Promise<unknown>
       visualizationRemove?(url: string): Promise<unknown>
+      previewHost?: string
+      previewCreate?(path: string): Promise<unknown>
+      previewRemove?(url: string): Promise<unknown>
+      browserPreviewCreate?(path: string, conversationId: string): Promise<unknown>
       // A plugin page's files, served to its frame as antumi-plugin://<id>/<entry>; absent from an older main.
       pluginPageCreate?(files: PluginPageFiles): Promise<unknown>
       pluginPageRemove?(url: string): Promise<unknown>
@@ -37,6 +43,7 @@ declare global {
       revealFile?(candidates: string[]): Promise<unknown>
       openFile?(path: string): Promise<unknown>
       pathForFile?(file: File): string
+      nativeDropPaths?: boolean
       openWithApps?(): Promise<unknown>
       openWith?(path: string, app: string): Promise<unknown>
       notify?(notice: unknown): Promise<unknown>
@@ -44,6 +51,8 @@ declare global {
       onNotificationClick?(listener: (target: unknown) => void): () => void
       requestPopup?(wanted: boolean): Promise<unknown>
       requestPopupDefaultMode?(): Promise<unknown>
+      requestPopupReady?(): void
+      notificationReady?(): void
       requestPopupMode?(mode: 'requests' | 'always'): Promise<unknown>
       requestPopupAttention?(unseen: string[]): void
       onRequestPopupAttention?(listener: (unseen: unknown) => void): () => void
@@ -54,10 +63,12 @@ declare global {
       openFromRequestPopup?(target: unknown): Promise<unknown>
       // The built-in browser's tab on show, a native view main places over the panel.
       browserShow?(tabId: string | null): Promise<unknown>
+      browserStage?(tabId: string | null, bounds: BrowserBounds | null): Promise<unknown>
       browserHomepage?(): Promise<unknown>
       browserBounds?(bounds: { x: number; y: number; width: number; height: number }): void
       browserOccluded?(occluded: boolean): Promise<unknown>
       syncPanelShortcuts?(settings: ShortcutSettings): void
+      syncBrowserShortcuts?(bindings: unknown): void
       // Moves the traffic lights to the lower title bar; absent from a main older than the renderer.
       compactTitleBar?(compact: boolean): void
       // Bookmarks to import, read by main; absent from a main older than the renderer.
@@ -65,6 +76,7 @@ declare global {
       readBookmarks?(id: string): Promise<unknown>
       pickBookmarksFile?(): Promise<unknown>
       onBrowserFocused?(listener: (event: unknown) => void): () => void
+      onBrowserPopup?(listener: (tabId: string) => void): () => void
       onBrowserShortcut?(listener: (event: unknown) => void): () => void
       openPanelWindow?(kind: string, commands: unknown): Promise<unknown>
       focusPanelWindow?(kind: string): Promise<unknown>
@@ -76,6 +88,7 @@ declare global {
       hidePanelWindow?(payload: unknown): void
       onPanelRequestClose?(listener: () => void): () => void
       panelHostReady?(): void
+      panelWindowReady?(): void
       panelReceipt?(receipt: unknown): void
       sendPanelQuote?(quote: unknown): Promise<unknown>
       sendPanelBrowserContext?(payload: unknown): Promise<unknown>
@@ -102,7 +115,7 @@ declare global {
 
 // Mirrors main's titleBarStyle: macOS hides the title bar, so the page draws its own drag area.
 export function applyTitleBar(): void {
-  if (window.antumi?.platform !== 'darwin') {
+  if (window.antumi?.platform !== 'darwin' || window.antumi.nativeTitleBar) {
     return
   }
   const root = document.documentElement
@@ -114,6 +127,17 @@ export function applyTitleBar(): void {
       delete root.dataset.fullscreen
     }
   })
+  const drag = window.antumi.dragTitleBar
+  if (drag) {
+    window.addEventListener('mousedown', (event) => {
+      if (event.button !== 0 || root.hasAttribute('data-fullscreen') || document.querySelector('dialog[open]')) return
+      const target = event.target
+      if (!(target instanceof Element) || target.closest('button, a, input, select, textarea, [contenteditable], .menu')) return
+      const region = target.closest('.window-brand, .title-bar, .sidebar, .settings-nav, .detail-header, .titlebar-drag, .detail-empty')
+      if (!region || (region.matches('.sidebar, .settings-nav, .detail-empty') && region !== target)) return
+      drag()
+    })
+  }
 }
 
 // The version of the app that runs; null outside Electron or from an older main.
@@ -158,8 +182,12 @@ const Dropped = z.union([z.object({ path: z.string() }), z.object({ error: z.str
 // WSL through /mnt).
 export function putDropped(file: File): Promise<z.infer<typeof Dropped>> | null {
   const local = filesHere() ? undefined : window.antumi?.localPathForFile?.(file)
+  return local ? putDroppedPath(local) : null
+}
+
+export function putDroppedPath(local: string): Promise<z.infer<typeof Dropped>> | null {
   const put = window.antumi?.putDropped
-  if (!local || !put) return null
+  if (filesHere() || !put) return null
   return put(local).then((answer) => {
     const parsed = Dropped.safeParse(answer)
     return parsed.success ? parsed.data : { error: t('desktopBridge.putDroppedFailed') }
@@ -201,6 +229,24 @@ export function canPathFiles(): boolean {
 // or for something dragged from no file.
 export function pathForFile(file: File): string | null {
   return window.antumi?.pathForFile?.(file) || null
+}
+
+const NativeDrop = z.object({
+  x: z.number(),
+  y: z.number(),
+  paths: z.array(z.object({ path: z.string().startsWith('/'), directory: z.boolean() })).max(64)
+})
+
+export function onNativeFileDrop(element: HTMLElement, receive: (drop: z.infer<typeof NativeDrop>) => void): () => void {
+  if (!window.antumi?.nativeDropPaths) return () => {}
+  const onDrop = (event: Event) => {
+    if (!(event instanceof CustomEvent)) return
+    const parsed = NativeDrop.safeParse(event.detail)
+    if (!parsed.success) return
+    if (element.contains(document.elementFromPoint(parsed.data.x, parsed.data.y))) receive(parsed.data)
+  }
+  window.addEventListener('rant:native-file-drop', onDrop)
+  return () => window.removeEventListener('rant:native-file-drop', onDrop)
 }
 
 export async function openFile(path: string): Promise<string | null> {
@@ -330,8 +376,14 @@ export function openFromRequestPopup(target?: ActionableTarget): void {
 }
 
 // Whether main shows browser tabs natively: in Electron, and one new enough.
+type BrowserBounds = { x: number; y: number; width: number; height: number }
+
+export function usesSystemBrowserView(): boolean {
+  return window.antumi?.browserStage !== undefined
+}
+
 export function canShowNativeBrowser(): boolean {
-  return window.antumi?.browserShow !== undefined
+  return usesSystemBrowserView() || window.antumi?.browserShow !== undefined
 }
 
 export async function browserHomepage(): Promise<string | null> {
@@ -344,7 +396,12 @@ export async function browserHomepage(): Promise<string | null> {
 }
 
 // Which tab main puts over the panel; null takes it down.
-export function showNativeBrowserTab(tabId: string | null): void {
+export function showNativeBrowserTab(tabId: string | null, bounds: BrowserBounds | null = null): void {
+  const stage = window.antumi?.browserStage
+  if (stage) {
+    void stage(tabId, bounds).catch(() => {})
+    return
+  }
   void window.antumi?.browserShow?.(tabId).catch(() => {})
 }
 

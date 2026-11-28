@@ -7,7 +7,8 @@ import { EditorView, keymap, placeholder } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
 import { isShortcut } from '../keyboard-shortcuts'
 import { imageFilesOf } from '../attachment-images'
-import { pathForFile } from '../desktop-bridge'
+import { filesHere, onNativeFileDrop, pathForFile, putDroppedPath } from '../desktop-bridge'
+import { useCore } from '../core-store'
 import { livePreview } from './markdown-live-preview'
 
 const SAVE_DELAY_MS = 600
@@ -26,8 +27,12 @@ const theme = EditorView.theme({
 // its content put in: what the text is for is an agent, which reads the file from there.
 function dropPaths(view: EditorView, event: DragEvent): boolean {
   const paths = [...(event.dataTransfer?.files ?? [])].flatMap((file) => pathForFile(file) ?? [])
+  return insertDroppedPaths(view, paths, event.clientX, event.clientY)
+}
+
+function insertDroppedPaths(view: EditorView, paths: string[], x: number, y: number): boolean {
   if (paths.length === 0 || view.state.readOnly) return false
-  const at = view.posAtCoords({ x: event.clientX, y: event.clientY }, false)
+  const at = view.posAtCoords({ x, y }, false)
   const lead = at > 0 && !/\s/.test(view.state.sliceDoc(at - 1, at)) ? ' ' : ''
   const insert = `${lead}${paths.map((path) => `\`${path}\``).join(' ')} `
   view.dispatch({ changes: { from: at, insert }, selection: { anchor: at + insert.length }, userEvent: 'input.drop' })
@@ -69,6 +74,29 @@ export function MarkdownEditor({ value, onSave, onChange, onSubmit, label, hint,
   useEffect(() => {
     handlers.current = { onSave, onChange, onSubmit }
   })
+
+  useEffect(() => {
+    const parent = host.current
+    if (!parent) return
+    return onNativeFileDrop(parent, ({ paths, x, y }) => {
+      const view = editor.current
+      if (!view || view.state.readOnly) return
+      const files = paths.filter(({ path, directory }) => directory || !/\.(png|jpe?g|gif|webp)$/i.test(path))
+      if (!filesHere()) {
+        void Promise.all(files.map(async ({ path }) => {
+          const answer = await putDroppedPath(path)
+          if (!answer) return null
+          if ('path' in answer) return answer.path
+          useCore.setState({ error: answer.error })
+          return null
+        })).then((paths) => {
+          if (editor.current === view) insertDroppedPaths(view, paths.filter((path) => path !== null), x, y)
+        })
+        return
+      }
+      insertDroppedPaths(view, files.map(({ path }) => path), x, y)
+    })
+  }, [])
 
   useEffect(() => {
     const parent = host.current

@@ -56,6 +56,7 @@ import { KnowledgeBaseSettings } from './KnowledgeBaseSettings'
 import { SkillsSettingsSection } from './SkillsSettingsSection'
 import { McpSettingsSection } from './McpSettingsSection'
 import { SessionImportSettings } from './SessionImportSettings'
+import { ImportedSessionSyncSettings } from './ImportedSessionSyncSettings'
 import { ArchivedConversationSettings } from './ArchivedConversationSettings'
 import { ModelProviderSettings } from './ModelProviderSettings'
 import { AgentAccountSettings } from './AgentAccountSettings'
@@ -410,6 +411,7 @@ function ConversationGeneralSettings() {
   const installed = useInstalledAgents()
   return (
     <>
+      <ImportedSessionSyncSettings />
       {chatSettings && (
         <SettingsRow
           label={t('SettingsPage.suggestNextStepsAfterEachTurn')}
@@ -1018,7 +1020,7 @@ export function SettingsPage() {
             </div>
           ))}
         </nav>
-        <footer className="settings-nav-footer"><span>Antumi</span><span>v{packageJson.version}</span></footer>
+        <footer className="settings-nav-footer"><span>Rant</span><span>v{packageJson.version}</span></footer>
       </aside>
 
       <main className="settings-content" ref={content}>

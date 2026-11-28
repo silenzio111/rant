@@ -111,6 +111,7 @@ export function startPanelWindowPage(): void {
     if (parsed.success) apply(parsed.data)
   })
   onPanelRequestClose(() => hideThisPanel())
+  window.antumi?.panelWindowReady?.()
 }
 
 export function quoteFromPanel(conversationId: string, text: string, note?: string): Promise<boolean> {

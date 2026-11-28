@@ -1,14 +1,8 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'electron-vite'
-import type { Plugin } from 'vite'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, type Plugin } from 'vite'
 import { communityThemePackages } from './community-theme-packages.vite'
 import { WALLPAPER_SCHEME } from './src/shared/wallpaper'
-
-// Everything lives in devDependencies so electron-vite bundles it (including the
-// TS-source @antumi/protocol) instead of externalizing it into a runtime require. playwright-core
-// is the one exception: it reaches for optional native modules (kerberos) the bundler cannot
-// resolve, so it stays a dependency, required at run time from the app's own node_modules. ws
-// asks for two such modules too, inside a try: left unresolved, it does without them.
 
 export const PRODUCTION_CSP = [
   "default-src 'self'",
@@ -41,9 +35,10 @@ export function productionCsp(): Plugin {
 }
 
 export default defineConfig({
-  main: { build: { rollupOptions: { external: ['playwright-core', 'bufferutil', 'utf-8-validate'] } } },
-  preload: {},
-  renderer: {
-    plugins: [react(), productionCsp(), communityThemePackages()]
+  root: fileURLToPath(new URL('./src/renderer/', import.meta.url)),
+  plugins: [react(), productionCsp(), communityThemePackages()],
+  build: {
+    outDir: fileURLToPath(new URL('./out/renderer/', import.meta.url)),
+    emptyOutDir: true
   }
 })

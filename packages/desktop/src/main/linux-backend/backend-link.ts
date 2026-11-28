@@ -3,6 +3,7 @@ import { BROWSER_HOST_PROTOCOL_VERSION, connectTunnelHelper, type TunnelHelperLi
 import type { LinuxBackendPlace } from './linux-backend'
 import type { LinuxTarget } from './linux-target'
 import { startSocksEntry, type SocksEntry } from './socks-entry'
+import { browserSocksDestination } from './browser-address'
 
 // The loopback connections between the app and a backend on another Linux machine, carried over
 // the stdio of one tunnel helper there (docs/WSL.md 连接, docs/REMOTE.md): core reaches the
@@ -28,6 +29,7 @@ export class BackendLink {
   private ends: BackendLinkEnds | null = null
   private child: ChildProcess | null = null
   private link: TunnelHelperLink | null = null
+  private connecting: Promise<boolean> | null = null
   private retry: NodeJS.Timeout | null = null
   private failures = 0
   // Counts starts, so what an earlier helper reports late is told from the current one's.
@@ -46,8 +48,21 @@ export class BackendLink {
   // goes is started again by itself; false when this start did not come up.
   async connect(ends: BackendLinkEnds): Promise<boolean> {
     if (this.stopped) return false
-    if (sameEnds(this.ends, ends) && this.link) return true
+    if (sameEnds(this.ends, ends)) {
+      if (this.link) return true
+      if (this.connecting) return this.connecting
+    }
     this.ends = ends
+    const connecting = this.open(ends)
+    this.connecting = connecting
+    try {
+      return await connecting
+    } finally {
+      if (this.connecting === connecting) this.connecting = null
+    }
+  }
+
+  private async open(ends: BackendLinkEnds): Promise<boolean> {
     this.drop()
     const run = ++this.run
     const log = this.options.log ?? ((line: string) => console.error(line))
@@ -103,7 +118,7 @@ export class BackendLink {
   // the same port across the helper's restarts, so what is set to use it need not change.
   socksPort(): Promise<number> {
     this.socks ??= startSocksEntry((host, port, socket) => {
-      if (this.link) this.link.connect(host, port, socket)
+      if (this.link) this.link.connect(browserSocksDestination(host), port, socket)
       else socket.destroy()
     })
     return this.socks.then((entry) => entry.port)

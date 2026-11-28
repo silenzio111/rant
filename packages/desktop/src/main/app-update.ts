@@ -72,6 +72,8 @@ export type UpdaterOptions = {
   platform: NodeJS.Platform
   arch: string
   linuxPackage?: LinuxPackage
+  repository?: string
+  installerName?: (version: string) => string
   // GitHub's API, or a stand-in serving the same shape (ANTUMI_UPDATE_API, for trying an update).
   api: string
   // GitHub's site, read when the API refuses; github.com unless a test stands in for it.
@@ -141,6 +143,14 @@ export class AppUpdater {
     return this.state
   }
 
+  private installer(release: Release): ReleaseAsset | null {
+    if (this.options.installerName) {
+      const name = this.options.installerName(versionOf(release))
+      return release.assets.find((asset) => asset.name === name && /^sha256:[0-9a-f]{64}$/.test(asset.digest ?? '')) ?? null
+    }
+    return installerFor(release, this.options.platform, this.options.arch, this.options.linuxPackage)
+  }
+
   check(): Promise<void> {
     if (this.automaticRun) return this.automaticRun
     if (this.busy()) return Promise.resolve()
@@ -173,7 +183,7 @@ export class AppUpdater {
   private async installNow(): Promise<void> {
     if (this.automaticRun) await this.automaticRun
     const release = this.release
-    const asset = release && installerFor(release, this.options.platform, this.options.arch, this.options.linuxPackage)
+    const asset = release && this.installer(release)
     if (!release || !asset || this.busy() || this.state.status === 'checking' || !this.state.canInstall) return
     try {
       const file = await this.downloadRelease(release, asset)
@@ -186,7 +196,7 @@ export class AppUpdater {
 
   private canDownloadAutomatically(): boolean {
     const release = this.release
-    const asset = release && installerFor(release, this.options.platform, this.options.arch, this.options.linuxPackage)
+    const asset = release && this.installer(release)
     return !this.stopped && this.state.automatic && this.state.canInstall
       && Boolean(release && versionOf(release) !== this.state.skipped && (!release.prerelease || this.state.prerelease))
       && Boolean(asset?.digest?.match(/^sha256:[0-9a-f]{64}$/))
@@ -195,7 +205,7 @@ export class AppUpdater {
   private runAutomatic(): Promise<void> {
     if (this.automaticRun) return this.automaticRun
     const release = this.release
-    const asset = release && installerFor(release, this.options.platform, this.options.arch, this.options.linuxPackage)
+    const asset = release && this.installer(release)
     if (!release || !asset || !this.canDownloadAutomatically() || this.hasDownload(asset) || this.busy()
       || this.state.status === 'checking' || Date.now() < this.retryAt) return Promise.resolve()
     this.automaticRun = this.downloadRelease(release, asset).then(() => {
@@ -230,7 +240,10 @@ export class AppUpdater {
   private async removeSuperseded(pending: string): Promise<void> {
     const names = await readdir(this.options.downloads).catch(() => [])
     for (const name of names) {
-      if (name !== pending && INSTALLER.test(name)) await rm(join(this.options.downloads, name), { force: true }).catch(() => {})
+      const installer = this.options.installerName
+        ? /^Rant_[\w.-]+_(?:aarch64|x64|amd64|arm64)\.(?:dmg|AppImage|deb)$/.test(name)
+        : INSTALLER.test(name)
+      if (name !== pending && installer) await rm(join(this.options.downloads, name), { force: true }).catch(() => {})
     }
   }
 
@@ -245,11 +258,11 @@ export class AppUpdater {
       const release = Release.parse(JSON.parse(text))
       if (!isVersion(release.tag_name) || compareVersions(release.tag_name, this.options.current) <= 0) {
         await rm(this.pendingFile, { force: true })
-        const applied = installerFor(release, this.options.platform, this.options.arch, this.options.linuxPackage)
+        const applied = this.installer(release)
         if (applied) await rm(join(this.options.downloads, applied.name), { force: true })
         return
       }
-      const asset = installerFor(release, this.options.platform, this.options.arch, this.options.linuxPackage)
+      const asset = this.installer(release)
       if (!asset?.digest?.match(/^sha256:[0-9a-f]{64}$/) || release.draft || (release.prerelease && !this.state.prerelease)) return
       this.offer(release, asset, await this.options.installBlocked() === null)
       const file = join(this.options.downloads, asset.name)
@@ -297,7 +310,7 @@ export class AppUpdater {
       const newest = newestRelease(releases, this.options.current, this.state.prerelease)
       const release = newest && feed ? await this.withChecksums(newest) : newest
       if (release) {
-        const asset = installerFor(release, this.options.platform, this.options.arch, this.options.linuxPackage)
+        const asset = this.installer(release)
         this.offer(release, asset, asset !== null && await this.options.installBlocked() === null)
         this.set({ checkedAt: Date.now() })
       } else {
@@ -306,7 +319,7 @@ export class AppUpdater {
       }
     } catch (error) {
       // A verified pending installer remains usable even when the network is unavailable.
-      const asset = this.release && installerFor(this.release, this.options.platform, this.options.arch, this.options.linuxPackage)
+      const asset = this.release && this.installer(this.release)
       this.set({ status: asset && this.hasDownload(asset) ? 'ready' : this.release ? 'available' : 'error', checkedAt: Date.now(), error: error instanceof Error ? error.message : String(error) })
     }
   }
@@ -315,11 +328,15 @@ export class AppUpdater {
     return this.options.site ?? 'https://github.com'
   }
 
+  private get repository(): string {
+    return this.options.repository ?? RELEASES_REPO
+  }
+
   // The API answers 403 or 429 once an address has spent its hourly allowance, as a VPN shared by
   // many soon does; the site's Atom feed is not counted against it, so the check goes on there.
   private async releases(): Promise<{ releases: Release[]; feed: boolean }> {
     const headers = { 'user-agent': `Antumi/${this.options.current}` }
-    const response = await this.options.fetch(`${this.options.api}/repos/${RELEASES_REPO}/releases?per_page=20`, { headers: { ...headers, accept: 'application/vnd.github+json' } })
+    const response = await this.options.fetch(`${this.options.api}/repos/${this.repository}/releases?per_page=20`, { headers: { ...headers, accept: 'application/vnd.github+json' } })
     if (response.ok) {
       const releases = z.array(z.unknown()).parse(await response.json()).flatMap((entry) => {
         const parsed = Release.safeParse(entry)
@@ -329,14 +346,14 @@ export class AppUpdater {
     }
     const refused = `GitHub ${response.status}`
     if (response.status !== 403 && response.status !== 429) throw new Error(refused)
-    const feed = await this.options.fetch(`${this.site}/${RELEASES_REPO}/releases.atom`, { headers })
+    const feed = await this.options.fetch(`${this.site}/${this.repository}/releases.atom`, { headers })
     if (!feed.ok) throw new Error(refused)
     // The feed has neither assets nor a pre-release flag; the release workflow marks a version
     // with a pre-release part as one, and assets come from its checksums once one is picked.
     const tags = [...(await feed.text()).matchAll(FEED_TAG)].map((match) => decodeURIComponent(match[1] ?? ''))
     return {
       feed: true,
-      releases: tags.map((tag) => ({ tag_name: tag, body: '', html_url: `${this.site}/${RELEASES_REPO}/releases/tag/${tag}`, draft: false, prerelease: tag.includes('-'), assets: [] }))
+      releases: tags.map((tag) => ({ tag_name: tag, body: '', html_url: `${this.site}/${this.repository}/releases/tag/${tag}`, draft: false, prerelease: tag.includes('-'), assets: [] }))
     }
   }
 
@@ -344,7 +361,7 @@ export class AppUpdater {
   // so they are verified as the API's would be. Without the file (releases before it, or no way to
   // reach it) it has none: the user is sent to the release page rather than run an unchecked one.
   private async withChecksums(release: Release): Promise<Release> {
-    const base = `${this.site}/${RELEASES_REPO}/releases/download/${encodeURIComponent(release.tag_name)}`
+    const base = `${this.site}/${this.repository}/releases/download/${encodeURIComponent(release.tag_name)}`
     try {
       const response = await this.options.fetch(`${base}/SHA256SUMS`, { headers: { 'user-agent': `Antumi/${this.options.current}` } })
       if (!response.ok) return release

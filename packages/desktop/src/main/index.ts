@@ -9,7 +9,7 @@ import { PLUGIN_PAGE_SCHEME, PluginPageFiles, resolveUiLocale, UiLocale } from '
 import { applicationMenu } from './application-menu'
 import type { BackendFileRead } from './linux-backend/backend-elsewhere'
 import { ShortcutAction, ShortcutSettings } from '../shared/keyboard-shortcuts'
-import { ensureBackend, stopBackendForInstall } from './backend'
+import { ensureBackend, replaceOldDaemon, stopBackendForInstall } from './backend'
 import { AppBackend } from './app-backend'
 import { BackendLocation } from '../shared/backend-location'
 import { popupWindowOptions, RequestPopup } from './request-popup'
@@ -32,6 +32,14 @@ import { WALLPAPER_DIALOG_EXTENSIONS, WALLPAPER_SCHEME, MAX_WALLPAPER_BYTES } fr
 import { VISUALIZATION_SCHEME } from '../shared/visualization-policy'
 import { previewHtml } from './preview-html'
 
+const testProfile = process.env.ANTUMI_ELECTRON_TEST_PROFILE
+if (testProfile) {
+  if (!isAbsolute(testProfile) || !process.env.ANTUMI_HOME || !isAbsolute(process.env.ANTUMI_HOME)) {
+    throw new Error('The Electron test profile requires absolute profile and ANTUMI_HOME paths')
+  }
+  app.setPath('userData', testProfile)
+}
+
 // The built-in browser: its tabs live here, in main, so a window closing or its renderer going
 // never touches a page an agent is on. The slot puts the one on show into the window that asked.
 const slot = new WindowSlot()
@@ -41,6 +49,7 @@ let uiLocale: UiLocale = 'en'
 // Daemon and core, on this machine, in a WSL distro or on an SSH host: asked here for where core is
 // and how a path of its reads on this machine.
 const backend = new AppBackend({
+  local: { start: ensureBackend, replaceOldDaemon },
   locationFile: join(app.getPath('userData'), 'backend.json'),
   privateHostFile: join(app.getPath('userData'), 'wsl-browser-host.json'),
   version: app.getVersion(),
@@ -49,8 +58,8 @@ const backend = new AppBackend({
   resources: process.resourcesPath,
   nodeCache: join(app.getPath('userData'), 'linux-node'),
   // From source: pack-linux-backend's output, to try a backend in WSL or on a server.
-  ...(process.env.ANTUMI_LINUX_BACKEND ? { linuxBackendFolder: process.env.ANTUMI_LINUX_BACKEND } : {}),
-  ...(process.env.ANTUMI_SSH_CONFIG ? { sshConfig: process.env.ANTUMI_SSH_CONFIG } : {})
+  ...(!app.isPackaged && process.env.ANTUMI_LINUX_BACKEND ? { linuxBackendFolder: process.env.ANTUMI_LINUX_BACKEND } : {}),
+  ...(!app.isPackaged && process.env.ANTUMI_SSH_CONFIG ? { sshConfig: process.env.ANTUMI_SSH_CONFIG } : {})
 })
 const uiText = (en: string, zh: string): string => uiLocale === 'en' ? en : zh
 const PRELOAD = join(__dirname, '../preload/index.js')
@@ -703,7 +712,7 @@ ipcMain.handle('antumi:request-popup-open', (event, target: unknown) => {
 // a stand-in for GitHub's API (to try an update by hand). On macOS the app replaces its own bundle;
 // elsewhere the user downloads the installer.
 const updateApi = process.env.ANTUMI_UPDATE_API
-const updater = app.isPackaged || updateApi ? new AppUpdater({
+const updater = !testProfile && (app.isPackaged || updateApi) ? new AppUpdater({
   current: app.getVersion(),
   platform: process.platform,
   arch: process.arch,

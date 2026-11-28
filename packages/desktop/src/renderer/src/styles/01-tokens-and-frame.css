@@ -1,0 +1,1216 @@
+/* Tokens. One block per palette, every colour given for light and dark at once with light-dark();
+   which half shows follows color-scheme, set further down from the system or a pinned theme. The
+   default palette is also the fallback for a name the stylesheet no longer knows. A palette
+   attribute on any element retints that element, which is how the settings draw their swatches.
+   The rules for choosing these values are in DESIGN.md. */
+:root,
+[data-palette='terracotta'] {
+  --palette-bg: light-dark(#f8f8f8, #000000);
+  --palette-surface: light-dark(#ffffff, #0d0d0d);
+  --bg: var(--palette-bg);
+  --surface: var(--palette-surface);
+  --surface-elevated: var(--palette-surface);
+  --surface-sticky: var(--palette-surface);
+  --surface-float: var(--palette-surface);
+  --border: var(--palette-border);
+  --border-2: var(--palette-border-2);
+  /* Fills are translucent so they layer on any surface: a wash for hover and quiet boxes, a
+     second step for pressed and selected. */
+  --surface-muted: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 6%));
+  --fill: light-dark(rgb(0 0 0 / 3%), rgb(255 255 255 / 6%));
+  --fill-2: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 10%));
+  --palette-border: light-dark(#eeeeee, #1a1a1a);
+  --palette-border-2: light-dark(#e3e3e3, #202020);
+  --text: light-dark(#080808, #ffffff);
+  --text-muted: light-dark(#666666, #aaaaaa);
+  --text-3: light-dark(#999999, #6f6f6f);
+  --accent: light-dark(#c2542d, #e0754c);
+  --accent-text: light-dark(#ffffff, #1a0f0a);
+  --accent-bg: light-dark(rgb(194 84 45 / 9%), rgb(224 117 76 / 14%));
+  --info: light-dark(#0072f5, #60b1ff);
+  --danger: light-dark(#b3261e, #ef6b62);
+  --focus: light-dark(#c2542d55, #e0754c55);
+  --mark-mono: light-dark(#000000, #ffffff);
+  --project-blue: light-dark(#2878d4, #4098f7);
+  --project-green: light-dark(#208654, #38c984);
+  --project-teal: light-dark(#168c7a, #2cbba5);
+  --project-yellow: light-dark(#a97b05, #efbd28);
+  --project-orange: light-dark(#c46a10, #f58e1c);
+  --project-red: light-dark(#d43e3b, #f2504b);
+  --project-pink: light-dark(#c13994, #db4fb0);
+  --project-purple: light-dark(#8650d7, #985bf5);
+
+  /* Code in replies, coloured by kind of token: One Light and One Dark. */
+  --code-keyword: light-dark(#a626a4, #c678dd);
+  --code-string: light-dark(#50a14f, #98c379);
+  --code-number: light-dark(#986801, #d19a66);
+  --code-comment: light-dark(#a0a1a7, #7f848e);
+  --code-title: light-dark(#4078f2, #61afef);
+  --code-type: light-dark(#c18401, #e5c07b);
+  --code-variable: light-dark(#e45649, #e06c75);
+
+  --warning: #c79a1c;
+
+  --status-pending: #8a8578;
+  --status-abandoned: #b5b0a3;
+  --status-running: #2f6fdb;
+  --status-done: #3b8a4f;
+  --status-review: var(--warning);
+
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
+  --radius-lg: 12px;
+  /* Dark has no shadows: a transparent one reads as none. */
+  --shadow: 0 1px 2px light-dark(rgb(0 0 0 / 6%), transparent);
+  /* Something floating over other apps' windows (the card of waiting requests). */
+  --shadow-float: 0 6px 20px light-dark(rgb(0 0 0 / 16%), transparent);
+  /* Latin fonts before Chinese ones: Microsoft YaHei has Latin letters of its own, and ahead of
+     Segoe UI it would set Windows' English in them. */
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-reading-serif: Georgia, 'Times New Roman', 'Songti SC', SimSun, serif;
+  /* Document accents are independent; paper and body text keep the workspace's palette. */
+  --md-newsprint-accent: light-dark(#8b4b31, #e2a17e);
+  --md-quiet-accent: light-dark(#6850a1, #b8a0e6);
+  --md-sunset-accent: light-dark(#b5362d, #ff9275);
+  --md-sunset-secondary: light-dark(#923951, #ffd174);
+  --md-sunset-on-accent: light-dark(#fff4e8, #291827);
+  --md-ocean-accent: light-dark(#006a80, #4de0d3);
+  --md-ocean-secondary: light-dark(#9c4c13, #ffc578);
+  --md-neon-accent: light-dark(#a32180, #ff81d5);
+  --md-neon-secondary: light-dark(#4c42c9, #65ede0);
+  /* Kept in step with code-font.ts, which overrides it when the user picks a font. */
+  --mono: 'Geist Mono Variable', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;
+  /* Page widths on a wide window, by what a page is for (DESIGN.md, 页面宽度): what is read keeps
+     to a measure, a form a little wider, the sidebar's pages wider still and all alike. Only the
+     board and true multi-column tables take the whole pane. */
+  --page-reading: 800px;
+  --page-form: 896px;
+  --page-wide: 1152px;
+  color-scheme: light;
+}
+
+/* Indigo, after Linear: cool near-black greys and a single indigo for action. */
+[data-palette='indigo'] {
+  --palette-bg: light-dark(#fcfcfd, #08090a);
+  --palette-surface: light-dark(#ffffff, #0f1011);
+  --bg: var(--palette-bg);
+  --surface: var(--palette-surface);
+  --surface-elevated: var(--palette-surface);
+  --surface-sticky: var(--palette-surface);
+  --surface-float: var(--palette-surface);
+  --border: var(--palette-border);
+  --border-2: var(--palette-border-2);
+  --surface-muted: light-dark(rgb(40 42 48 / 4%), rgb(247 248 248 / 6%));
+  --fill: light-dark(rgb(40 42 48 / 3%), rgb(247 248 248 / 5%));
+  --fill-2: light-dark(rgb(40 42 48 / 6%), rgb(247 248 248 / 9%));
+  --palette-border: light-dark(#ebebee, #1c1e22);
+  --palette-border-2: light-dark(#dfe1e4, #23252a);
+  --text: light-dark(#282a30, #f7f8f8);
+  --text-muted: light-dark(#6f6e77, #8a8f98);
+  --text-3: light-dark(#9b9ca2, #62666d);
+  --accent: light-dark(#5e6ad2, #7170ff);
+  --accent-text: light-dark(#ffffff, #ffffff);
+  --accent-bg: light-dark(rgb(94 106 210 / 10%), rgb(113 112 255 / 16%));
+  --info: light-dark(#3d7ae5, #4ea7fc);
+  --danger: light-dark(#c52828, #eb5757);
+  --focus: light-dark(#5e6ad255, #7170ff55);
+  --mark-mono: light-dark(#282a30, #f7f8f8);
+  --warning: light-dark(#b7791f, #d9a343);
+  --status-pending: #8a8f98;
+  --status-abandoned: light-dark(#b4b6bd, #62666d);
+  --status-running: light-dark(#3d7ae5, #4ea7fc);
+  --status-done: light-dark(#2d9d5c, #4cb782);
+}
+
+/* Nord: the arctic palette, Polar Night under Snow Storm with Frost for action. */
+[data-palette='nord'] {
+  --palette-bg: light-dark(#eceff4, #2e3440);
+  --palette-surface: light-dark(#f8f9fb, #3b4252);
+  --bg: var(--palette-bg);
+  --surface: var(--palette-surface);
+  --surface-elevated: var(--palette-surface);
+  --surface-sticky: var(--palette-surface);
+  --surface-float: var(--palette-surface);
+  --border: var(--palette-border);
+  --border-2: var(--palette-border-2);
+  --surface-muted: light-dark(rgb(46 52 64 / 5%), rgb(216 222 233 / 7%));
+  --fill: light-dark(rgb(46 52 64 / 4%), rgb(216 222 233 / 6%));
+  --fill-2: light-dark(rgb(46 52 64 / 8%), rgb(216 222 233 / 11%));
+  --palette-border: light-dark(#d8dee9, #434c5e);
+  --palette-border-2: light-dark(#c9d1de, #4c566a);
+  --text: light-dark(#2e3440, #eceff4);
+  --text-muted: light-dark(#4c566a, #d8dee9);
+  --text-3: #7b88a1;
+  --accent: light-dark(#5e81ac, #88c0d0);
+  --accent-text: light-dark(#eceff4, #2e3440);
+  --accent-bg: light-dark(rgb(94 129 172 / 12%), rgb(136 192 208 / 16%));
+  --info: light-dark(#5e81ac, #81a1c1);
+  --danger: #bf616a;
+  --focus: light-dark(#5e81ac55, #88c0d055);
+  --mark-mono: light-dark(#2e3440, #eceff4);
+  --code-keyword: light-dark(#5e81ac, #81a1c1);
+  --code-string: light-dark(#6f9a5a, #a3be8c);
+  --code-number: light-dark(#8f6a8a, #b48ead);
+  --code-comment: light-dark(#8a93a6, #616e88);
+  --code-title: light-dark(#3b7f93, #88c0d0);
+  --code-type: light-dark(#4e8e8c, #8fbcbb);
+  --code-variable: light-dark(#4c566a, #d8dee9);
+  --warning: light-dark(#b58a2a, #ebcb8b);
+  --status-pending: #7b88a1;
+  --status-abandoned: light-dark(#aeb7c7, #4c566a);
+  --status-running: light-dark(#5e81ac, #81a1c1);
+  --status-done: light-dark(#6f9a5a, #a3be8c);
+}
+
+/* Paper: warm cream like Notion's pages and a reader's sepia, bronze for action; dark is the
+   same paper by lamplight. */
+[data-palette='paper'] {
+  --palette-bg: light-dark(#f4efe6, #1a1714);
+  --palette-surface: light-dark(#fbf8f2, #231f1a);
+  --bg: var(--palette-bg);
+  --surface: var(--palette-surface);
+  --surface-elevated: var(--palette-surface);
+  --surface-sticky: var(--palette-surface);
+  --surface-float: var(--palette-surface);
+  --border: var(--palette-border);
+  --border-2: var(--palette-border-2);
+  --surface-muted: light-dark(rgb(60 45 20 / 5%), rgb(239 232 220 / 6%));
+  --fill: light-dark(rgb(60 45 20 / 4%), rgb(239 232 220 / 6%));
+  --fill-2: light-dark(rgb(60 45 20 / 7%), rgb(239 232 220 / 10%));
+  --palette-border: light-dark(#e8e1d4, #2f2a24);
+  --palette-border-2: light-dark(#ddd4c3, #3a332b);
+  --text: light-dark(#2a241d, #efe8dc);
+  --text-muted: light-dark(#6b6256, #b3a897);
+  --text-3: light-dark(#9a9082, #7d7467);
+  --accent: light-dark(#a36d1c, #d9a24f);
+  --accent-text: light-dark(#ffffff, #231a0d);
+  --accent-bg: light-dark(rgb(163 109 28 / 10%), rgb(217 162 79 / 14%));
+  --info: light-dark(#2f6fa8, #7fb0e0);
+  --danger: light-dark(#b0423a, #e07a70);
+  --focus: light-dark(#a36d1c55, #d9a24f55);
+  --mark-mono: light-dark(#2a241d, #efe8dc);
+  --warning: light-dark(#b58a2a, #d9b55a);
+  --status-pending: light-dark(#938a7a, #8f8574);
+  --status-abandoned: light-dark(#bfb5a3, #5d564c);
+  --status-running: light-dark(#2f6fa8, #7fb0e0);
+  --status-done: light-dark(#4a7f52, #8dbb88);
+}
+
+/* Catppuccin: Latte by day, Mocha by night, mauve for action; code in its own colours. */
+[data-palette='catppuccin'] {
+  --palette-bg: light-dark(#e6e9ef, #181825);
+  --palette-surface: light-dark(#eff1f5, #1e1e2e);
+  --bg: var(--palette-bg);
+  --surface: var(--palette-surface);
+  --surface-elevated: var(--palette-surface);
+  --surface-sticky: var(--palette-surface);
+  --surface-float: var(--palette-surface);
+  --border: var(--palette-border);
+  --border-2: var(--palette-border-2);
+  --surface-muted: light-dark(rgb(76 79 105 / 6%), rgb(205 214 244 / 7%));
+  --fill: light-dark(rgb(76 79 105 / 5%), rgb(205 214 244 / 6%));
+  --fill-2: light-dark(rgb(76 79 105 / 9%), rgb(205 214 244 / 10%));
+  --palette-border: light-dark(#dce0e8, #313244);
+  --palette-border-2: light-dark(#ccd0da, #45475a);
+  --text: light-dark(#4c4f69, #cdd6f4);
+  --text-muted: light-dark(#6c6f85, #a6adc8);
+  --text-3: light-dark(#9ca0b0, #6c7086);
+  --accent: light-dark(#8839ef, #cba6f7);
+  --accent-text: light-dark(#eff1f5, #1e1e2e);
+  --accent-bg: light-dark(rgb(136 57 239 / 10%), rgb(203 166 247 / 14%));
+  --info: light-dark(#1e66f5, #89b4fa);
+  --danger: light-dark(#d20f39, #f38ba8);
+  --focus: light-dark(#8839ef55, #cba6f755);
+  --mark-mono: light-dark(#4c4f69, #cdd6f4);
+  --code-keyword: light-dark(#8839ef, #cba6f7);
+  --code-string: light-dark(#40a02b, #a6e3a1);
+  --code-number: light-dark(#fe640b, #fab387);
+  --code-comment: light-dark(#9ca0b0, #6c7086);
+  --code-title: light-dark(#1e66f5, #89b4fa);
+  --code-type: light-dark(#df8e1d, #f9e2af);
+  --code-variable: light-dark(#e64553, #eba0ac);
+  --warning: light-dark(#df8e1d, #f9e2af);
+  --status-pending: light-dark(#8c8fa1, #7f849c);
+  --status-abandoned: light-dark(#acb0be, #45475a);
+  --status-running: light-dark(#1e66f5, #89b4fa);
+  --status-done: light-dark(#40a02b, #a6e3a1);
+}
+
+/* The ant mascot. Its shell is the palette's hue taken toward black, so every palette has its own
+   ant; the parcel is kraft paper in all of them. Set on every palette element so a retinted
+   swatch retints the ant too. */
+:root,
+[data-palette] {
+  --ant-body: light-dark(color-mix(in oklab, var(--accent) 60%, #000), color-mix(in oklab, var(--accent) 80%, #000));
+  --ant-limb: light-dark(color-mix(in oklab, var(--accent) 38%, #000), color-mix(in oklab, var(--accent) 58%, #000));
+  --ant-sheen: color-mix(in oklab, var(--accent) 50%, #fff);
+  --ant-blush: color-mix(in oklab, var(--accent) 35%, #ff8f9c);
+  --ant-eye: #fffdf9;
+  --ant-pupil: #1c120d;
+  --ant-parcel: light-dark(#e2b67c, #c99a5e);
+  --ant-parcel-top: light-dark(#eeca97, #dab076);
+  --ant-parcel-side: light-dark(#c8975c, #a57a45);
+  --ant-parcel-tape: light-dark(#f8e8cb, #ecd6ac);
+  --ant-parcel-line: light-dark(#9e6c36, #5c4023);
+}
+
+/* Coding-plan vendors' own colours, for their marks in model-provider settings. A brand says which
+   vendor it is, like a file icon's colour, so it is the same in every palette. */
+:root {
+  --vendor-volcengine: #1664ff;
+  --vendor-zhipu: #6246ea;
+  --vendor-kimi: light-dark(#16191e, #f2f3f5);
+  --vendor-kimi-ink: light-dark(#ffffff, #16191e);
+  --vendor-minimax: #e8365d;
+  --vendor-bailian: #ff6a00;
+  --vendor-deepseek: #4d6bfe;
+}
+
+/* Dark follows the system unless a theme is pinned in settings ([data-theme]). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { color-scheme: dark; }
+}
+:root[data-theme='dark'] { color-scheme: dark; }
+
+/* Built-in backdrops, including Slack's themes: the window's frame is a gradient of two shades
+   (a radial wash over a conic sweep, as Slack draws it), and the sidebar and status bar sit on it
+   while the panes float above. Light gradients keep dark ink on the frame; dark gradients take
+   light ink. See backdrops.ts. */
+[data-backdrop='sea-glass'] { --backdrop-primary: light-dark(#a9edef, #053c48); --backdrop-highlight: light-dark(#df9ff4, #200221); --backdrop-ink-light: light; }
+[data-backdrop='funky-fresh'] { --backdrop-primary: light-dark(#c5b8ff, #272665); --backdrop-highlight: light-dark(#5bbb7b, #001204); --backdrop-ink-light: light; }
+:is([data-backdrop='sea-glass'], [data-backdrop='funky-fresh']) {
+  --backdrop:
+    radial-gradient(circle at 50% 50%, var(--backdrop-primary) 20%, transparent 80%),
+    conic-gradient(from 45deg at 50% 50%, var(--backdrop-highlight) 0%, var(--backdrop-primary) 25%, var(--backdrop-highlight) 50%, var(--backdrop-primary) 75%, var(--backdrop-highlight) 100%);
+}
+[data-backdrop='aurora'] {
+  --backdrop-spot-1: light-dark(rgb(56 189 248 / 46%), rgb(56 189 248 / 68%));
+  --backdrop-spot-2: light-dark(rgb(168 85 247 / 42%), rgb(168 85 247 / 68%));
+  --backdrop-spot-3: light-dark(rgb(52 211 153 / 38%), rgb(16 185 129 / 52%));
+  --backdrop-base-1: light-dark(#e0f2fe, #0b1020);
+  --backdrop-base-2: light-dark(#ede9fe, #17153b);
+  --backdrop-base-3: light-dark(#ecfdf5, #0f172a);
+  --backdrop-ink-light: light;
+  --backdrop: radial-gradient(ellipse at 18% 20%, var(--backdrop-spot-1) 0%, transparent 50%), radial-gradient(ellipse at 82% 28%, var(--backdrop-spot-2) 0%, transparent 52%), radial-gradient(ellipse at 50% 88%, var(--backdrop-spot-3) 0%, transparent 55%), linear-gradient(135deg, var(--backdrop-base-1) 0%, var(--backdrop-base-2) 50%, var(--backdrop-base-3) 100%);
+}
+[data-backdrop='sunset'] {
+  --backdrop-spot-1: light-dark(rgb(251 146 60 / 50%), rgb(251 146 60 / 70%));
+  --backdrop-spot-2: light-dark(rgb(244 114 182 / 44%), rgb(236 72 153 / 58%));
+  --backdrop-base-1: light-dark(#fff1e6, #1b1124);
+  --backdrop-base-2: light-dark(#fce7f3, #2d1436);
+  --backdrop-base-3: light-dark(#fef3c7, #14121d);
+  --backdrop-ink-light: light;
+  --backdrop: radial-gradient(circle at 75% 22%, var(--backdrop-spot-1) 0%, transparent 46%), radial-gradient(ellipse at 25% 78%, var(--backdrop-spot-2) 0%, transparent 52%), linear-gradient(145deg, var(--backdrop-base-1) 0%, var(--backdrop-base-2) 48%, var(--backdrop-base-3) 100%);
+}
+[data-backdrop='nebula'] {
+  --backdrop-spot-1: light-dark(rgb(99 102 241 / 42%), rgb(99 102 241 / 68%));
+  --backdrop-spot-2: light-dark(rgb(14 165 233 / 40%), rgb(14 165 233 / 55%));
+  --backdrop-base-1: light-dark(#e0e7ff, #090d16);
+  --backdrop-base-2: light-dark(#e0f2fe, #111827);
+  --backdrop-base-3: light-dark(#f1f5f9, #0b1120);
+  --backdrop-ink-light: light;
+  --backdrop: radial-gradient(circle at 25% 30%, var(--backdrop-spot-1) 0%, transparent 48%), radial-gradient(circle at 78% 72%, var(--backdrop-spot-2) 0%, transparent 48%), linear-gradient(160deg, var(--backdrop-base-1) 0%, var(--backdrop-base-2) 60%, var(--backdrop-base-3) 100%);
+}
+[data-backdrop='forest'] {
+  --backdrop-spot-1: light-dark(rgb(52 211 153 / 44%), rgb(52 211 153 / 52%));
+  --backdrop-spot-2: light-dark(rgb(6 182 212 / 38%), rgb(6 182 212 / 48%));
+  --backdrop-base-1: light-dark(#d1fae5, #071917);
+  --backdrop-base-2: light-dark(#ccfbf1, #0f2922);
+  --backdrop-base-3: light-dark(#e0f2fe, #0a1419);
+  --backdrop-ink-light: light;
+  --backdrop: radial-gradient(ellipse at 20% 25%, var(--backdrop-spot-1) 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, var(--backdrop-spot-2) 0%, transparent 50%), linear-gradient(140deg, var(--backdrop-base-1) 0%, var(--backdrop-base-2) 50%, var(--backdrop-base-3) 100%);
+}
+[data-backdrop='custom'] { --backdrop-ink-light: light; --backdrop: var(--backdrop-custom-image, none); }
+/* The window's own surfaces, kept for what pops up from the frame (menus, tooltips) so they stay
+   solid and in the window's scheme while the frame around them is see-through. */
+:root[data-backdrop][data-backdrop-scope='frame']:not([data-window='request-popup']) {
+  --frame-scheme: var(--backdrop-ink-light, dark);
+  --root-scheme: light;
+  --root-bg: var(--palette-bg);
+  --root-surface: var(--palette-surface);
+  --root-border: var(--palette-border);
+  --root-border-2: var(--palette-border-2);
+  --root-shadow: var(--shadow);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-backdrop][data-backdrop-scope='frame']:not([data-window='request-popup']):not([data-theme='light']) { --frame-scheme: dark; --root-scheme: dark; }
+}
+:root[data-backdrop][data-backdrop-scope='frame']:not([data-window='request-popup'])[data-theme='dark'] { --frame-scheme: dark; --root-scheme: dark; }
+:root[data-backdrop='custom'][data-backdrop-scope='frame']:not([data-window='request-popup']) { --frame-scheme: var(--root-scheme); }
+
+/* Scrollbars as a thumb alone, on no track: the system's track would sit as a grey band down the
+   chat and every list. The thumb's inset keeps it clear of the content's edge. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: var(--border-2); background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--text-3); }
+
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--palette-bg);
+  color: var(--text);
+  font: 14px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.workspace {
+  --side-panel-separator-size: 12px;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+/* A maximized utility hides the ordinary workspace but keeps its dock alive. */
+.workspace[data-utility-maximized] > :not(.utility-panel-dock) {
+  display: none;
+}
+
+.utility-panel-dock {
+  --stacked-panel-separator-size: 12px;
+  min-width: 0;
+  flex-grow: 0;
+  flex-shrink: 0;
+  display: grid;
+  min-height: 0;
+}
+
+/* Flush with the window's top, its right edge and the status bar, as the chat beside it is: square
+   there, and no border of its own to double the status bar's. Docked rather than floating, it
+   casts no shadow, which would fall across the status bar. */
+:root:not([data-backdrop][data-backdrop-scope='frame']) .utility-panel-dock > .side-panel {
+  border-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: none;
+}
+
+:root:not([data-backdrop][data-backdrop-scope='frame']) .utility-panel-dock > .side-panel:first-child {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+:root:not([data-backdrop][data-backdrop-scope='frame']) .utility-panel-dock > .side-panel:last-child {
+  border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* No gap before the dock either: the panel's own left border is the line, and the grip straddles
+   it, wider than it looks, coloured only to drag. Split panes and the inspector keep their gaps. */
+:root:not([data-backdrop][data-backdrop-scope='frame']) .workspace { --side-panel-separator-size: 0px; }
+/* Above the chat's sticky header (2), which would hide the half of the line over the chat. */
+:root:not([data-backdrop][data-backdrop-scope='frame']) .workspace > .side-panel-separator { z-index: 3; }
+:root:not([data-backdrop][data-backdrop-scope='frame']) .workspace > .side-panel-separator::before { content: ''; position: absolute; inset: 0 -4px; }
+/* The border lighting up, 2px whatever the state, as the sidebar's edge does. */
+:root:not([data-backdrop][data-backdrop-scope='frame']) .workspace > .side-panel-separator::after { top: 0; bottom: 0; width: 2px; }
+:root:not([data-backdrop][data-backdrop-scope='frame']) .workspace > .side-panel-separator:not(:hover, :focus-visible, [data-dragging='true'])::after { background: transparent; }
+
+/* Maximized it fills the window, which has nothing else to set it off from. */
+:root:not([data-backdrop][data-backdrop-scope='frame']) .utility-panel-dock[data-maximized] {
+  margin-left: 0;
+}
+
+:root:not([data-backdrop][data-backdrop-scope='frame']) .utility-panel-dock[data-maximized] > .side-panel {
+  border-left: 0;
+  border-radius: 0;
+}
+
+.utility-panel-dock[data-maximized] {
+  flex: 1;
+  margin-left: 8px;
+}
+
+/* A panel in a window of its own fills it, the way a maximized dock panel fills the main window. */
+.panel-window > .side-panel {
+  flex: 1;
+  margin: 8px;
+  min-width: 0;
+  animation: none;
+  box-shadow: none;
+}
+
+.utility-panel-dock > .side-panel {
+  min-height: 0;
+}
+
+.stacked-panel-separator {
+  position: relative;
+  min-height: var(--stacked-panel-separator-size);
+  cursor: row-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.stacked-panel-separator::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  left: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border);
+  transform: translateY(-50%);
+  transition: background 0.12s ease, height 0.12s ease;
+}
+
+.stacked-panel-separator:hover::after,
+.stacked-panel-separator:focus-visible::after,
+.stacked-panel-separator[data-dragging='true']::after {
+  height: 3px;
+  background: var(--accent);
+}
+
+.stacked-panel-separator:focus-visible {
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+body.stacked-panel-resizing,
+body.stacked-panel-resizing * {
+  cursor: row-resize !important;
+  user-select: none !important;
+}
+
+.terminal-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.terminal-tab-strip {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.terminal-tabs {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+}
+
+.terminal-tab-add {
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+.terminal-tab {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+}
+
+.terminal-tab[data-active] {
+  background: var(--surface-muted);
+}
+
+/* A tab an agent runs a command in: its icon before the command, and once it ends, a mark. */
+.terminal-tab-agent { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
+.terminal-tab-agent svg { width: 12px; height: 12px; }
+.terminal-tab-exit { margin-right: 4px; color: var(--status-done); font-size: 11px; }
+.terminal-tab-exit[data-failed] { color: var(--danger); font-family: var(--mono); }
+/* Beside an agent's terminal run in the chat, on its header's line: the way to the tab it opened.
+   The header stays the card's own child, so the card lays the two side by side and the rest under. */
+.chat-tool:has(> .chat-tool-aside) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.chat-tool:has(> .chat-tool-aside) > * { grid-column: 1 / -1; }
+.chat-tool:has(> .chat-tool-aside) > .chat-tool-header { grid-column: 1; grid-row: 1; min-width: 0; }
+.chat-tool > .chat-tool-aside { grid-column: 2; grid-row: 1; margin: 0; padding: 0 12px 0 4px; font-size: var(--chat-font-small); white-space: nowrap; }
+.chat-activity-content > .chat-entry > .chat-tool > .chat-tool-aside { padding-right: 6px; }
+.chat-tool-actions { display: flex; gap: 12px; padding: 0 12px 8px; font-size: var(--chat-font-small); }
+.chat-tool-actions .link-button { margin-left: 0; }
+
+.terminal-tab [role='tab'] {
+  max-width: 160px;
+  padding: 4px 2px 4px 10px;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.terminal-tab[data-active] [role='tab'] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.terminal-tab-close {
+  padding: 0 8px 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.terminal-tab-close:hover {
+  color: var(--text);
+}
+
+.terminal-panel-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 6px;
+}
+
+.terminal-panel-body .terminal-frame {
+  min-width: 0;
+}
+
+.terminal-commands {
+  width: 360px;
+  max-width: 100%;
+}
+
+.terminal-command-item {
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.terminal-command-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.terminal-command-line {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Only put on the prompt: the one place a command does not run when picked. */
+.terminal-command-tag {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--fill-2);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.terminal-command-row .icon-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.terminal-command-delete[data-confirming] {
+  width: auto;
+  padding: 0 8px;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.terminal-command-form {
+  width: 360px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px;
+}
+
+.terminal-command-form .menu-label {
+  padding: 0;
+}
+
+.terminal-command-input {
+  resize: vertical;
+  min-height: 64px;
+  line-height: 1.5;
+}
+
+.terminal-command-run {
+  font-size: 13px;
+}
+
+.terminal-command-run .muted {
+  display: inline;
+}
+
+.terminal-command-scope {
+  align-self: flex-start;
+}
+
+.terminal-command-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* The menu and list keep independent widths; only the list's outer edge is dragged. */
+.sidebar {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: row;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+
+.sidebar-conversations {
+  position: relative;
+  width: min(var(--sidebar-width, 264px), max(240px, calc(40vw - var(--sidebar-navigation-width))));
+  flex: 0 0 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-conversations[hidden] { display: none; }
+
+/* The sidebar's right edge, a few pixels either side of its border to grab. The border lights up
+   while the edge is hovered, focused or dragged, as a side panel's separator does. */
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  /* Above the sticky headers beside it (2), which would otherwise hide half of the line. */
+  z-index: 3;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+  -webkit-app-region: no-drag;
+}
+
+.sidebar-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: transparent;
+  transform: translateX(-50%);
+  transition: background 0.12s ease;
+}
+
+.sidebar-resizer:hover::after,
+.sidebar-resizer:focus-visible::after,
+.sidebar-resizer[data-dragging='true']::after {
+  background: var(--accent);
+}
+
+.conversation-list { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.task-list[data-collapsed='true'], .conversation-list[data-collapsed='true'] { flex: 0 0 auto; }
+.sidebar-section-content { flex: 1; min-height: 0; overflow-y: auto; }
+.sidebar-section-toggle {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 0 20px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar-section-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.sidebar-section-icon { width: 16px; height: 16px; display: grid; place-items: center; flex-shrink: 0; color: var(--text-muted); }
+.sidebar-section-icon svg { width: 16px; height: 16px; }
+.sidebar-collapse-icon { width: 24px; height: 24px; display: grid; place-items: center; margin-left: auto; color: var(--text-muted); opacity: 0; transition: opacity 0.12s; }
+.sidebar-collapse-icon svg { width: 16px; height: 16px; transition: transform 0.15s; }
+.sidebar-section-toggle[aria-expanded='true'] .sidebar-collapse-icon svg { transform: rotate(180deg); }
+.task-list:hover .sidebar-collapse-icon, .task-list:focus-within .sidebar-collapse-icon,
+.conversation-list:hover .sidebar-collapse-icon, .conversation-list:focus-within .sidebar-collapse-icon,
+[data-collapsed='true'] .sidebar-collapse-icon { opacity: 1; }
+@media (hover: none) { .sidebar-collapse-icon { opacity: 1; } }
+.conversation-list ul { margin: 0; padding: 0 8px 12px; list-style: none; }
+.conversation-group-title { display: flex; align-items: center; margin: 0; padding: 0 8px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+/* A group's heading folds it; the chevron sits where the rows' icons do. */
+.conversation-group-fold { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 4px 12px; border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.conversation-group-fold:hover { background: var(--surface-muted); color: var(--text); }
+.conversation-group-fold:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.conversation-group-title svg { width: 12px; height: 12px; flex-shrink: 0; transition: transform 0.15s; }
+.conversation-group-fold[aria-expanded='false'] > svg { transform: rotate(-90deg); }
+/* A group as a folder: its mark in the rows' icon column, its name as large as theirs and lighter,
+   a guide down from the mark through its rows, like a file tree. The chevron waits for the
+   pointer. */
+.conversation-group[data-tree] > .conversation-group-title { font-size: 14px; font-weight: 400; }
+.conversation-group[data-tree] .conversation-group-fold { gap: 10px; padding: 6px 12px; }
+.conversation-group[data-tree] .conversation-group-fold:hover { color: var(--text); }
+.conversation-group[data-tree] .count { font-size: 12px; color: var(--text-3); }
+.conversation-group[data-tree] .conversation-group-fold > svg { opacity: 0; transition: opacity 0.12s, transform 0.15s; }
+.conversation-group[data-tree] .conversation-group-title:hover .conversation-group-fold > svg { opacity: 1; }
+.conversation-group-mark { width: 16px; height: 16px; display: grid; place-items: center; flex-shrink: 0; }
+.conversation-group-title .conversation-group-mark svg { width: 16px; height: 16px; transition: none; }
+.conversation-group-mark .agent-mark { width: 14px; height: 14px; }
+.conversation-group-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conversation-group-activity { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; font-size: 12px; font-weight: 400; }
+.conversation-group-signal { display: inline-flex; align-items: center; gap: 4px; }
+.conversation-group-signal[data-state='awaiting'] { color: var(--warning); }
+.conversation-group-signal[data-state='unseen'] { color: var(--accent); }
+.conversation-group-signal[data-state='failed'] { color: var(--danger); }
+.conversation-group-signal[data-state='running'] { color: var(--status-running); }
+.conversation-group-signal .chat-spinner { width: 12px; height: 12px; }
+/* The rows keep their place, titles in line with the folder's name: the guide runs down their icon
+   column, each row's mark sits on it, and it breaks around the mark. `--row-pad` is the row's top
+   padding, where the mark starts. */
+.conversation-group[data-tree] .conversation-row { position: relative; padding-left: 11px; --row-pad: 8px; }
+.conversation-list[data-density='compact'] .conversation-group[data-tree] .conversation-row { --row-pad: 5px; }
+.conversation-group[data-tree] .conversation-row::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 19px;
+  width: 1px;
+  background:
+    linear-gradient(var(--border), var(--border)) top / 1px max(0px, calc(var(--row-pad) + 2px - var(--mark-clearance, 0px))) no-repeat,
+    linear-gradient(var(--border), var(--border)) bottom / 1px max(0px, calc(100% - var(--row-pad) - 20px - var(--mark-clearance, 0px))) no-repeat;
+}
+/* The row in view floats above the guide, so its card covers it. */
+.conversation-group[data-tree] .conversation-row[aria-current='true']::before { display: none; }
+/* A project's group starts a conversation there; shown while the heading is pointed at, under the
+   section's own ＋. */
+.conversation-group-new { margin-right: 4px; opacity: 0; }
+.conversation-group-title:hover .conversation-group-new, .conversation-group-new:focus-visible { opacity: 1; }
+/* Under a group cut short, its text lined up with the rows' titles. */
+.conversation-group-more { width: 100%; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 39px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-muted); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.conversation-group-more:hover { background: var(--surface-muted); color: var(--text); }
+.conversation-group-more:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.conversation-group-more svg { width: 12px; height: 12px; flex-shrink: 0; transition: transform 0.15s; }
+.conversation-group-more[aria-expanded='true'] svg { transform: rotate(180deg); }
+.conversation-group-more-row { display: flex; }
+/* Show less beside show more: only as wide as its word. */
+.conversation-group-more[data-beside] { width: auto; flex-shrink: 0; padding-left: 12px; }
+/* Centered in the row's 16px icon column, on the title's first line, like a task's status icon. */
+/* The mark before a conversation's name: a ring when nothing is going on, a spinner while its agent
+   works, a dot for what wants the user: amber and pulsing when it waits on them, red when it failed,
+   the accent when a turn finished unseen. */
+.conversation-status {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  border-radius: 50%;
+}
+.conversation-status[data-glyph='idle'] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-muted) 55%, transparent); }
+.conversation-status[data-glyph='unseen'] { background: var(--accent); transform: scale(0.75); }
+.conversation-status[data-glyph='failed'] { background: var(--danger); transform: scale(0.75); }
+.conversation-status[data-glyph='awaiting'] { background: var(--warning); transform: scale(0.75); animation: status-pulse 1.6s ease-out infinite; }
+.conversation-status .chat-spinner { width: 12px; height: 12px; }
+
+@keyframes status-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 55%, transparent); }
+  100% { box-shadow: 0 0 0 6px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conversation-status[data-glyph='awaiting'],
+  .discussion-mark[data-tone='awaiting'] { animation: none; }
+}
+/* The message a search matched, under the row's meta line. */
+.conversation-snippet {
+  grid-column: 2;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.conversation-snippet mark { border-radius: 2px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
+.conversation-exit-failed { color: var(--danger); }
+.conversation-header, .task-terminal-header { flex-wrap: wrap; }
+/* Text of several sizes lines up by its baseline rather than by the middle of each box, which left
+   the smaller text higher than the title; the group as a whole stays centred on the icon and the
+   toolbar. */
+.header-meta {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.task-terminal-header > .status-icon { flex-shrink: 0; }
+/* The list row's top offset lines the dot up with the first line; the header already centers it. */
+.conversation-header .conversation-status { margin-top: 0; flex-shrink: 0; }
+/* Renaming keeps the title as it reads: same size, weight and line, as wide as its text, so the
+   header neither grows nor shifts what follows. A ring and a wash say it is being edited. */
+.conversation-header .title-editor { field-sizing: content; flex: 0 1 auto; width: auto; min-width: 4em; max-width: 100%; margin: 0 -4px; padding: 0 4px; border: 0; border-radius: var(--radius-xs); background: var(--fill); font-size: inherit; font-weight: 600; line-height: inherit; }
+.conversation-header .title-editor:focus { outline: 0; box-shadow: 0 0 0 2px var(--focus); }
+
+/* Two conversations side by side (ConversationSplit). The one in front is on the surface and the
+   other sits back on the canvas, its text at full strength: depth by surface, as elsewhere. A
+   numbered chip says which column is which, in its header, the list and the inspector alike. */
+.conversation-split { --side-panel-separator-size: 12px; flex: 1; min-width: 0; display: flex; background: var(--bg); }
+.conversation-split-panes { flex: 1; min-width: 0; display: flex; }
+.split-pane { flex: 1 1 0; min-width: 0; display: flex; }
+.split-pane[hidden] { display: none; }
+.conversation-view[data-pane-active='false'] { background: var(--bg); }
+.conversation-view[data-pane-active='false'] .conversation-title { color: var(--text-muted); }
+.conversation-view[data-pane-active='false'] .chat-view { background: transparent; }
+/* A column is narrow: its header keeps to one line, the title giving way first and what follows
+   it cut off at the edge rather than wrapped under it. */
+.conversation-view[data-split-pane] .conversation-header { flex-wrap: nowrap; }
+.conversation-view[data-split-pane] .header-meta { flex: 1 1 auto; flex-wrap: nowrap; overflow: hidden; }
+.conversation-view[data-split-pane] .header-meta > * { flex-shrink: 0; white-space: nowrap; }
+.conversation-view[data-split-pane] .header-meta > .conversation-title { flex-shrink: 1; min-width: 4em; }
+.pane-chip { flex-shrink: 0; min-width: 20px; height: 20px; padding: 0 4px; display: inline-grid; place-items: center; border: 0; border-radius: var(--radius-xs); background: var(--fill-2); color: var(--text-3); font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; }
+button.pane-chip { cursor: pointer; }
+button.pane-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.pane-chip[data-active='true'] { background: var(--accent-bg); color: var(--accent); }
+.conversation-row .pane-chip { grid-column: 3; justify-self: end; }
+/* The other column's composer, folded to a line until it comes to the front. */
+.chat-pane-reply { display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: transparent; color: var(--text-3); font: inherit; text-align: left; cursor: text; transition: border-color 0.12s, color 0.12s; }
+.chat-pane-reply:hover { border-color: var(--border-2); color: var(--text-muted); }
+.chat-pane-reply:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.chat-pane-reply-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-pane-reply-text[data-draft] { color: var(--text-muted); }
+.chat-pane-reply kbd { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+/* A conversation dragged from the list over a single one: where it will open. */
+.conversation-view { position: relative; }
+.split-drop { position: absolute; top: 12px; right: 12px; bottom: 12px; z-index: 5; width: calc(50% - 18px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1.5px dashed var(--text-3); border-radius: var(--radius-lg); background: var(--fill-2); color: var(--text-muted); pointer-events: none; }
+.split-drop svg { width: 32px; height: 32px; }
+.split-drop strong { color: var(--text); font-weight: 600; }
+.inspector-owner { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 12px 0; font-size: 12px; color: var(--text-muted); }
+.inspector-owner-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conversation-confirm { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+
+.task-list {
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.task-list-header {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.count {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.task-list-add {
+  margin-right: 12px;
+}
+
+/* A sidebar's ＋: drawn rather than typed, as the glyph sits off its box's centre. */
+.sidebar-add {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.sidebar-add svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* A reply's translation: its word in the reply's actions, and the note it sits under. */
+/* Over .copy-button, which it shares the hover with, it holds a word as well as its icon. */
+.chat-translate,
+.copy-button.chat-translate { display: inline-flex; align-items: center; gap: 3px; width: auto; padding: 0 6px; font-size: 12px; color: var(--text-3); white-space: nowrap; }
+.chat-translate svg { width: 14px; height: 14px; }
+.copy-button.chat-translate[data-failed] { color: var(--danger); }
+span.chat-translate .spinner { width: 12px; height: 12px; }
+/* One line per agent: its mark and name, then the model it does small jobs with. */
+.quick-models { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.quick-model { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+.quick-model .agent-mark { width: 14px; height: 14px; }
+.quick-model .chat-picker { max-width: 360px; }
+.settings-note { margin: 0; padding: 4px 0 14px; color: var(--text-muted); font-size: 12px; line-height: 1.6; }
+.settings-note.warning { color: var(--warning); }
+
+/* What the user put away: a word beside its title, and where its input was, the way back. */
+.archived-tag { flex-shrink: 0; padding: 0 6px; border-radius: 999px; background: var(--fill-2); color: var(--text-muted); font-size: 12px; font-weight: 400; }
+.chat-archived { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px dashed var(--border-2); border-radius: var(--radius-lg); background: var(--surface); color: var(--text-muted); font-size: 13px; }
+/* The archive closes the list, set apart from the groups above it. */
+.conversation-archive { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 4px; }
+
+/* Icon buttons beside a sidebar section's ＋: search, the task filter, the conversations' view menu. */
+.sidebar-tool {
+  margin-right: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.sidebar-tool svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sidebar-search {
+  position: relative;
+  padding: 0 8px 8px;
+}
+
+.sidebar-search > svg {
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 18px;
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.sidebar-search .input {
+  padding: 5px 30px 5px 30px;
+  font-size: 13px;
+}
+
+.sidebar-search-clear {
+  position: absolute;
+  top: calc(50% - 4px);
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-muted);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.sidebar-search-clear:hover {
+  background: var(--fill-2);
+  color: var(--text);
+}
+
+.sidebar-search-clear:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+.sidebar-search-clear svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Once the box is open the label would only cover it. */
+.sidebar-search-toggle[aria-pressed='true']::after {
+  display: none;
+}
+
+.sidebar-tool[aria-expanded='true'] {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.sidebar-tool[aria-pressed='true'],
+.sidebar-tool[aria-pressed='true']:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.task-list ul {
+  margin: 0;
+  padding: 0 8px 12px;
+  list-style: none;
+}
+
+.task-list-empty {
+  margin: 0;
+  padding: 8px 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.task-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  padding: 8px 12px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.task-row:hover {
+  background: var(--surface-muted);
+}
+
+.task-row[aria-current='true'] {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
+
+.task-row:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+.task-row[data-menu-open] {
+  background: var(--surface-muted);
+}
+
+.task-row[data-renaming] {
+  cursor: default;
+}
+
+/* Titles edited in place (list rows, the conversation header). */
+.title-editor {
+  padding: 2px 8px;
+}
+
+/* Negative margins keep the row as tall as the title it replaces. */
+.task-row .title-editor {
+  margin: -3px 0;
+}
+
+.task-row .status-icon {
+  margin-top: 3px;
+}
+
+.task-row[data-abandoned] .task-row-title,
+.task-row[data-abandoned] .task-row-meta {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.task-row[data-abandoned] .task-row-title {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--text-muted) 60%, transparent);
+}
+
+/* One line, as the agents' own apps list their chats; the whole title shows on hover. Regular
+   weight, so a long list stays light. */
+.task-row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Who is at work (WorkingSummary), in summaries and a squad task's header: their icons
+   overlapped, then who works, shimmering while they do, or that the user is waited on, still in the
+   warning colour, then what they are on. */
+.working-summary { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: var(--text-muted); }
+.working-stack { display: inline-flex; flex-shrink: 0; }
+.working-stack > svg { width: 14px; height: 14px; border-radius: 50%; background: var(--palette-surface); box-shadow: 0 0 0 1.5px var(--palette-surface); }
+.working-stack > svg + svg { margin-left: -4px; }
+.working-label { flex-shrink: 0; white-space: nowrap; }
+.working-summary[data-state='running'] .working-label {
+  color: transparent;
+  background: linear-gradient(90deg, var(--status-running) 40%, color-mix(in srgb, var(--status-running) 35%, transparent) 50%, var(--status-running) 60%) 0 0 / 200% 100%;
+  background-clip: text;
+  animation: working-shimmer 2.2s linear infinite;
+}
+.working-summary[data-state='awaiting'] .working-label { color: var(--warning); }
+.working-detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.working-detail::before { content: '· '; }
+@keyframes working-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .working-summary[data-state='running'] .working-label { animation: none; color: var(--status-running); background: none; } }
+.working-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px 0 6px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--status-running) 8%, transparent); font: inherit; cursor: pointer; }
+.working-chip:has([data-state='awaiting']) { background: color-mix(in srgb, var(--warning) 12%, transparent); }
+.working-chip:hover { filter: brightness(0.97); }
+.conversation-live[data-state='awaiting'] { color: var(--warning); }
+
+/* A conversation's row says, right of its name, how long ago it last changed. */
+.conversation-row { grid-template-columns: 16px minmax(0, 1fr) auto; }
+.conversation-row .task-row-meta,
+.conversation-row .conversation-snippet { grid-column: 2 / span 2; }
+.conversation-age { grid-column: 3; padding-top: 1px; color: var(--text-3); font-size: 12px; white-space: nowrap; }
+
+/* Its own name: .conversation-title is the header's, bold and renamed by a click. */
+.conversation-row-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.conversation-row-title :is(.task-row-title, .title-editor) { min-width: 0; }
+.conversation-row-title .title-editor { flex: 1; }
+/* Keep the saved identity visible in compact rows, leaving at least half the title for its topic. */
+.conversation-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: min(50%, 116px);
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 20px;
+}
+.conversation-identity-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.conversation-trailing {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: 4px;
+}
+.conversation-row:has(> .conversation-trailing) > .task-row-meta { grid-column: 2; grid-row: 2; }
+.conversation-trailing .chat-context { white-space: nowrap; }
+.conversation-trailing .chat-context[data-level='warning'] { color: var(--warning); }
+/* How full the context is, as a small battery in the text's colour: amber, then red, as it fills. */
+.context-meter { position: relative; flex-shrink: 0; width: 16px; height: 7px; border-radius: 2px; box-shadow: inset 0 0 0 1px currentColor; }
+.context-meter > span { position: absolute; inset-block: 1.5px; left: 1.5px; border-radius: 1px; background: currentColor; }

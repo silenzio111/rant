@@ -47,7 +47,7 @@ async function plistValue(plist: string, key: string): Promise<string> {
 // Copies the app out of the downloaded dmg to the staging path, after checking it is Antumi at the
 // version expected and its signature holds. The copy is written by this process, so it carries no
 // quarantine and opens without Gatekeeper's prompt, as the running one did.
-export async function stageFromDmg(dmg: string, bundle: string, version: string): Promise<string> {
+export async function stageFromDmg(dmg: string, bundle: string, version: string, bundleId = BUNDLE_ID): Promise<string> {
   const mount = await mkdtemp(join(tmpdir(), 'antumi-update-'))
   await run('/usr/bin/hdiutil', ['attach', dmg, '-nobrowse', '-readonly', '-noautoopen', '-mountpoint', mount])
   try {
@@ -55,7 +55,7 @@ export async function stageFromDmg(dmg: string, bundle: string, version: string)
     if (!app) throw new Error('no-app-in-dmg')
     const source = join(mount, app)
     const plist = join(source, 'Contents', 'Info.plist')
-    if ((await plistValue(plist, 'CFBundleIdentifier')) !== BUNDLE_ID) throw new Error('wrong-app')
+    if ((await plistValue(plist, 'CFBundleIdentifier')) !== bundleId) throw new Error('wrong-app')
     if ((await plistValue(plist, 'CFBundleShortVersionString')) !== version) throw new Error('wrong-version')
     const staged = stagedPath(bundle)
     // Only ever this process's own leftover from an update that did not finish.

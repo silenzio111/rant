@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { productionCsp } from '../../electron.vite.config'
+import { productionCsp } from '../../vite.config'
 import { WALLPAPER_SCHEME } from '../shared/wallpaper'
 
 function parseDirectives(policy: string): Map<string, string[]> {

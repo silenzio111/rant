@@ -95,5 +95,6 @@ export function urlPath(path: string): string {
 
 // main's antumi-preview protocol reads the file at the URL's path.
 export function previewUrl(path: string): string {
-  return `antumi-preview://file${urlPath(path)}`
+  const host = typeof window === 'undefined' ? undefined : window.antumi?.previewHost
+  return `antumi-preview://${host ?? 'file'}${urlPath(path)}`
 }

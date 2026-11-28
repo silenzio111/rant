@@ -1,5 +1,14 @@
 // Application-owned text. Values and external content are passed separately.
 export const MESSAGES = {
+  "ImportedSessionSyncSettings.title": {"zh":"对话同步","en":"Conversation sync"},
+  "ImportedSessionSyncSettings.description": {"zh":"自动模式在打开对话或切回 Rant 时检查当前对话。手动模式由「立即同步」触发。","en":"Automatic mode checks the current conversation when you open it or return to Rant. In manual mode, click Sync now."},
+  "ImportedSessionSyncSettings.auto": {"zh":"自动","en":"Automatic"},
+  "ImportedSessionSyncSettings.manual": {"zh":"手动","en":"Manual"},
+  "ImportedSessionSyncSettings.syncAll": {"zh":"同步对话","en":"Sync conversations"},
+  "ImportedSessionSyncSettings.syncAllDescription": {"zh":"检查 Rant 中已有的对话，补齐终端新增的消息。","en":"Check existing Rant conversations for new messages from the terminal."},
+  "ImportedSessionSyncSettings.syncNow": {"zh":"立即同步","en":"Sync now"},
+  "ImportedSessionSyncSettings.syncing": {"zh":"同步中…","en":"Syncing…"},
+  "ImportedSessionSyncSettings.result": {"zh":"已检查 {checked} 个，跳过 {skipped} 个，失败 {failed} 个。","en":"Checked {checked}, skipped {skipped}, failed {failed}."},
   "Backdrop.title": {"zh":"自定义背景","en":"Custom background"},
   "Backdrop.mode": {"zh":"背景模式","en":"Background mode"},
   "Backdrop.modeDescription": {"zh":"关闭背景、选用渐变预设或上传本地图片。","en":"Turn the background off, choose a gradient, or upload a local image."},
@@ -1936,8 +1945,8 @@ export const MESSAGES = {
     "en": "Page size"
   },
   "BrowserPanel.pagesAreDisplayedInTheAntumiApp": {
-    "zh": "页面在 Antumi 应用里显示",
-    "en": "Pages are displayed in the Antumi app"
+    "zh": "页面在 Rant 应用里显示",
+    "en": "Pages are displayed in the Rant app"
   },
   "BrowserPanel.tabOfConversation": {
     "zh": "{value1} · 会话：{value2}",

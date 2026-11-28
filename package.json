@@ -1,5 +1,5 @@
 {
-  "name": "antumi",
+  "name": "rant",
   "version": "0.22.1-beta.3",
   "private": true,
   "type": "module",
@@ -9,19 +9,15 @@
   },
   "scripts": {
     "postinstall": "node scripts/fix-node-pty-spawn-helper.mjs",
-    "dev": "pnpm --parallel --filter @antumi/daemon --filter @antumi/core --filter @antumi/desktop run dev",
-    "dev:daemon": "pnpm --filter @antumi/daemon run dev",
-    "dev:core": "pnpm --filter @antumi/core run dev",
-    "dev:desktop": "pnpm --filter @antumi/desktop run dev",
-    "build": "pnpm --filter @antumi/desktop run build",
+    "dev": "bash packages/desktop-tauri/build.sh dev",
+    "dev:daemon": "ANTUMI_HOME=${ANTUMI_HOME:-$HOME/.rant-dev} pnpm --filter @antumi/daemon run dev",
+    "dev:core": "ANTUMI_HOME=${ANTUMI_HOME:-$HOME/.rant-dev} pnpm --filter @antumi/core run dev",
+    "build": "bash packages/desktop-tauri/build.sh build",
     "typecheck": "pnpm --filter @antumi/plugin-sdk build && pnpm -r run typecheck",
     "test": "pnpm --filter @antumi/plugin-sdk build && vitest run",
     "verify:plugin-sdk": "node scripts/verify-plugin-sdk.mjs",
     "test:dsh-runtime": "node --import tsx scripts/smoke-dsh-runtime.mjs",
-    "test:plugin-sessions": "node scripts/smoke-plugin-sessions.mjs",
-    "dist:mac": "pnpm --filter @antumi/desktop run dist:mac",
-    "dist:win": "pnpm --filter @antumi/desktop run dist:win",
-    "dist:linux": "pnpm --filter @antumi/desktop run dist:linux",
+    "dist:mac": "bash packages/desktop-tauri/build.sh package",
     "check:markdown-themes": "vitest run packages/desktop/src/renderer/src/community-theme-catalog.test.ts packages/desktop/src/renderer/src/community-theme-packages.test.ts"
   },
   "devDependencies": {

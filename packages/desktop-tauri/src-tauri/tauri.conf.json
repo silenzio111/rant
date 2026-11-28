@@ -1,0 +1,25 @@
+{
+  "productName": "Rant",
+  "identifier": "dev.rant.desktop",
+  "build": {
+    "frontendDist": "../../desktop/out/renderer"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "capabilities": []
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "category": "DeveloperTool",
+    "icon": ["resources/icon.icns", "resources/icon.png"],
+    "resources": {
+      "resources/backend/": "backend/",
+      "resources/linux-backend/": "linux-backend/"
+    }
+  }
+}

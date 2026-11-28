@@ -75,295 +75,13 @@ import { actionableItems, type ActionableItem } from './attention'
 import { overview, type Overview } from './overview'
 import { attentionSummaryMode, fetchAttentionSummaries, replaySummaryChanges, type AttentionSummaryMode } from './attention-summaries'
 
-export type OverviewFilter = null | 'mine' | 'todos' | 'running' | 'next' | 'unread'
-export type OverviewPane = 'now' | 'stats'
-export type RoutinesTab = 'routines' | 'schedules'
-
-export type ConnectionState = 'waiting-for-core' | 'connecting' | 'connected'
-
-// What the right-hand pane shows for the selected task.
-// terminal: a task's agent in a terminal · chat: a task started in the chat view, in its chat
-export type TaskView = 'detail' | 'chat'
-// plugin: a page a plugin ships (pluginPage), full size in the main pane.
-export type Section = 'tasks' | 'conversations' | 'discussions' | 'squads' | 'plugin'
-
-// A sign-in this window started. The flow lives in core and ends if the connection drops.
-export type LoginState = {
-  provider: string
-  instance: string
-  name: string
-  flowId: string
-  prompt: { promptId: string; prompt: LoginPrompt } | null
-  notices: LoginNotice[]
-  // Set once core reports the flow finished.
-  result: { account: string | null; problem: SourceProblem | null } | null
-}
-
-export type CoreState = {
-  connection: ConnectionState
-  rpc: RpcConnection | null
-  tasks: Record<string, Task>
-  conversations: Record<string, Conversation>
-  // Conversations whose turn finished while the user was elsewhere, until they look.
-  unseen: Readonly<Record<string, true>>
-  section: Section
-  selectedConversationId: string | null
-  // The page a new conversation starts from while chats are the default (see ConversationDraft), and
-  // whether it starts one agent or a group chat.
-  conversationDraft: boolean
-  conversationDraftMode: DraftMode
-  // What the page carries over when it switches between one agent and a group: what was written,
-  // the projects, and the agent picked. A new object each time, so each switch applies.
-  conversationDraftCarry: DraftCarry | null
-  // Group chats as core keeps them; empty on a core without them.
-  agentProfiles: Record<string, AgentProfile>
-  agentProfilesTab: 'profiles' | 'squads'
-  draftProfileId: string | null
-  squads: Record<string, Squad>
-  squadRuns: Record<string, SquadRun>
-  selectedSquadId: string | null
-  squadDraft: boolean
-  squadLaunch: boolean
-  squadPlan: SquadPlanRef | null
-  discussions: Record<string, Discussion>
-  selectedDiscussionId: string | null
-  // The plugin page the plugin section shows.
-  pluginPage: PluginPageRef | null
-  // The plugins core runs, as it last said; null until it does, or on a core without them.
-  plugins: PluginInfo[] | null
-  // The group a new group chat copies, if any: a new object each time, so the page starts over.
-  discussionDraftFrom: { discussion: Discussion } | null
-  // The projects the new-conversation page was last asked to start with; a new object each time, so
-  // asking again applies again.
-  conversationDraftProjects: { paths: readonly string[] } | null
-  // The inbox issue the new conversation is to look into; null for an ordinary one.
-  conversationDraftIssue: DraftIssue | null
-  // A fresh settings snapshot; its key also keeps this composer's input separate from other drafts.
-  conversationDraftFrom: { key: string; title: string; configuration: ConversationConfiguration } | null
-  taskMemberConversationId: string | null
-  selectedId: string | null
-  view: TaskView
-  // The inspector beside a task's terminal or chat, kept open from one task to the next, on the
-  // tab last shown; a chat task's plan tab shows taskInspectorPlan (an item key; null: the newest).
-  inspectorOpen: boolean
-  taskInspectorTab: InspectorTab
-  taskInspectorPlan: string | null
-  // A conversation's, which the user opens, or a plan the agent proposes; on the tab last shown.
-  conversationInspectorOpen: boolean
-  conversationInspectorTab: InspectorTab
-  // The delegation a card's 详情 named, picked out on the inspector's 委派 page; null for none.
-  agentCallFocus: string | null
-  // The plan its plan tab shows, by item key; null for the newest.
-  conversationPlan: string | null
-  gitRevision: number
-  inspectorFile: InspectorFile | null
-  // A turn's edit a chat should bring into view; seq tells a repeat of the same one apart.
-  chatReveal: (ChatEdit & { seq: number }) | null
-  // The hosted browser as core last reported it; null until core says, or on a core without one.
-  browser: BrowserStatus | null
-  awake: ComputerAwakeStatus | null
-  // How chats run, as core keeps them; null until core says, or on a core without them.
-  chatSettings: ChatSettings | null
-  // What core found of git and the agent CLIs; null until it says, or on a core that does not look.
-  agentCli: Partial<Record<AgentKind, AgentCliStatus>>
-  environment: Environment | null
-  newTaskOpen: boolean
-  // What the new task dialog starts from when it opens on a task already begun, as the board's quick add hands over.
-  newTaskDraft: NewTaskDraft | null
-  taskLaunchId: string | null
-  // Tasks whose start this window is waiting on: their chat shows that it is coming.
-  startingTasks: readonly string[]
-  settingsOpen: boolean
-  // Which settings section to show when settings open; null keeps the first.
-  settingsSection: string | null
-  // The source inbox takes the right-hand pane instead of a task.
-  inboxOpen: boolean
-  // The inbox tab last shown, as an inboxKey; the tabs appear once two sources are signed in.
-  inboxTab: string | null
-  // Git keeps its selected checkout while the user navigates.
-  gitPanelOpen: boolean
-  gitMaximized: boolean
-  gitLocation: { project: string; workspace: string } | null
-  // Worktrees open as a page over the current content.
-  worktreesOpen: boolean
-  // And the page of what runs later: its routines, or its reservations (预约).
-  routinesOpen: boolean
-  routinesTab: RoutinesTab
-  // The routines as core keeps them, each with how many of its runs the user has yet to look at;
-  // empty on a core without them.
-  routines: Routine[]
-  overviewOpen: boolean
-  // The getting-started guide stands in the overview's place until anything else is opened.
-  guideOpen: boolean
-  // What the overview shows: the work now, or the stats of the days before.
-  overviewView: OverviewPane
-  overviewFilter: OverviewFilter
-  overviewScroll: number
-  attentionSummaryMode: AttentionSummaryMode | null
-  attentionSummaryLoading: boolean
-  attentionSummaryError: string | null
-  // What is scheduled to start later, open ones first in the order they go; empty from a core without.
-  schedules: ScheduledRun[]
-  error: string | null
-  // null until core answers usage.list; an older core without it leaves it null. Each agent's
-  // active account's reading; accountUsage holds every account's.
-  usage: Partial<Record<AgentKind, AgentUsage>> | null
-  accountUsage: AgentUsage[]
-  // The agents' accounts (Settings → 账号), on a core that keeps them.
-  accounts: AgentAccounts | null
-  // The agent whose usage card to open, asked from outside the status bar (a quota notification);
-  // the status bar clears it once open.
-  usageCardAgent: AgentKind | null
-  // null until core answers sources.list.
-  sources: SourceDescriptor[] | null
-  sourceUpdates: Record<string, SourceUpdateSummary>
-  // Writing back to a task's or conversation's issue, by target, as last loaded or told.
-  sourceWriteback: Record<string, SourceWriteback>
-  // Each task's pull requests (feature pull-requests), every repo's, as core last told.
-  pullRequests: Record<string, PullRequestLink[]>
-  inboxes: Record<string, SourceInbox>
-  // Shells in the app's terminal panel, oldest first. The panel only hides them; they keep running.
-  terminals: Terminal[]
-  terminalPanelOpen: boolean
-  terminalMaximized: boolean
-  portsPanelOpen: boolean
-  portsMaximized: boolean
-  filesPanelOpen: boolean
-  filesMaximized: boolean
-  // Folders the user picked in the files panel over what they look at, while they still look at it
-  // (the context it was picked in); null to follow it.
-  filesFolders: { scope: FileScope; context: string } | null
-  // The go-to-file box over the files panel's folders (⌘P).
-  // The ⌘K search, open on this category; null while closed.
-  search: SearchCategory | null
-  // The browser panel in the shared utility dock: every tab there is, the user's own included.
-  browserPanelOpen: boolean
-  browserMaximized: boolean
-  // Panels showing in a window of their own, so the dock leaves them out.
-  panelWindows: PanelKind[]
-  // Top to bottom among the utility panels that are open; reopening one moves it to the end.
-  utilityPanelOrder: UtilityPanelKind[]
-  activeTerminalId: string | null
-  // Commands kept for the terminal panel, oldest first; empty from a core that keeps none.
-  terminalCommands: TerminalCommand[]
-  // Pages kept for the built-in browser, oldest first; empty from a core that keeps none.
-  bookmarks: Bookmark[]
-  // Bumped when core says the browser history changed, so what shows it asks again.
-  browserHistoryVersion: number
-  // The user's own chat commands, oldest first; empty from a core that keeps none.
-  chatCommands: SavedChatCommand[]
-  // The skills repositories core installed; empty from a core without a library.
-  skillRepos: SkillRepo[]
-  // The user's MCP servers (Settings → MCP), on a core that keeps them.
-  mcpServers: McpServer[]
-  // The user's model providers (Settings → 服务商), on a core that keeps them.
-  modelProviders: ModelProvider[]
-  login: LoginState | null
-}
-
-export const useCore = create<CoreState>()(() => ({
-  connection: 'connecting',
-  rpc: null,
-  tasks: {},
-  conversations: {},
-  unseen: {},
-  section: 'tasks',
-  selectedConversationId: null,
-  conversationDraft: false,
-  conversationDraftProjects: null,
-  conversationDraftIssue: null,
-  conversationDraftFrom: null,
-  agentProfiles: {},
-  agentProfilesTab: 'profiles',
-  draftProfileId: null,
-  squads: {},
-  squadRuns: {},
-  selectedSquadId: null,
-  squadDraft: false,
-  squadLaunch: false,
-  squadPlan: null,
-  discussions: {},
-  selectedDiscussionId: null,
-  pluginPage: null,
-  plugins: null,
-  discussionDraftFrom: null,
-  conversationDraftMode: 'single',
-  conversationDraftCarry: null,
-  taskMemberConversationId: null,
-  selectedId: null,
-  view: 'detail',
-  inspectorOpen: false,
-  taskInspectorTab: 'changes',
-  taskInspectorPlan: null,
-  conversationInspectorOpen: false,
-  conversationInspectorTab: 'changes',
-  agentCallFocus: null,
-  conversationPlan: null,
-  gitRevision: 0,
-  inspectorFile: null,
-  chatReveal: null,
-  browser: null,
-  awake: null,
-  chatSettings: null,
-  agentCli: {},
-  environment: null,
-  newTaskOpen: false,
-  newTaskDraft: null,
-  taskLaunchId: null,
-  startingTasks: [],
-  settingsOpen: false,
-  settingsSection: null,
-  inboxOpen: false,
-  inboxTab: null,
-  gitPanelOpen: false,
-  gitMaximized: false,
-  gitLocation: null,
-  worktreesOpen: false,
-  routinesOpen: false,
-  routinesTab: 'routines',
-  overviewOpen: true,
-  guideOpen: false,
-  overviewView: 'now',
-  overviewFilter: null,
-  overviewScroll: 0,
-  attentionSummaryMode: null,
-  attentionSummaryLoading: true,
-  attentionSummaryError: null,
-  schedules: [],
-  routines: [],
-  error: null,
-  usage: null,
-  accountUsage: [],
-  accounts: null,
-  usageCardAgent: null,
-  sources: null,
-  sourceUpdates: {},
-  sourceWriteback: {},
-  pullRequests: {},
-  inboxes: {},
-  terminals: [],
-  terminalPanelOpen: false,
-  terminalMaximized: false,
-  portsPanelOpen: false,
-  portsMaximized: false,
-  filesPanelOpen: false,
-  filesMaximized: false,
-  filesFolders: null,
-  search: null,
-  browserPanelOpen: false,
-  browserMaximized: false,
-  panelWindows: [],
-  utilityPanelOrder: [],
-  activeTerminalId: null,
-  terminalCommands: [],
-  bookmarks: [],
-  browserHistoryVersion: 0,
-  chatCommands: [],
-  skillRepos: [],
-  mcpServers: [],
-  modelProviders: [],
-  login: null
-}))
+export * from "./store/types"
+export * from "./store/features"
+export { useCore } from "./store/state"
+export { DECLINED, dismissError, perform, showError, withProjectTrust } from "./store/rpc-perform"
+import { OVERVIEW, PAGES_CLOSED, type CoreState, type DraftCarry, type DraftIssue, type DraftMode, type LoginState, type NewTaskDraft, type OverviewFilter, type OverviewPane, type RoutinesTab, type TaskView } from "./store/types"
+import { useCore } from "./store/state"
+import { perform } from "./store/rpc-perform"
 
 // A page replacing the chat should get the whole workspace. Tools can still be opened there
 // explicitly, for example the terminal while installing an agent from settings.
@@ -876,7 +594,6 @@ function finishedUnseen(s: CoreState, previous: Conversation | undefined, next: 
 }
 
 // An issue as the new-conversation page shows it: which inbox it is in, and what to call it.
-export type DraftIssue = { provider: string; instance: string; key: string; title: string; url: string; source: string }
 
 // `projects`: what the page starts with, as from a project's group; without, it starts with none.
 // `issue`: the inbox issue the conversation is opened to look into.
@@ -884,24 +601,18 @@ export function openConversationDraft(projects?: readonly string[], issue: Draft
   useCore.setState({ selectedConversationId: null, section: 'conversations', settingsOpen: false, worktreesOpen: false, routinesOpen: false, overviewOpen: false, inboxOpen: false, conversationDraft: true, conversationDraftMode: 'single', conversationDraftCarry: null, conversationDraftProjects: projects ? { paths: [...projects] } : null, conversationDraftIssue: issue, conversationDraftFrom: from, discussionDraftFrom: null, draftProfileId: null })
 }
 
-export type DraftMode = 'single' | 'group'
 // format: the group chat format the page is to start set to, where one is asked for.
-export type DraftCarry = { text: string; projects: readonly string[]; agent: AgentKind | null; modelProvider?: string | null; model: string | null; format?: DiscussionFormat }
 
 // The new page switching between one agent and a group chat, taking along what was written.
 export function switchDraftMode(mode: DraftMode, carry: DraftCarry): void {
   useCore.setState({ conversationDraftMode: mode, conversationDraftCarry: { ...carry, projects: [...carry.projects] }, discussionDraftFrom: null })
 }
 
-export function useSourceInvestigateSupported(): boolean {
-  return useCore((state) => state.rpc?.features.includes('source-investigate') ?? false)
-}
 
 export function closeConversationDraft(): void {
   openOverview()
 }
 
-const PAGES_CLOSED = { settingsOpen: false, worktreesOpen: false, routinesOpen: false, overviewOpen: false, inboxOpen: false } as const
 
 export function selectSquad(id: string | null, draft = false): void {
   useCore.setState({ section: 'squads', agentProfilesTab: 'squads', selectedSquadId: id, squadDraft: draft, ...PAGES_CLOSED })
@@ -926,13 +637,7 @@ export function receivePlugins(plugins: PluginInfo[]): void {
   if (pluginPage && !findPluginPage(plugins, pluginPage)) leavePluginPage()
 }
 
-export function usePluginPagesSupported(): boolean {
-  return useCore((state) => state.rpc?.features.includes('plugin-pages') ?? false)
-}
 
-export function useSquadsSupported(): boolean {
-  return useCore((state) => state.rpc?.features.includes('squads') ?? false)
-}
 
 export function selectDiscussion(id: string | null): void {
   useCore.setState({ selectedDiscussionId: id, section: 'discussions', conversationDraft: false, ...PAGES_CLOSED })
@@ -951,65 +656,26 @@ export function openDiscussionDraft(from?: Discussion): void {
 }
 
 // Whether core runs group chats (discussions.*).
-export function useDiscussionsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('discussions') ?? false)
-}
 
 // Whether core runs group chats as other than a round table: a review (Discussion.format).
-export function useDiscussionFormatsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('discussion-formats') ?? false)
-}
 
 // A core that lets members join and leave a group chat midway, and one that changes its projects.
-export function useDiscussionMembersSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('discussion-members') ?? false)
-}
 
-export function useDiscussionProjectsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('discussion-projects') ?? false)
-}
 
-export function useDiscussionRequirementsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('discussion-requirements') ?? false)
-}
 
-export function useDiscussionModelProvidersSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('discussion-model-providers') ?? false)
-}
 
 // Whether core writes a commit message with the target's agent (git.commitMessage).
-export function useCommitMessageSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('commit-message') ?? false)
-}
 
 // Whether core translates a reply with the conversation's agent (conversations.translate).
-export function useTranslateSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('translate') ?? false)
-}
 
 // Whether core puts conversations and group chats away (conversations.setArchived, discussions.setArchived).
-export function useConversationArchiveSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('conversation-archive') ?? false)
-}
 
-export function useDiscussionArchiveSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('discussion-archive') ?? false)
-}
 
 // Whether core cancels and reopens tasks (tasks.cancel, tasks.reopen).
-export function useTaskCancelSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('task-cancel') ?? false)
-}
 
 // Whether a redo keeps the task, starting it over in place, rather than making a new one.
-export function useTaskRedoInPlace(): boolean {
-  return useCore((s) => s.rpc?.features.includes('task-redo-in-place') ?? false)
-}
 
 // Whether core moves a group chat on to a new topic (discussions.newTopic).
-export function useDiscussionTopicsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('discussion-topics') ?? false)
-}
 
 // A page of its own, as the overview is: an issue may become a task or be looked into in a
 // conversation, so the inbox belongs to neither. The sidebar entry shows a failure in place of the
@@ -1064,7 +730,6 @@ export async function openChatWhileStarting(taskId: string, start: () => Promise
   return Boolean(started)
 }
 
-export type NewTaskDraft = { title: string; repos: readonly string[]; agent: AgentKind | null }
 
 export function setNewTaskOpen(open: boolean, draft: NewTaskDraft | null = null): void {
   useCore.setState({ newTaskOpen: open, newTaskDraft: open ? draft : null })
@@ -1119,16 +784,9 @@ export function setRoutinesOpen(open: boolean, tab?: RoutinesTab): void {
   useCore.setState({ routinesOpen: true, ...(tab ? { routinesTab: tab } : {}), worktreesOpen: false, overviewOpen: false, inboxOpen: false, settingsOpen: false })
 }
 
-export function useSchedulesOpen(): boolean {
-  return useCore((s) => s.routinesOpen && s.routinesTab === 'schedules')
-}
 
 // The overview has no close of its own: it is what every other page leaves behind when it closes,
 // but a task, which goes back to the task board.
-const OVERVIEW = {
-  overviewOpen: true, guideOpen: false, section: 'tasks', selectedId: null, selectedConversationId: null, conversationDraft: false,
-  squadDraft: false, inboxOpen: false, worktreesOpen: false, routinesOpen: false, settingsOpen: false
-} as const
 
 export function openOverview(): void {
   useCore.setState(OVERVIEW)
@@ -1252,9 +910,6 @@ export async function setConversationAccount(id: string, account: string | null)
 }
 
 // Whether core adds accounts that sign in with an API key (accounts.add's key).
-export function useAccountKeysSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('account-keys') ?? false)
-}
 
 export async function signInAccount(agent: AgentKind, id: string): Promise<void> {
   const terminal = await perform((rpc) => rpc.call('accounts.login', { agent, id }))
@@ -1338,120 +993,46 @@ export function closeLogin(): void {
 }
 
 // Whether the core this window talks to can switch a chat stage's permission mode, model and effort.
-export function useChatOptionsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('chat-options') ?? false)
-}
 
 // Whether a chat message can carry images.
-export function useChatImagesSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('chat-images') ?? false)
-}
 
 // Whether core can look a file up by name in the projects (projects.findFile).
-export function useFindFileSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('find-file') ?? false)
-}
 
 // Whether core can search the projects for the composer's @ menu (projects.searchFiles).
 // A core that sends a scheduled message's pictures with it.
-export function useScheduleImagesSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('schedule-images') ?? false)
-}
 
 // A core that carries a plan out in any permission mode the stage offers, not only ask or edits.
-export function usePlanModesSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('plan-modes') ?? false)
-}
 
 // A core that lets a developing profile name the mode it works in when delegated to.
-export function useProfileDelegationModeSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('agent-profile-delegation-mode') ?? false)
-}
 
 // A core that keeps the mode, model and effort a task starts in (Task.launch).
-export function useTaskLaunchSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('task-launch') ?? false)
-}
 
-export function useFileMentionsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('file-mentions') ?? false)
-}
 
 // A core that keeps a long paste as a file the conversation's agent reads (attachments.commitText).
-export function usePastedTextSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('pasted-text') ?? false)
-}
 
 // The task board stands where a task would: the tasks section with none open and no page over it.
-export function useTaskBoardOpen(): boolean {
-  return useCore((s) => s.section === 'tasks' && s.selectedId === null && !s.inboxOpen && !s.worktreesOpen
-    && !s.routinesOpen && !s.overviewOpen && !s.settingsOpen)
-}
 
 // Whether a task's chat can go to another agent (tasks.handoff).
-export function useTaskHandoffSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('task-handoff') ?? false)
-}
 
 // Whether a new conversation can work in worktrees of its projects rather than in them.
-export function useConversationWorktreesSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('conversation-worktrees') ?? false)
-}
 
-export function useStartBranchSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('conversation-start-branch') ?? false)
-}
 
 // Whether core keeps conversations pinned to the top of the list.
-export function useConversationPinSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('conversation-pin') ?? false)
-}
 
 // A core that pins a task's chat and searches it: what its row in the list needs beyond the summary.
-export function useTaskRowsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('task-conversation-rows') ?? false)
-}
 
-export function useWorktreesSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('worktrees') ?? false)
-}
 
 // An older core keeps no starts, and would drop a picked one without a word.
 // Whether core hosts a browser for chat agents.
 // Core can record the raw traffic with chat agents (settings → 调试) and serves it to the inspector.
-export function useWireLogSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('wire-log') ?? false)
-}
 
 // Whether the inspectors offer 原始数据: core keeps a wire log and the user has it on.
-export function useWireLogShown(): boolean {
-  const supported = useWireLogSupported()
-  return useCore((s) => supported && (s.chatSettings?.wireLog ?? false))
-}
 
-export function useBrowserSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('browser') ?? false)
-}
 
-export function useKnowledgeBaseSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('knowledge-base') ?? false)
-}
 
-export function useProjectConfigEditSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('project-config-edit') ?? false)
-}
 
-export function useSkillsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('skills-library') ?? false)
-}
 
-export function useAccountsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('agent-accounts') ?? false)
-}
 
-export function useAgentProxySupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('agent-proxy') ?? false)
-}
 
 export function fetchAgentProxyStatus(refresh = false): Promise<AgentProxyStatus | null> {
   return perform((rpc) => rpc.call('system.agentProxyStatus', refresh ? { refresh: true } : {}))
@@ -1461,25 +1042,10 @@ export function testAgentProxy(params: RpcParams<'system.testAgentProxy'> = {}):
   return perform((rpc) => rpc.call('system.testAgentProxy', params))
 }
 
-export function useModelProvidersSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('model-providers') ?? false)
-}
 
-export function useSessionImportSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('session-import') ?? false)
-}
 
-export function useMcpServersSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('mcp-servers') ?? false)
-}
 
-export function useUsageLimitSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('usage-limit') ?? false)
-}
 
-export function useDashboardSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('dashboard') ?? false)
-}
 
 export async function setChatSettings(patch: Partial<ChatSettings>): Promise<boolean> {
   const settings = await perform((rpc) => rpc.call('system.setChatSettings', patch))
@@ -1487,9 +1053,6 @@ export async function setChatSettings(patch: Partial<ChatSettings>): Promise<boo
   return Boolean(settings)
 }
 
-export function useEnvironmentSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('environment') ?? false)
-}
 
 // Looks at the machine again, for the user who has just installed something.
 export async function refreshEnvironment(): Promise<void> {
@@ -1497,96 +1060,20 @@ export async function refreshEnvironment(): Promise<void> {
   if (environment) useCore.setState({ environment })
 }
 
-export function useAwakeSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('keep-awake') ?? false)
-}
 
 export async function setAwakeMode(mode: ComputerAwakeStatus['mode']): Promise<void> {
   const status = await perform((rpc) => rpc.call('system.setAwakeMode', { mode }))
   if (status) useCore.setState({ awake: status })
 }
 
-export function useBookmarksSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('bookmarks') ?? false)
-}
 
-export function useBrowserHistorySupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('browser-history') ?? false)
-}
 
-export function useTerminalCommandsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('terminal-commands') ?? false)
-}
 
-export function useChatCommandsSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('chat-commands') ?? false)
-}
 
 // Whether core starts tasks and conversations later on their own (schedules.*).
-export function useSchedulesSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('schedules') ?? false)
-}
 
 // Whether core runs routines, rules that open a conversation on a schedule (routines.*).
-export function useRoutinesSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('routines') ?? false)
-}
 
-export function useTaskStartSupported(): boolean {
-  return useCore((s) => s.rpc?.features.includes('task-start') ?? false)
-}
-
-export function showError(message: string): void {
-  useCore.setState({ error: message })
-}
-
-export function dismissError(): void {
-  useCore.setState({ error: null })
-}
-
-// Runs an RPC action and turns a rejection into a visible, localized message.
-export async function perform<T>(action: (rpc: RpcConnection) => Promise<T>): Promise<T | null> {
-  const { rpc } = useCore.getState()
-  if (!rpc) {
-    useCore.setState({ error: t('coreStore.notConnectedToAntumiCore') })
-    return null
-  }
-  try {
-    return await withProjectTrust(rpc, action)
-  } catch (error) {
-    if (error === DECLINED) return null
-    const message =
-      error instanceof RpcError && error.reason
-        ? reasonText(error.reason, error.message)
-        : error instanceof Error
-          ? error.message
-          : String(error)
-    useCore.setState({ error: message })
-    return null
-  }
-}
-
-export const DECLINED = Symbol('declined')
-
-// A start or submit refused until the user allows a project's setup and check is asked about and
-// tried again; each project is asked at most once. Declining ends it without an error (DECLINED).
-export async function withProjectTrust<T>(rpc: RpcConnection, action: (rpc: RpcConnection) => Promise<T>): Promise<T> {
-  const asked = new Set<string>()
-  for (;;) {
-    try {
-      return await action(rpc)
-    } catch (error) {
-      if (!(error instanceof RpcError) || error.reason !== 'project-config-untrusted' || asked.has(error.message)) throw error
-      asked.add(error.message)
-      const info = await rpc.call('projects.config', { path: error.message })
-      if (!info) throw error
-      if (!info.trusted) {
-        if (!(await askProjectTrust(info))) throw DECLINED
-        await rpc.call('projects.trustConfig', { path: info.path, hash: info.hash })
-      }
-    }
-  }
-}
 
 export function updateTask(id: string, patch: Omit<RpcParams<'tasks.update'>, 'id'>): Promise<Task | null> {
   return perform((rpc) => rpc.call('tasks.update', { id, ...patch }))
@@ -1744,11 +1231,14 @@ export function startCoreConnection(scope: 'app' | 'requests' = 'app'): void {
         } catch (error) {
           summaryError = error instanceof Error ? error.message : String(error)
         }
-        const usage = full ? await rpc.call('usage.list', { windowKinds: [...USAGE_WINDOW_KINDS] }).catch(() => null) : null
-        const sources = full ? await rpc.call('sources.list', {}) : []
+        const usage = full && rpc.features.includes('usage')
+          ? await rpc.call('usage.list', { windowKinds: [...USAGE_WINDOW_KINDS] }).catch(() => null)
+          : null
+        const supportsSources = full && (!rpc.features.includes('rust-backend') || rpc.features.includes('sources'))
+        const sources = supportsSources ? await rpc.call('sources.list', {}) : []
         const modelProviders = full && rpc.features.includes('model-providers') ? await rpc.call('modelProviders.list', {}) : []
         const sourceUpdates = full && rpc.features.includes('source-comments-v1') ? await rpc.call('sources.updateSummaries', {}) : []
-        const inboxes = full ? await rpc.call('sources.inbox', {}) : []
+        const inboxes = supportsSources ? await rpc.call('sources.inbox', {}) : []
         const pullRequestLinks = full && rpc.features.includes('pull-requests') ? await rpc.call('pullRequests.listAll', {}).catch(() => []) : []
         const pullRequests: Record<string, PullRequestLink[]> = {}
         for (const link of pullRequestLinks) (pullRequests[link.taskId] ??= []).push(link)
