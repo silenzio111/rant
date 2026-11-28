@@ -98,6 +98,8 @@ DMG 路径以当前版本为例：
 
 2026 年 11 月 28 日，macOS 专用构建通过类型检查、60 项相关测试、内置浏览器和应用更新烟测。Apple 芯片版已替换 `/Applications/Rant.app`，从 `~/.rant` 读取到 42 个会话，内置浏览器已就绪。
 
+首个 GitHub Actions 发布构建：`v0.22.1-beta.4`，verify 通过，Apple 芯片和 Intel 的 DMG 都构建并发布，`SHA256SUMS` 校验通过。
+
 同日的完整验证：`pnpm typecheck` 通过；全量测试 4911 通过、15 跳过（Electron 专属测试随实现删除）；`bash packages/desktop-tauri/build.sh build` 完成 release 编译；`build.sh package` 生成 `Rant.app`（180.56 MiB）和 `Rant_0.22.1-beta.3_aarch64.dmg`（58.97 MiB）。安装包使用 ad-hoc 签名，未公证。
 
 清理 Electron 后重跑：`build.sh smoke` 构建 Rant Smoke；`browser-smoke.mjs` 通过（WebView、预览、独立面板和审批）；`update-smoke.mjs` 通过（本地更新源、摘要/包标识/签名校验和重启换包）。Android 真机、Intel 实机，以及菜单、通知中心和 Finder 拖放的人工验收仍未做。

@@ -2,17 +2,17 @@
 
 # Rant
 
-Rant is based on Antumi and uses Tauri on Apple silicon and Intel Macs. The code is at [silenzio111/rant](https://github.com/silenzio111/rant), with no public release yet; the Antumi downloads and demos below are from the upstream project. See the [Rant desktop notes](docs/RANT.md) for build instructions and supported features.
+Rant is based on Antumi and uses Tauri on Apple silicon and Intel Macs. The code and installers are at [silenzio111/rant](https://github.com/silenzio111/rant); the demos and phone app come from upstream Antumi. See the [Rant desktop notes](docs/RANT.md) for build instructions and supported features.
 
 **Put the Claude Code, Codex and other agents you already have to work: investigating bugs, answering your colleagues in chat, and building together.**
 
-[![Release](https://img.shields.io/github/v/release/flyhero/antumi?include_prereleases&label=upstream&color=blue)](https://github.com/flyhero/antumi/releases)
-[![Downloads](https://img.shields.io/github/downloads/flyhero/antumi/total?label=upstream%20downloads&color=blue)](https://github.com/flyhero/antumi/releases)
+[![Release](https://img.shields.io/github/v/release/silenzio111/rant?include_prereleases&label=release&color=blue)](https://github.com/silenzio111/rant/releases)
+[![Downloads](https://img.shields.io/github/downloads/silenzio111/rant/total?color=blue)](https://github.com/silenzio111/rant/releases)
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
 [![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)](docs/MOBILE.md)
 [![License](https://img.shields.io/github/license/silenzio111/rant?color=lightgrey)](LICENSE)
 
-[Upstream Antumi download](https://github.com/flyhero/antumi/releases) · [Start in three minutes](#start-in-three-minutes) · [Highlights](#highlights) · [Supported agents](#supported-agents) · [Docs](#docs)
+[Download Rant](https://github.com/silenzio111/rant/releases) · [Start in three minutes](#start-in-three-minutes) · [Highlights](#highlights) · [Supported agents](#supported-agents) · [Docs](#docs)
 
 [简体中文](README.md) · **English**
 
@@ -87,7 +87,7 @@ You can also hand a conversation to another agent partway through. Each task get
 
 You need at least one agent CLI installed and signed in. ZCode uses the desktop app or `zcode-app-cli`. Antigravity is downloaded under Settings → External agents. The first launch checks whether each agent is installed and usable. The installer itself does not need Node.
 
-1. **Install.** Rant desktop supports Apple silicon and Intel Macs. Open the Rant DMG for your Mac and drag the app to Applications. The app is ad-hoc signed. You can clear quarantine before opening it. See the [Rant desktop guide](docs/RANT.md#构建与启动) for build instructions.
+1. **Install.** Rant desktop supports Apple silicon and Intel Macs. Open the Rant DMG for your Mac ([download](https://github.com/silenzio111/rant/releases)) and drag the app to Applications. The app is ad-hoc signed. You can clear quarantine before opening it. See the [Rant desktop guide](docs/RANT.md#构建与启动) for build instructions.
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/Rant.app

@@ -2,17 +2,17 @@
 
 # Rant
 
-Rant 基于 Antumi，桌面版使用 Tauri，目前支持 Apple 芯片和 Intel Mac。代码在 [silenzio111/rant](https://github.com/silenzio111/rant)，目前尚未发布安装包；下文的 Antumi 下载和演示属于上游项目。Rant 的构建、安装和功能范围见 [桌面端说明](docs/RANT.md)。
+Rant 基于 Antumi，桌面版使用 Tauri，目前支持 Apple 芯片和 Intel Mac。代码和安装包在 [silenzio111/rant](https://github.com/silenzio111/rant)；演示和手机端沿用上游 Antumi。Rant 的构建、安装和功能范围见 [桌面端说明](docs/RANT.md)。
 
 **让已经装好的 Claude Code、Codex 等 Agent 自动排查 bug、替你在群里答疑、几个一起把活做完。**
 
-[![Release](https://img.shields.io/github/v/release/flyhero/antumi?include_prereleases&label=upstream&color=blue)](https://github.com/flyhero/antumi/releases)
-[![Downloads](https://img.shields.io/github/downloads/flyhero/antumi/total?label=upstream%20downloads&color=blue)](https://github.com/flyhero/antumi/releases)
+[![Release](https://img.shields.io/github/v/release/silenzio111/rant?include_prereleases&label=release&color=blue)](https://github.com/silenzio111/rant/releases)
+[![Downloads](https://img.shields.io/github/downloads/silenzio111/rant/total?color=blue)](https://github.com/silenzio111/rant/releases)
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
 [![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)](docs/MOBILE.md)
 [![License](https://img.shields.io/github/license/silenzio111/rant?color=lightgrey)](LICENSE)
 
-[上游 Antumi 下载](https://github.com/flyhero/antumi/releases) · [三分钟开始](#三分钟开始) · [主要能力](#主要能力) · [支持的 Agent](#支持的-agent) · [文档](#文档)
+[Rant 下载](https://github.com/silenzio111/rant/releases) · [三分钟开始](#三分钟开始) · [主要能力](#主要能力) · [支持的 Agent](#支持的-agent) · [文档](#文档)
 
 **简体中文** · [English](README.en.md)
 
@@ -87,7 +87,7 @@ GitHub、Jira、Linear、禅道的新 issue 一同步进来，Rant 就自动开�
 
 需要至少装好并登录一个 Agent CLI。ZCode 用桌面版或 `zcode-app-cli`；Antigravity 在设置 → 外部智能体里下载。第一次打开会检查 Agent 装没装、能不能用。安装包本身不需要 Node。
 
-1. **安装。** Rant 桌面端支持 Apple 芯片和 Intel Mac。打开对应的 Rant DMG，将应用拖进「应用程序」。安装包使用 ad-hoc 签名，首次打开前可清除隔离属性。打包方法见 [Rant 桌面端说明](docs/RANT.md#构建与启动)。
+1. **安装。** Rant 桌面端支持 Apple 芯片和 Intel Mac。打开对应的 Rant DMG（[下载](https://github.com/silenzio111/rant/releases)），将应用拖进「应用程序」。安装包使用 ad-hoc 签名，首次打开前可清除隔离属性。打包方法见 [Rant 桌面端说明](docs/RANT.md#构建与启动)。
 
    ```bash
    xattr -dr com.apple.quarantine /Applications/Rant.app
