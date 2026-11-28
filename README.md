@@ -2,7 +2,7 @@
 
 # Rant
 
-Rant 基于 Antumi，桌面版使用 Tauri，目前支持 Apple 芯片和 Intel Mac。代码在 [silenzio111/rant](https://github.com/silenzio111/rant)；下文的 Antumi 下载和演示属于上游项目。Rant 的构建、安装和功能范围见 [桌面端说明](docs/RANT.md)。
+Rant 基于 Antumi，桌面版使用 Tauri，目前支持 Apple 芯片和 Intel Mac。代码在 [silenzio111/rant](https://github.com/silenzio111/rant)，目前尚未发布安装包；下文的 Antumi 下载和演示属于上游项目。Rant 的构建、安装和功能范围见 [桌面端说明](docs/RANT.md)。
 
 **让已经装好的 Claude Code、Codex 等 Agent 自动排查 bug、替你在群里答疑、几个一起把活做完。**
 

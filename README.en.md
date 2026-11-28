@@ -2,7 +2,7 @@
 
 # Rant
 
-Rant is based on Antumi and uses Tauri on Apple silicon and Intel Macs. The code is at [silenzio111/rant](https://github.com/silenzio111/rant); the Antumi downloads and demos below are from the upstream project. See the [Rant desktop notes](docs/RANT.md) for build instructions and supported features.
+Rant is based on Antumi and uses Tauri on Apple silicon and Intel Macs. The code is at [silenzio111/rant](https://github.com/silenzio111/rant), with no public release yet; the Antumi downloads and demos below are from the upstream project. See the [Rant desktop notes](docs/RANT.md) for build instructions and supported features.
 
 **Put the Claude Code, Codex and other agents you already have to work: investigating bugs, answering your colleagues in chat, and building together.**
 
