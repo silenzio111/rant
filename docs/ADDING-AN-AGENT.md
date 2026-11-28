@@ -28,7 +28,7 @@
 
 ```bash
 pnpm install
-ANTUMI_HOME=~/.antumi-dev pnpm dev   # 独立实例，不碰 ~/.antumi 里的真实数据
+ANTUMI_HOME=~/.rant-dev pnpm dev   # 独立实例，不碰正式数据
 ```
 
 `ANTUMI_HOME` 指向任意空目录即可，daemon、core 和桌面端会用它自己的数据库和 worktree。

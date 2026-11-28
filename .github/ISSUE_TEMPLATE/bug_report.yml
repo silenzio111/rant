@@ -38,7 +38,7 @@ body:
       description: 从应用内反馈时自动填写。请保留 Antumi 版本、操作系统，补充系统版本（如 macOS 15）。 / Prefilled by the app; include your Antumi and OS versions.
       placeholder: |
         Antumi: 0.x.x
-        OS: macOS / Windows / Linux + version
+        macOS version and chip (Apple Silicon / Intel):
       render: text
     validations:
       required: true

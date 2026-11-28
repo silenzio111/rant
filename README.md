@@ -1,14 +1,14 @@
 <div align="center">
 
-# Antumi（安图米）
+# Rant
+
+Rant 基于 Antumi，桌面版使用 Tauri，目前支持 Apple 芯片 Mac。下文的 Antumi 下载和演示属于上游项目。Rant 的构建、安装和功能范围见 [桌面端说明](docs/RANT.md)。
 
 **让已经装好的 Claude Code、Codex 等 Agent 自动排查 bug、替你在群里答疑、几个一起把活做完。**
 
 [![Release](https://img.shields.io/github/v/release/flyhero/antumi?include_prereleases&label=release&color=blue)](https://github.com/flyhero/antumi/releases)
 [![Downloads](https://img.shields.io/github/downloads/flyhero/antumi/total?color=blue)](https://github.com/flyhero/antumi/releases)
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows-0078D4?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMy40IDkuOCAydjkuNUgwek0xMSAxLjggMjQgMHYxMS40SDExek0wIDEyLjVoOS44VjIyTDAgMjAuNnpNMTEgMTIuNWgxM1YyNGwtMTMtMS44eiIvPjwvc3ZnPg==)
-![Linux](https://img.shields.io/badge/Linux-FCC624?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGVsbGlwc2UgY3g9IjEyIiBjeT0iMTMiIHJ4PSI3IiByeT0iMTAiIGZpbGw9IiMxMTEiLz48ZWxsaXBzZSBjeD0iMTIiIGN5PSIxNS41IiByeD0iNC42IiByeT0iNi41IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iOS44IiBjeT0iNy4yIiByPSIxLjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxNC4yIiBjeT0iNy4yIiByPSIxLjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxMCIgY3k9IjcuNCIgcj0iLjciIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjcuNCIgcj0iLjciIGZpbGw9IiMxMTEiLz48cGF0aCBkPSJNOS44IDkuNmg0LjRMMTIgMTEuNnoiIGZpbGw9IiNGN0E0MUQiLz48ZWxsaXBzZSBjeD0iOCIgY3k9IjIyLjQiIHJ4PSIzIiByeT0iMS40IiBmaWxsPSIjRjdBNDFEIi8+PGVsbGlwc2UgY3g9IjE2IiBjeT0iMjIuNCIgcng9IjMiIHJ5PSIxLjQiIGZpbGw9IiNGN0E0MUQiLz48L3N2Zz4=)
 [![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)](docs/MOBILE.md)
 [![License](https://img.shields.io/github/license/flyhero/antumi?color=lightgrey)](LICENSE)
 
@@ -87,10 +87,10 @@ GitHub、Jira、Linear、禅道的新 issue 一同步进来，Antumi 就自动�
 
 需要至少装好并登录一个 Agent CLI。ZCode 用桌面版或 `zcode-app-cli`；Antigravity 在设置 → 外部智能体里下载。第一次打开会检查 Agent 装没装、能不能用。安装包本身不需要 Node。
 
-1. **安装。** 到 [Releases](https://github.com/flyhero/antumi/releases) 下载：macOS Apple Silicon / Intel、Windows x64、Linux x64。macOS 只有 ad-hoc 签名，拖进「应用程序」后先去掉隔离属性，再打开：
+1. **安装。** Rant 桌面端支持 Apple 芯片和 Intel Mac。打开对应的 Rant DMG，将应用拖进「应用程序」。安装包使用 ad-hoc 签名，首次打开前可清除隔离属性。打包方法见 [Rant 桌面端说明](docs/RANT.md#构建与启动)。
 
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Antumi.app
+   xattr -dr com.apple.quarantine /Applications/Rant.app
    ```
 
 2. **交一个小任务。** 侧栏「任务」点 +，选项目和 Agent，写一句要改什么，点「开始执行」。Antumi 建好独立 worktree。Agent 先拿出计划，你批准后它才改代码。
@@ -100,20 +100,16 @@ GitHub、Jira、Linear、禅道的新 issue 一同步进来，Antumi 就自动�
 要从 issue 导入任务或自动排查，先在设置 → 插件装上来源插件。定时、预约、自动排查和聊天平台答疑都需要电脑保持唤醒。接服务商、配多个账号、接聊天平台见[使用指南](docs/GETTING-STARTED.md)，应用里也可以从帮助 → 使用指南打开。
 
 <details>
-<summary><b>macOS 通知、Windows、Linux</b></summary>
+<summary><b>macOS 通知</b></summary>
 
-**macOS。** 不要在 dmg 里直接运行，否则系统通知发不出来。去掉隔离属性后，第一次发通知时选「允许」。错过了就到「系统设置 → 通知 → Antumi」打开「允许通知」，样式选「横幅」或「提示」。不想敲命令时，可以先双击被拦一次，再去「系统设置 → 隐私与安全性」点「仍要打开」。排查见[打包与安装](docs/ARCHITECTURE.md#8-打包与安装)。
-
-**Windows。** 安装包没有签名，SmartScreen 会拦一下，点「更多信息 → 仍要运行」。
-
-**Linux。** Debian、Ubuntu：`sudo apt install ./Antumi-<版本>-linux-amd64.deb`。其他发行版用 AppImage：`chmod +x` 后运行；Ubuntu 22.04 及以上先 `sudo apt install libfuse2`。Ubuntu 23.10 及以上若报 sandbox 错误，改用 deb，或加 `--no-sandbox`。AppImage 会在后台自动更新；deb 只提示新版本，需要重新下载安装。
+从「应用程序」打开 Rant，第一次发通知时选「允许」。也可以在「系统设置 → 通知 → Rant」开启通知并选择样式。若系统拦截首次启动，到「系统设置 → 隐私与安全性」点「仍要打开」。
 
 </details>
 
 <details>
 <summary><b>从源码运行</b></summary>
 
-需要 Node ≥ 22.13 和 pnpm 12。装了安装包的机器不需要这两样。
+需要 Apple 芯片 Mac、Node ≥ 22.13、pnpm 12、Rust 和 Xcode Command Line Tools。
 
 ```bash
 git clone https://github.com/flyhero/antumi.git
@@ -125,10 +121,12 @@ pnpm dev
 手动试用时用测试目录，避免碰到自己的真实数据：
 
 ```bash
-ANTUMI_HOME=~/.antumi-demo pnpm dev
+pnpm dev
 ```
 
-打包：`pnpm dist:mac`（Apple Silicon 和 Intel）、`pnpm dist:win`（x64，在 macOS 上也能打）、`pnpm dist:linux`（x64，只能在 Linux 上打，需要 `build-essential` 和 `python3`）。产物在 `packages/desktop/dist/`。步骤见[发版与打包](docs/RELEASING.md)。
+开发版默认使用独立的 `~/.rant-dev`，不会连接正式数据。
+
+`pnpm dev` 启动 Tauri 桌面端及 Antumi 的 Node.js 后端。当前只支持 Apple Silicon Mac。`pnpm build` 构建界面、后台和桌面壳，`pnpm dist:mac` 生成自带 Node.js 的 `.app` 和 `.dmg`。产物在 `packages/desktop-tauri/src-tauri/target/release/bundle/`，步骤见[发版与打包](docs/RELEASING.md)。
 
 </details>
 
@@ -184,7 +182,7 @@ ANTUMI_HOME=~/.antumi-demo pnpm dev
 |---|---|
 | **使用** | [使用指南](docs/GETTING-STARTED.md) · [事项自动化](docs/SOURCE-AUTO-INVESTIGATION.md) · [用量账本](docs/USAGE-ANALYTICS.md) · [Markdown 主题](docs/MARKDOWN-THEMES.md) · [Antigravity](docs/ANTIGRAVITY.md) · [DeepSeek Harness](docs/DEEPSEEK.md) · [ZCode](docs/ZCODE.md) · [Kimi Code](docs/KIMI.md) · [Gemini CLI](docs/GEMINI.md) |
 | **扩展** | [任务来源插件](docs/PLUGINS.md)：GitHub、Jira、Linear、禅道，或自己写一个 |
-| **开发** | [参与贡献](CONTRIBUTING.md) · [接入新的 Agent](docs/ADDING-AN-AGENT.md) · [技术架构](docs/ARCHITECTURE.md) · [聊天平台接入](docs/CHANNELS.md) · [手机端](docs/MOBILE.md) · [WSL](docs/WSL.md) · [AGENTS.md](AGENTS.md) · [DESIGN.md](DESIGN.md) |
+| **开发** | [参与贡献](CONTRIBUTING.md) · [接入新的 Agent](docs/ADDING-AN-AGENT.md) · [技术架构](docs/ARCHITECTURE.md) · [聊天平台接入](docs/CHANNELS.md) · [手机端](docs/MOBILE.md) · [AGENTS.md](AGENTS.md) · [DESIGN.md](DESIGN.md) |
 | **发布** | [发版与打包](docs/RELEASING.md) · [更新日志](CHANGELOG.md) |
 
 ## 社区与支持

@@ -32,35 +32,12 @@ node -p 'require("./package.json").version'
 
 ```bash
 pnpm install
-pnpm dist:mac    # → packages/desktop/dist/Antumi-<版本>-macos-arm64.dmg（Apple 芯片）和 -macos-x64.dmg（Intel）
-pnpm dist:win    # → packages/desktop/dist/Antumi-<版本>-windows-x64.exe（macOS 上也能打，但包里没有 WSL 用的后端，见下）
-pnpm dist:linux  # → packages/desktop/dist/Antumi-<版本>-linux-x86_64.AppImage 和 -linux-amd64.deb（只能在 Linux 上打，要有 C++ 编译器和 python3）
+pnpm dist:mac    # → packages/desktop-tauri/src-tauri/target/release/bundle/dmg/Rant_<版本>_aarch64.dmg
 ```
 
-给 WSL 和远程服务器用的 Linux 后端（`resources/linux-backend/`，见 [WSL.md](WSL.md)、[REMOTE.md](REMOTE.md)）要在 Linux 上编，只有 Release 工作流打的包带着；本机 `dist:*` 打出来的没有，设置里也就不出现「后端位置」。
+在 Intel Mac 上产物名为 `Rant_<版本>_x64.dmg`。构建依赖见 [桌面端说明](RANT.md#构建与启动)。
 
-`<版本>` 取自 `packages/desktop/package.json`。耗时约 1–3 分钟。日志里出现 `skipped macOS application code signing … 0 valid identities found` 是正常的：没有 Apple 证书，App 走 ad-hoc 签名。
-
-**打一个带 beta 版本号的包，但不改仓库**：把构建拆开，给 electron-builder 临时覆盖版本号（`<下一版>` 按上面的规则算）：
-
-```bash
-cd packages/desktop
-pnpm exec electron-vite build
-node scripts/bundle-backend.mjs --platform darwin
-pnpm exec electron-builder --mac --publish never -c.extraMetadata.version=<下一版>-beta.1
-# → packages/desktop/dist/Antumi-<下一版>-beta.1-macos-arm64.dmg 和 -macos-x64.dmg
-```
-
-打完检查（mac）：
-
-```bash
-cd packages/desktop
-/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" dist/mac-arm64/Antumi.app/Contents/Info.plist   # 应为期望的版本号
-codesign --verify --deep --strict dist/mac-arm64/Antumi.app && echo 签名完好
-hdiutil verify dist/Antumi-<版本>-macos-arm64.dmg                                                                # 末行应为 VALID
-```
-
-`packages/desktop/dist/` 不进 git，产物留在那里，把完整路径告诉用户即可。
+`<版本>` 取自 `packages/desktop-tauri/src-tauri/Cargo.toml`，并与 workspace 的五个 `package.json` 保持一致。安装包采用 ad-hoc 签名，尚未公证。
 
 ## 正式发版
 
@@ -70,23 +47,24 @@ hdiutil verify dist/Antumi-<版本>-macos-arm64.dmg                             
 
 按[版本号规则](#版本号规则)，从 `CHANGELOG.md` 的「未发布」和当前版本算出新版本，下文记为 `X.Y.Z`。「未发布」下面没有任何条目时，没有可发布的内容，停下来问用户。
 
-### 2. 改五个 `package.json` 的 `version`
+### 2. 改版本号
 
-必须五个一致，Release 工作流会逐个校验：
+五个 workspace 包与 Tauri Cargo 包必须一致，Release 工作流会逐个校验：
 
 - `package.json`
 - `packages/core/package.json`
 - `packages/daemon/package.json`
 - `packages/desktop/package.json`
 - `packages/protocol/package.json`
+- `packages/desktop-tauri/src-tauri/Cargo.toml`
 
-`packages/plugin-sdk/package.json` 的 SDK 版本独立，**不要跟随应用版本修改**。四个推荐来源插件在独立的 `antumi-plugin-*` 仓库维护与发布，应用只维护 `packages/core/src/plugins-recommended.json` 中的推荐信息；不要将插件 ZIP 放入应用分发包。`pnpm-lock.yaml` 不记录上述五个应用包的版本号，不用改，也不用重新 `pnpm install`。
+`packages/plugin-sdk/package.json` 的 SDK 版本独立。`pnpm-lock.yaml` 无需随应用版本更新。修改 `Cargo.toml` 后，运行 `cargo metadata --manifest-path packages/desktop-tauri/src-tauri/Cargo.toml --format-version 1` 同步 `Cargo.lock`。
 
 一条命令改完（把 `X.Y.Z` 换成新版本），再核对：
 
 ```bash
-node -e 'const fs=require("fs");for(const d of [".","packages/core","packages/daemon","packages/desktop","packages/protocol"]){const f=d+"/package.json";fs.writeFileSync(f,fs.readFileSync(f,"utf8").replace(/"version": "[^"]+"/,`"version": "${process.argv[1]}"`))}' X.Y.Z
-node -e 'for (const d of [".","packages/core","packages/daemon","packages/desktop","packages/protocol"]) console.log(d, require("./"+d+"/package.json").version)'
+node -e 'const fs=require("fs");for(const d of [".","packages/core","packages/daemon","packages/desktop","packages/protocol"]){const f=d+"/package.json";fs.writeFileSync(f,fs.readFileSync(f,"utf8").replace(/"version": "[^"]+"/,`"version": "${process.argv[1]}"`))}const f="packages/desktop-tauri/src-tauri/Cargo.toml";fs.writeFileSync(f,fs.readFileSync(f,"utf8").replace(/^version = ".*"$/m,`version = "${process.argv[1]}"`))' X.Y.Z
+node -e 'for (const d of [".","packages/core","packages/daemon","packages/desktop","packages/protocol"]) console.log(d, require("./"+d+"/package.json").version); console.log("Tauri", /^version = "([^"]+)"/m.exec(require("fs").readFileSync("packages/desktop-tauri/src-tauri/Cargo.toml","utf8"))?.[1])'
 ```
 
 两份 README 顶部的版本徽章是静态的（shields.io 读 GitHub 的动态徽章时常返回 520，图会裂），也要改成新版本（预发布版本号里的连字符要写成两个，如 `0.21.4--beta.1`，shields.io 把单个连字符当分隔符）：
@@ -117,11 +95,11 @@ sed -i '' 's#badge/version-.*-blue#badge/version-X.Y.Z-blue#' README.md README.e
 
 ```bash
 pnpm typecheck && pnpm test && pnpm build
-git add package.json packages/core/package.json packages/daemon/package.json packages/desktop/package.json packages/protocol/package.json CHANGELOG.md
+git add package.json packages/core/package.json packages/daemon/package.json packages/desktop/package.json packages/protocol/package.json packages/desktop-tauri/src-tauri/Cargo.toml packages/desktop-tauri/src-tauri/Cargo.lock CHANGELOG.md
 git commit -m "build: release X.Y.Z" -m "Align the application and workspace package versions at X.Y.Z and record the accumulated changes in the changelog."
 ```
 
-提交里只能有这六个文件。需要安装包时，再按[本地打包](#本地打包)执行 `pnpm dist:mac`，此时不需要 `extraMetadata`，产物名就是新版本。
+提交里包含这五个 `package.json`、Tauri 的 `Cargo.toml` 和 `Cargo.lock`，以及 `CHANGELOG.md`。本地安装包用 `pnpm dist:mac` 生成。
 
 ### 5. 推送并发布（对外，先确认）
 
@@ -135,9 +113,9 @@ git push origin vX.Y.Z
 
 标签一推送，[Release 工作流](../.github/workflows/release.yml)自动运行：
 
-1. 校验标签格式，五个 `package.json` 的版本必须等于标签去掉 `v`，`CHANGELOG.md` 里必须有非空的 `## X.Y.Z` 段落；然后跑类型检查和测试。
-2. 在 Linux 上打出给 WSL 用的后端包，再分别在 macOS、Windows 和 Linux 上执行 `dist:mac`、`dist:win` 和 `dist:linux`；Windows 那一个把后端包带进安装包。
-3. 创建 GitHub Release，标题 `Antumi vX.Y.Z`，说明取自 CHANGELOG 的这一段，附上 DMG、EXE、AppImage、deb 和它们的 `SHA256SUMS`（App 在 GitHub 接口限流、改读发布订阅时，靠它校验安装包）。
+1. 校验标签格式、五个 `package.json` 和 Tauri crate 的版本；确认 `CHANGELOG.md` 有非空的 `## X.Y.Z` 段落，然后跑类型检查和测试。
+2. 构建 Apple 芯片及 Intel Mac 的 DMG。
+3. 创建 GitHub Release，标题 `Rant vX.Y.Z`，说明取自 CHANGELOG 的这一段，并附上两种架构的 DMG 和 `SHA256SUMS`。
 
 查看进度：`gh run list --workflow=Release --limit 3`，`gh run watch <id>`。
 
@@ -193,7 +171,7 @@ release 包按架构拆成两个 APK，每部手机只下载自己那一份：`a
 
 ## 出错时
 
-- **工作流报 `does not match`**：有 `package.json` 的版本和标签不一致。不要移动已推送的标签：补一个修正提交，打下一个版本号（或下一个 `-beta.N`）重新发。
+- **工作流报 `does not match`**：workspace 或 Tauri Cargo 版本和标签不一致。不要移动已推送的标签：补一个修正提交，打下一个版本号（或下一个 `-beta.N`）重新发。
 - **工作流报 `CHANGELOG.md has no entry`**：标题格式不对。必须是 `## X.Y.Z` 或 `## X.Y.Z — 日期`，版本号前后没有 `v`。
 - **构建中途失败**：留下的草稿 Release 可以重跑：Actions → Release → Run workflow，分支选 `main`，填已推送的标签。已经发布的 Release 拒绝覆盖。
 - **本地 `dist:mac` 失败**：先单独跑 `pnpm build`，看是不是代码本身编译不过。

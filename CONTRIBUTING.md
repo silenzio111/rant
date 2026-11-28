@@ -20,7 +20,7 @@
 
 ```bash
 pnpm install
-ANTUMI_HOME=~/.antumi-dev pnpm dev   # 独立实例，不碰 ~/.antumi 里的真实数据
+ANTUMI_HOME=~/.rant-dev pnpm dev   # 独立实例，不碰正式数据
 ```
 
 ## 提交前检查
@@ -74,7 +74,7 @@ You need Node ≥ 22.13 and pnpm 12.
 
 ```bash
 pnpm install
-ANTUMI_HOME=~/.antumi-dev pnpm dev   # a separate instance that leaves ~/.antumi alone
+ANTUMI_HOME=~/.rant-dev pnpm dev   # a separate instance that leaves production data alone
 ```
 
 ## Before you submit

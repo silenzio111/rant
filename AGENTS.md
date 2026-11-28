@@ -1,29 +1,29 @@
-# Antumi
+# Rant
 
 Task-first multi-agent manager. See docs/ARCHITECTURE.md for the architecture diagram and implementation details.
 
 ## Process boundaries
 
-- **daemon** owns every agent process and PTY. **core** owns tasks, git and persistence. **desktop** is a client only, and so is core's MCP server (`mcp-main.ts`), a process of its own that agents start.
-- **desktop main** holds the built-in browser's tabs (`WebContentsView`) and runs the browser host; core connects to it over its loopback WebSocket, finding it through the host file, and keeps the policy (which conversation owns a tab, which sites the user allowed). With no app running there is no browser.
-- Electron main stays thin: no task logic, no git, no PTYs. Browser tabs are the one exception, and they live in main rather than in a window for the same reason: a window closing or crashing must never touch a running agent, nor a page it is on.
-- Native modules (node-pty) load only in the daemon, which runs on plain Node. Never import a native module into Electron.
-- core must stay free of Electron imports so it can run headless on a server.
-- **Phones** reach core only through its gateway (`core/src/gateway-main.ts`), a child process core starts when phone access is on: it owns the port phones reach and the Noise link, and is a client of core like the MCP server. What a phone may do is decided in core (`MOBILE_METHODS` in protocol, checked in `rpc-server.ts` before any handler); a new RPC stays off phones until it is added there. See docs/MOBILE.md.
+- **daemon** owns every agent process and PTY. **core** owns tasks, git and persistence. The React desktop interface and the MCP process (`mcp-main.ts`) are clients of core.
+- Rant desktop targets macOS only and uses Tauri. It starts the bundled Node.js core and daemon and provides a small OS bridge. Keep task logic, git, PTYs, RPC and approvals out of the shell. Keep core free of desktop-shell imports.
+- Native modules such as node-pty load only in the plain Node.js daemon.
+- Electron-specific main/preload sources are legacy code. Do not add build, run or release paths for an Electron desktop app.
+- **Phones** reach core through `core/src/gateway-main.ts` when phone access is enabled. New RPC methods are unavailable to phones until added to `MOBILE_METHODS`. See docs/MOBILE.md.
 - **Chat platforms** (Slack, Feishu or Lark, DingTalk) reach core only through the channel gateway (`core/src/channel-gateway-main.ts`), a second child core starts while an agent has a channel. It holds the platforms' connections and nothing of core's, no token and no RPC: it hands events in over IPC and posts what it is told. Every rule is in core (`channel-service.ts`), and the agent answering runs locked down, with only the project tools core serves it. See docs/CHANNELS.md.
 
 ## Protocol
 
-- `packages/protocol` is the single source of truth. Define a new RPC method or notification there as a zod schema, then implement it in `core/src/rpc-handlers.ts`.
+- `packages/protocol` is the RPC schema source. Define a method or notification there as a zod schema, then implement and test it in `packages/core/src/rpc-handlers.ts` or its domain handler.
 - Clients and core can be on different versions. Adding an optional field is safe. A breaking change bumps `PROTOCOL_VERSION`, or `DAEMON_PROTOCOL_VERSION` for the daemon wire.
 - Index `rpcSchemas` / `daemonSchemas` with a generic method name. Indexing the raw `rpcMethods` widens to a union of every schema.
 - Status rules live in `checkMove` / `checkStart` / `manualMoves`. The UI calls them; it never re-encodes the rules.
-- What an agent is and can do lives in its descriptor (`protocol/src/agents`) and adapter (`core/src/agents`); code elsewhere asks those, never `agent === '<id>'`. See docs/ARCHITECTURE.md, 新增 Agent.
+- What an agent is and can do lives in its descriptor (`protocol/src/agents`) and adapter (`core/src/agents`); code elsewhere asks those, never `agent === '<id>'`.
 
 ## Safety
 
 - core binds to 127.0.0.1 only and requires the token from `core.json`: any web page can open a localhost WebSocket.
 - Agent commands are argv arrays with `--` before the prompt. Never go through a shell.
+- Do not launch or test Antigravity during development or verification; skip Antigravity-specific tests, sign-in, and live chat checks.
 - Only a refused connection proves a daemon socket is stale. A timeout or EPERM proves nothing.
 - Worktrees may hold the only copy of an agent's work. A worktree goes only when the user cleans it, or when it provably holds nothing: a planning checkout once its task runs, or one whose conversation was archived or whose task or conversation was deleted, once idle as long as the user allows, with no ignored file setup or a build would not make again. Either way it is removed without force, its branch kept, and never one with changes or a commit no ref contains.
 
@@ -37,13 +37,13 @@ Task-first multi-agent manager. See docs/ARCHITECTURE.md for the architecture di
 
 ## Verify
 
-`pnpm typecheck && pnpm test`, plus `pnpm build` for desktop changes.
+Run `pnpm typecheck` and select test files or cases that do not exercise Antigravity. `pnpm build` and `pnpm dist:mac` build the Tauri app on Apple silicon macOS.
 
-To try the app by hand, run it against the test home instead of the user's real data: `ANTUMI_HOME=~/.antumi-demo pnpm dev` (see docs/ARCHITECTURE.md, 从源码运行).
+To try the app by hand, run it against the test home instead of the user's real data: `ANTUMI_HOME=~/.rant-dev pnpm dev` (see docs/ARCHITECTURE.md, 从源码运行).
 
 ## Release
 
-Bumping the version, packaging a dmg/exe and publishing follow [docs/RELEASING.md](docs/RELEASING.md) step by step. Packaging alone changes no file; pushing a release tag publishes on GitHub, so do it only when the user asks.
+Bumping the version, packaging a dmg and publishing follow [docs/RELEASING.md](docs/RELEASING.md) step by step. Packaging alone changes no file; pushing a release tag publishes on GitHub, so do it only when the user asks.
 
 ## Changelog
 

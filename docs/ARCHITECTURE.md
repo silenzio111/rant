@@ -1,6 +1,6 @@
-# Antumi 技术架构与实现细节
+# Rant 技术架构与实现细节
 
-这份文档写给想弄清 Antumi 怎么工作、或者准备参与开发的人。产品介绍、截图和上手方式见 [README](../README.md)。
+Rant 保留 Antumi 的 React 界面和 Node.js 后端。Tauri 只负责桌面窗口、后台启动和系统接口。产品介绍和上手方式见 [README](../README.md)。
 
 - [1. 总体架构](#1-总体架构)
 - [2. 任务模型](#2-任务模型)
@@ -17,49 +17,48 @@
 
 ```
 ┌──────────── 客户端（可以有多个）────────────┐
-│  desktop  Electron + React + xterm.js     │
-│           聊天界面 / 终端面板                │
+│  desktop  Tauri + React + xterm.js        │
+│           Rust 启动桥 / 聊天界面 / 终端面板 │
 └────────────────┬───────────────────────────┘
                  │ JSON-RPC 2.0 over WebSocket（127.0.0.1 + token）
 ┌────────────────▼───────────────────────────┐
-│  core    纯 Node 服务，不依赖 Electron       │
+│  core    Node.js 服务，不依赖桌面壳          │
 │   ├─ TaskStore / ConversationStore  持久化 │
-│   ├─ TaskService   状态流转、worktree、启动 │
-│   ├─ ConversationService  会话与移交       │
-│   ├─ ChatHost  聊天界面的 agent 协议与记录    │
-│   └─ RpcServer     推送 changed 等          │
+│   ├─ TaskService   任务状态与存储          │
+│   ├─ ConversationService  会话与 Agent    │
+│   └─ RpcServer     本地 RPC 与通知        │
 └────────────────┬───────────────────────────┘
                  │ NDJSON over Unix socket / named pipe
 ┌────────────────▼───────────────────────────┐
-│  daemon  持有所有 agent 进程（stdio 管道）   │
-│          和终端面板的 shell（node-pty）      │
+│  daemon  持有 Agent 进程和 node-pty 终端      │
 │          core / 桌面端重启，agent 不会断     │
 └────────────────────────────────────────────┘
 ```
 
-内置浏览器不在这条链上：标签页由桌面端主进程持有（Electron 的 `WebContentsView`），core 经本地 WebSocket 驱动它，地址写在 `~/.antumi/browser/host.json`。
+Tauri 桌面端承载 React 界面、内置浏览器、自动更新、浮动审批岛、独立面板、壁纸和系统通知。桌面端的功能差异和验收记录见 [Rant 功能对照](RANT.md#与-antumi-的功能差异)。
 
 | 包 | 职责 |
 |---|---|
-| `packages/protocol` | 唯一的类型来源：Task / Conversation 模型、状态流转规则、RPC 方法与通知的 zod schema、客户端。`/node` 子入口放路径、端点发现、daemon 协议 |
-| `packages/core` | 独立的任务与会话存储及业务逻辑；任务创建 git worktree；通过 daemon 启动 Agent CLI；另有给 Agent 用的 MCP 服务（`mcp-main.ts`，预览和浏览器工具），由 Agent 作为独立进程启动 |
-| `packages/daemon` | 进程宿主，独立进程：Agent 跑在 stdio 管道上，终端面板的 shell 跑在 PTY 里；缓存最近输出，供重新连接时回放 |
-| `packages/desktop` | Electron 桌面端：看板、详情编辑、聊天界面、终端面板；主进程还持有内置浏览器的标签页，并用 playwright-core 替 Agent 驱动它们 |
+| `packages/protocol` | Zod schema、RPC 客户端和状态流转规则 |
+| `packages/core` | Node.js core：RPC、SQLite、任务、Git、会话服务及独立的 MCP 和网关入口 |
+| `packages/daemon` | Node.js 进程宿主，管理 Agent 管道和终端 PTY |
+| `packages/desktop` | React 桌面界面：看板、详情编辑、聊天界面、终端面板；通过 `window.antumi` 访问桌面桥 |
+| `packages/desktop-tauri` | Tauri 桌面壳：启动随包附带的 Node.js 后台，提供系统文件和主题桥接 |
 | `packages/mobile` | Android 手机端（React Native + Expo）：配对后查看会话、回答确认、发消息；只经过 core 的手机网关连接，见 [MOBILE.md](MOBILE.md) |
 
-运行时数据在 `~/.antumi/`（可用 `ANTUMI_HOME` 覆盖）：`antumi.db`、`core.json`（端口与 token，权限 0600）、`worktrees/`、`sessions/`、`browser/`（`host.json`，桌面端写的浏览器宿主地址）、`skills/`（技能库：`skills.json` 锁文件、`repos/` 里的 git 克隆、`bundles/` 里交给 Agent 的目录）、`mcp-servers.json`（用户的 MCP 服务器，不含密钥）、`credentials.json`（任务来源和 MCP 服务器的密钥，权限 0600）。
+运行时数据在 `~/.rant/`（可用 `ANTUMI_HOME` 覆盖）：`antumi.db`、`core.json`（端口与 token，权限 0600）、`worktrees/`、`sessions/`、`browser/`（`host.json`，桌面端写的浏览器宿主地址）、`skills/`（技能库：`skills.json` 锁文件、`repos/` 里的 git 克隆、`bundles/` 里交给 Agent 的目录）、`mcp-servers.json`（用户的 MCP 服务器，不含密钥）、`credentials.json`（任务来源和 MCP 服务器的密钥，权限 0600）。
 
 ### 进程边界
 
-- **daemon** 持有每一个 Agent 进程和 PTY，跑在纯 Node 上；node-pty 这类原生模块只在这里加载，从不进 Electron。
-- **core** 持有任务、git 和持久化，不依赖 Electron，可以在没有界面的服务器上单独运行。core 的 MCP 服务（`mcp-main.ts`）是 Agent 启动的独立进程，和桌面端一样只是客户端。
-- **desktop** 只是客户端。Electron 主进程保持精简：不放任务逻辑、不碰 git、不开 PTY。唯一的例外是内置浏览器的标签页，它们放在主进程而不是窗口里，这样窗口关闭或崩溃都不会影响正在跑的 Agent 和它打开的页面。
+- **daemon** 持有每一个 Agent 进程和 PTY。
+- **core** 负责任务、Git、RPC 和持久化，可脱离桌面壳单独运行。
+- **Tauri** 启动 Node.js core 和 daemon，并提供系统桥接。Electron 主进程和 preload 不参与 Rant 构建。
 
 ### 通信与版本
 
 - 客户端 ↔ core：JSON-RPC 2.0 over WebSocket，只绑定 `127.0.0.1`，并要求 `core.json` 里的 token，因为任何网页都能连本机的 WebSocket。
 - core ↔ daemon：NDJSON over Unix socket（Windows 上是 named pipe）。只有连接被拒绝才说明 daemon 的 socket 已失效，超时或 EPERM 不能证明什么。
-- `packages/protocol` 是唯一的类型来源：RPC 方法和通知都先在这里定义 zod schema，再在 `core/src/rpc-handlers.ts` 实现。客户端和 core 可以是不同版本；增加可选字段是安全的，破坏性改动要提升 `PROTOCOL_VERSION`（daemon 线路是 `DAEMON_PROTOCOL_VERSION`）。当前 core RPC 协议版本为 18，daemon 协议版本为 3，浏览器宿主协议版本为 3。桌面端和 core 跨越 RPC 版本时应一起升级。
+- 客户端和服务端共用 `packages/protocol` 的 schema。当前 RPC 协议版本为 19、daemon 线路为 3。增加可选字段通常兼容，破坏性改动要提升对应协议版本。
 - 启动 Agent 用 argv 数组，prompt 前加 `--`，从不经过 shell。
 
 ### 手机端
@@ -714,6 +713,15 @@ Claude Code、Codex 和 CodeBuddy 可以用多个账号（描述符的 `capabili
 
 ## 5. 内置浏览器
 
+### Rant 的 WebView 实现
+
+每个标签页对应一个 WKWebView。React 控制页面在浏览器面板中的位置和大小。macOS 14 及以上按 `ANTUMI_HOME` 使用独立的网站存储，旧系统使用临时存储。桌面壳通过管道连接 Node.js 浏览器宿主，宿主继续通过有认证的环回 WebSocket 和 `browser/host.json` 接入 core。会话归属、控制权和站点确认沿用现有 core 流程。
+
+支持 HTTP 和 HTTPS 地址、标签页切换和共享、历史导航、视口与元素截图、网页引用，以及基于页面 DOM 的快照和基础操作。网页链接可打开新标签页，获得授权的本地 HTML 可在对应标签页预览。新标签页可以沿用默认浏览器主页，收藏可以从 Chromium 系浏览器或导出的 HTML 文件导入。Agent 能向标准文件输入框和部分由按钮打开的文件控件传入文件。下载保存到系统下载目录下的 `Rant`，记录进度并支持取消。下载开始后只跟随同源重定向。DOM 快照不包含跨域 iframe 的内容，模拟操作可能受网页限制。Claude Code 自带的 Chrome 集成由会话权限设置单独控制。其余差异见 [Rant 功能对照](RANT.md#与-antumi-的功能差异)。
+
+### 旧版 Electron 实现
+
+本节其余内容记录旧版能力，供对照。
 
 聊天界面里的 Agent 可以用 Antumi 托管的浏览器看页面：Antumi 的 MCP 服务给每个聊天会话提供一组 `browser_*` 工具——`browser_navigate` 打开页面，`browser_snapshot` 读无障碍树快照（每个可交互元素带 ref），`browser_click` / `browser_type` / `browser_press` / `browser_hover` / `browser_scroll` / `browser_select` 按 ref 操作，`browser_wait` 等待，`browser_screenshot` 截图，`browser_console` 读控制台、失败的请求和最近网络记录（含 HTTP 4xx/5xx，可传 `requestId` 按需读取请求和响应详情），`browser_tabs` 管标签页，`browser_bookmarks` 在用户的收藏里找地址。截图会显示在对话的卡片里。
 
@@ -780,75 +788,36 @@ Claude Code、Codex 和 CodeBuddy 可以用多个账号（描述符的 `capabili
 
 ## 7. 从源码运行
 
-需要 Node ≥ 22.13 和 pnpm 12（`npm i -g pnpm@12` 或 `brew install pnpm`）。
+需要 Apple 芯片 Mac、Node ≥ 22.13、pnpm 12、Rust 和 Xcode Command Line Tools。
 
 ```bash
 pnpm install
-pnpm dev          # 同时启动 daemon、core 和桌面端
+pnpm dev          # 启动 Tauri 界面，自动拉起 core 和 daemon
 ```
 
-也可以分开启动，方便单独看日志：
+开发和测试默认使用 `~/.rant-dev`，不要让临时实例连接 `~/.rant` 的正式数据。需要隔离多个测试实例时，可用 `ANTUMI_HOME` 指定其他目录，daemon、core 和 Tauri 界面会共用该目录下的数据库、socket、worktree 和 core.json。
 
 ```bash
-pnpm dev:daemon
-pnpm dev:core
-pnpm dev:desktop
+pnpm dev  # 默认使用 ~/.rant-dev
+ANTUMI_HOME=~/.rant-test pnpm dev
 ```
-
-测试或截图时不要碰 `~/.antumi` 里的真实数据：用 `ANTUMI_HOME` 指到另一个目录，daemon、core 和桌面端就是一套独立的实例（各自的数据库、socket、worktree 和 core.json）。`~/.antumi-demo` 是这样一个现成的测试目录，里面有一个 `todo-web` 小项目可以拿来建任务：
-
-```bash
-ANTUMI_HOME=~/.antumi-demo pnpm dev
-# 要用 CDP 驱动或截图时，给桌面端加调试端口：
-ANTUMI_HOME=~/.antumi-demo pnpm --filter @antumi/desktop run dev --remoteDebuggingPort 9333
-```
-
-Windows 的 PowerShell 里这样设：`$env:ANTUMI_HOME = "$HOME\.antumi-demo"; pnpm dev`。
 
 ## 8. 打包与安装
 
+Tauri 迁移过程和实测记录见 [Rant：Tauri 桌面端](RANT.md)。
 
-macOS 可以打包成 dmg，Apple 芯片和 Intel 各一个：
+桌面端只打包 macOS，支持 Apple 芯片和 Intel：
 
 ```bash
 pnpm install
-pnpm dist:mac     # 产物在 packages/desktop/dist/Antumi-<版本>-macos-arm64.dmg 和 -macos-x64.dmg
+pnpm dist:mac     # .app 与 .dmg 在 packages/desktop-tauri/src-tauri/target/release/bundle/
 ```
 
-`dist:mac` 依次执行 electron-vite 构建、`bundle-backend`（esbuild 把 core、daemon 和 MCP 服务各打成一个 JS，附上 node-pty 的 macOS 预编译）和 electron-builder。打包的 App 由 Electron 自带的 Node 运行这些文件（`ELECTRON_RUN_AS_NODE`），所以**装了 App 的机器不需要 Node 和 pnpm**，只需要 `claude` / `codex` CLI 本身。
-
-安装：打开 dmg，把 Antumi 拖进「应用程序」。启动时 App 会检查 `~/.antumi/core.json`，没有在运行的 core 就自动拉起随附的 daemon 和 core（日志在 `~/.antumi/logs/`）；Agent 的查找用的是登录 shell 的 PATH，所以 CLI 装在 Homebrew 或 `~/.local/bin` 都能找到。和从源码运行时一样，关闭或退出 App 不会停掉 core、daemon 和正在跑的 Agent。
-
-Windows（x64）打成 NSIS 安装包，在 macOS 上也能打（electron-builder 自带 NSIS 和 wine）：
-
-```bash
-pnpm dist:win     # 产物在 packages/desktop/dist/Antumi-<版本>-windows-x64.exe
-```
-
-`bundle-backend` 按 `--platform` 只带目标平台的 node-pty 预编译，Windows 上是 win32-x64（含 ConPTY）。安装按用户进行，默认装到 `%LOCALAPPDATA%\Programs\Antumi`，不需要管理员权限；窗口用系统自己的边框，不显示 Electron 的默认菜单栏。打包的 App 在 Windows 上直接用资源管理器给它的 PATH，npm（`%APPDATA%\npm`）和 Claude Code 原生安装（`%USERPROFILE%\.local\bin`）的目录都在里面。
-
-几个注意点：
-
-- **macOS 签名**：没有 Apple 开发者证书，打包时由 afterPack 钩子 `packages/desktop/scripts/mac-adhoc-sign.mjs` 给 App 做 ad-hoc 签名：由内向外逐个签，`Resources/backend` 里 node-pty 的 `pty.node` 和 `spawn-helper` 也签上，最后用 `codesign --verify --deep --strict` 检查。找到证书时，electron-builder 会在这之后重签并覆盖。不能放在 afterSign：electron-builder 26.0 没签任何东西时会跳过那个钩子。这个签名不过 Gatekeeper，但少不了：签名坏掉的 App（Electron 原来的签名在打包改写 Info.plist 后就失效了），macOS 不让它发系统通知，请求在 App 里就报 `UNErrorDomain` 错误 1，根本到不了通知中心。
-- **在别的 Mac 上安装**：拖进「应用程序」，`xattr -dr com.apple.quarantine /Applications/Antumi.app`（或双击被拦后去「系统设置 → 隐私与安全性」点「仍要打开」），然后打开；第一次发通知时选「允许」。本机构建的不带隔离属性，直接打开即可。用下面的命令确认签名完好，应该看到 `valid on disk` 和 `Identifier=dev.antumi.desktop`：
-
-  ```bash
-  codesign --verify --deep --strict --verbose=1 /Applications/Antumi.app
-  codesign -dv /Applications/Antumi.app 2>&1 | grep Identifier
-  ```
-- **收不到 macOS 通知时**：
-  - 先用上面的命令确认签名。
-  - 确认是从「应用程序」打开的，不是在 dmg 或「下载」里直接运行的：从这些地方运行的 App 会被系统挪到临时路径去跑，通知照样发不出。
-  - 机器上只留一份 Antumi，同一个 bundle id 有多份时系统可能认到别的那份。`mdfind "kMDItemCFBundleIdentifier == 'dev.antumi.desktop'"` 能列出所有副本。
-  - 再看「系统设置 → 通知 → Antumi」：是否允许通知，提醒样式是不是「无」。macOS 只在第一次发通知时问一次是否允许，那个框错过或没点，之后就按「不弹出」处理，要到这里手动打开。`open "x-apple.systempreferences:com.apple.Notifications-Settings.extension"` 能直接打开这一页。
-  - 再看专注模式有没有开着。
-  - Antumi 只在窗口不在前台时发通知，窗口在前台时没有通知是正常的。
-  - 想看系统怎么判，用 `/usr/bin/log stream --predicate 'process == "usernoted" AND eventMessage BEGINSWITH "Presenting" AND eventMessage CONTAINS "dev.antumi.desktop"'`，再触发一条通知。行尾是 `as banner` 或 `as alert` 说明弹出来了；`as none` 说明通知已经进了通知中心，但授权或提醒样式没开，问题在上面那一条；一行都没有，说明请求根本没到系统，回去查签名。要写完整路径：zsh 里的 `log` 是 shell 内置命令。
-- **正式分发**要 Apple Developer ID 签名和公证，有了它用户才不必处理隔离属性。Windows 上 SmartScreen 会拦一次，点「更多信息 → 仍要运行」；正式分发需要代码签名证书。
-- **和源码版共用数据**：两者都用 `~/.antumi`（任务库、worktrees、会话记录）和同一个 daemon socket，可以混用；谁先启动，core 就是谁的。
-- **卸载**：删除 App 即可（Windows 在「设置 → 应用」里卸载）；`~/.antumi` 里是任务数据和 worktrees（可能有未合并的工作成果），确认不要了再删。
+安装包带有固定版本的 Node 和后台代码，默认使用 `~/.rant`。首次启动会在 Antumi 后台停止后，将 `~/.antumi` 数据复制并重写路径；原目录保留。也可通过 `ANTUMI_HOME` 指定其他目录。退出桌面窗口后后台 Agent 继续运行。
 
 ### 应用更新
+
+Rant 按当前架构下载 DMG，校验摘要、应用版本、包标识和签名后替换应用。正式更新源由发布构建配置，详情见 [Rant 更新配置](RANT.md#构建与启动)。以下内容同时记录 Antumi 的旧版实现。
 
 core 是 Node 进程，Node 的 `fetch` 不读系统代理：VPN 以系统代理方式工作时，浏览器和 App 更新（Chromium 网络栈）能连上 GitHub，core 直连却超时。所以 core 启动时装一个全局 undici dispatcher（`system-proxy.ts`）：有 `HTTPS_PROXY`/`HTTP_PROXY`（含 `NO_PROXY`）就用它们，否则 Windows 读注册表里的 Internet Settings（`ProxyEnable`、`ProxyServer`、`ProxyOverride`），macOS 读 `scutil --proxy`；每 30 秒重读一次，开关 VPN 不用重启。回环地址和系统列出的例外直连，只有 SOCKS 或 PAC 脚本的设置不支持，按直连处理。这只影响 core 自己的请求（插件、宠物、版本查询、服务商、MCP over HTTP 等），不改 Agent 的环境变量。请求失败时（`network-failure.ts`）不再只报 Node 的「fetch failed」，而是说出地址、是否经代理、原因（超时、被中断、证书校验失败等）和可以试什么；宠物下载失败时设置页把这句原样显示出来。插件和宠物解压到临时目录后改名到位，Windows 上杀毒软件扫描刚写入的文件时会让改名短暂报 EPERM/EBUSY，所以那里最多重试 10 秒（`patient-rename.ts`），别的平台不重试。
 
@@ -858,8 +827,6 @@ macOS 上没有 Developer ID，Squirrel 式的自动更新用不了（它要求�
 
 Windows 不让覆盖正在运行的 exe，而 daemon 和 core 就是安装目录里的 `Antumi.exe`（`ELECTRON_RUN_AS_NODE`），NSIS 安装程序还会 `taskkill` 掉当前用户所有的 `Antumi.exe`。所以安装前，界面先请 core 立刻收掉空闲待命的聊天 Agent（`conversations.releaseIdle`，和空闲 30 分钟后收掉一样，下一条消息在同一会话上接上；回合中、等用户回答、后台还有命令或子 Agent 的不算空闲），再请 daemon 退出（`retire`），然后让 core 退出（`stopBackendForInstall`）。daemon 只在没有活着的会话时同意，同意后立即拒绝新的启动（`daemon-retiring`），不会在回答和退出之间起新进程；不同意时返回仍活着的会话，界面按终端标签和会话列出来，可以打开，终端标签可以直接关掉，认不出的写成 Agent 的临时进程或无法识别的进程。开着的终端标签即使没在跑命令也算活着：shell 内部也能跑工作（如 PowerShell 的 cmdlet、线程任务），进程树证明不了它空闲，所以由用户关，不自动结束。有东西在跑就不装，下载好的安装包留着，重试不再下载。daemon 和 core 都要看到进程确实退出（daemon 的 pid 来自 `info`，用 `process.kill(pid, 0)` 得到 ESRCH 为准）才运行安装程序；连接超时之类说明不了什么，算作没停，报「后台没有按时退出」，并把已停掉的部分重新拉起。之后用 `/S --updated --force-run` 静默运行安装程序：装进注册表里记下的原安装位置，跳过向导，装完启动新版本。只有 NSIS 装的 App（旁边有 `Uninstall Antumi.exe`）才这样更新，别的情况给下载链接。
 
-Linux 上只有 AppImage 换自己（`app-image-swap.ts`）：运行中的 AppImage 由环境变量 `APPIMAGE` 指出位置，下载并校验后复制到它旁边的 `.<文件名>.update`，`chmod 755` 后 `rename` 到原文件名上，桌面快捷方式和启动器照样指向它；正在运行的版本还开着旧文件，不受影响。App 本身的可执行文件在 AppImage 的挂载目录里，退出后就没了，所以经 AppImage 重启（`app.relaunch({ execPath: APPIMAGE })`）。所在文件夹不可写时不能换。从 deb 装的没有 `APPIMAGE`，归包管理器管：只提示新版本，下载链接给 deb。
-
 「后台自动更新」默认开启，保留用户明确关闭的选择；开关和跳过、测试版设置一起原子写入 `update.json`。沿用启动 10 秒、每 6 小时的版本检查，只在后台下载和校验，不在用户使用期间主动重启。下载完左下角直接显示「安装并重启」，点击即安装，旁边的展开按钮查看详情、发布页或跳过该版本。不点击就等下次启动：完整且有 SHA-256 摘要的安装包存在 userData 的 `updates/`，校验完成才原子写入 `pending.json`。主进程在创建窗口、启动 backend 之前读这份记录，重新校验版本、架构、大小和摘要，再应用并重启进入新版；这个过程不依赖网络。关闭开关、跳过版本、关闭测试版选项都会阻止相应下载的自动安装，已完成的下载仍可手动安装。新版本运行后清除已应用的待安装记录，避免循环安装。损坏、缺失、未下载完的包不运行；后台下载失败间隔 10 分钟重试。Windows 继续通过 daemon 的原子 `retire` 保护后台 Agent 和终端，有进程运行或无法确认后台退出时保留安装包、进入原版本并显示原因，绝不强制停止工作。macOS 使用原有的 bundle 校验和交换流程，后台 Agent 与终端继续运行。
 
 
@@ -867,11 +834,11 @@ Linux 上只有 AppImage 换自己（`app-image-swap.ts`）：运行中的 AppIm
 
 发版要改的文件和逐步操作见 [RELEASING.md](RELEASING.md)。
 
-[Release 工作流](../.github/workflows/release.yml) 在推送 `v*` 标签时运行：校验五个应用包的版本号与标签一致、运行类型检查和测试，分别在 macOS 和 Windows 上打包，再创建 GitHub Release 并上传 DMG 和 EXE。发布说明取自 `CHANGELOG.md` 对应版本；带 `-alpha`、`-beta` 等后缀的版本标为预发布。
+[Release 工作流](../.github/workflows/release.yml) 在推送 `v*` 标签时运行。工作流校验应用包版本、运行类型检查和测试，再构建并上传 Apple 芯片和 Intel Mac 的 DMG。发布说明取自 `CHANGELOG.md` 对应版本，带 `-alpha`、`-beta` 等后缀的版本标为预发布。
 
-发布前先更新并提交版本号和更新日志，再创建、推送标签，例如 `v0.19.2`。工作流使用内置 `GITHUB_TOKEN`，仅发布阶段有 `contents: write` 权限，无需额外配置个人令牌或签名证书。macOS 继续使用 ad-hoc 签名，Windows 安装包不签名。
+发布前先更新并提交版本号和更新日志，再创建、推送标签，例如 `v0.19.2`。工作流使用内置 `GITHUB_TOKEN`，仅发布阶段有 `contents: write` 权限。macOS 使用 ad-hoc 签名。
 
-也可以在 Actions → Release → Run workflow 中选择 `main`，输入已推送的标签手动运行。两个平台都构建成功后才发布；中途失败留下的草稿可重跑，已发布的 Release 不会被覆盖。工作流须先提交、推送到默认分支，首次 GitHub 运行才能验证云端构建环境。
+也可以在 Actions → Release → Run workflow 中选择 `main`，输入已推送的标签手动运行。中途失败留下的草稿可重跑，已发布的 Release 保持原样。
 
 ## 9. 开发与验证
 
@@ -881,7 +848,6 @@ pnpm typecheck    # 各包 tsc
 pnpm test         # vitest
 pnpm build        # 构建桌面端
 pnpm dist:mac     # 打包 macOS 应用，见上面的「打包与安装」
-pnpm dist:win     # 打包 Windows 安装包
 ```
 
 ## 10. 已知限制与下一步

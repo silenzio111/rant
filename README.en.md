@@ -1,14 +1,14 @@
 <div align="center">
 
-# Antumi
+# Rant
+
+Rant is based on Antumi and uses Tauri on Apple silicon Macs. The Antumi downloads and demos below are from the upstream project. See the [Rant desktop notes](docs/RANT.md) for build instructions and supported features.
 
 **Put the Claude Code, Codex and other agents you already have to work: investigating bugs, answering your colleagues in chat, and building together.**
 
 [![Release](https://img.shields.io/github/v/release/flyhero/antumi?include_prereleases&label=release&color=blue)](https://github.com/flyhero/antumi/releases)
 [![Downloads](https://img.shields.io/github/downloads/flyhero/antumi/total?color=blue)](https://github.com/flyhero/antumi/releases)
 ![macOS](https://img.shields.io/badge/macOS-000000?logo=apple&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows-0078D4?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMy40IDkuOCAydjkuNUgwek0xMSAxLjggMjQgMHYxMS40SDExek0wIDEyLjVoOS44VjIyTDAgMjAuNnpNMTEgMTIuNWgxM1YyNGwtMTMtMS44eiIvPjwvc3ZnPg==)
-![Linux](https://img.shields.io/badge/Linux-FCC624?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PGVsbGlwc2UgY3g9IjEyIiBjeT0iMTMiIHJ4PSI3IiByeT0iMTAiIGZpbGw9IiMxMTEiLz48ZWxsaXBzZSBjeD0iMTIiIGN5PSIxNS41IiByeD0iNC42IiByeT0iNi41IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iOS44IiBjeT0iNy4yIiByPSIxLjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxNC4yIiBjeT0iNy4yIiByPSIxLjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxMCIgY3k9IjcuNCIgcj0iLjciIGZpbGw9IiMxMTEiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjcuNCIgcj0iLjciIGZpbGw9IiMxMTEiLz48cGF0aCBkPSJNOS44IDkuNmg0LjRMMTIgMTEuNnoiIGZpbGw9IiNGN0E0MUQiLz48ZWxsaXBzZSBjeD0iOCIgY3k9IjIyLjQiIHJ4PSIzIiByeT0iMS40IiBmaWxsPSIjRjdBNDFEIi8+PGVsbGlwc2UgY3g9IjE2IiBjeT0iMjIuNCIgcng9IjMiIHJ5PSIxLjQiIGZpbGw9IiNGN0E0MUQiLz48L3N2Zz4=)
 [![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)](docs/MOBILE.md)
 [![License](https://img.shields.io/github/license/flyhero/antumi?color=lightgrey)](LICENSE)
 
@@ -87,10 +87,10 @@ You can also hand a conversation to another agent partway through. Each task get
 
 You need at least one agent CLI installed and signed in. ZCode uses the desktop app or `zcode-app-cli`. Antigravity is downloaded under Settings → External agents. The first launch checks whether each agent is installed and usable. The installer itself does not need Node.
 
-1. **Install.** Download from [Releases](https://github.com/flyhero/antumi/releases): macOS Apple Silicon / Intel, Windows x64, Linux x64. The macOS app is ad-hoc signed only. After dragging it to Applications, clear the quarantine attribute, then open it:
+1. **Install.** Rant desktop supports Apple silicon and Intel Macs. Open the Rant DMG for your Mac and drag the app to Applications. The app is ad-hoc signed. You can clear quarantine before opening it. See the [Rant desktop guide](docs/RANT.md#构建与启动) for build instructions.
 
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Antumi.app
+   xattr -dr com.apple.quarantine /Applications/Rant.app
    ```
 
 2. **Give it a small task.** In the sidebar, open Tasks and click +, pick a project and an agent, write what should change, and click Start. Antumi creates a worktree. The agent proposes a plan first and changes code only after you approve it.
@@ -100,20 +100,16 @@ You need at least one agent CLI installed and signed in. ZCode uses the desktop 
 To import issues or have them investigated automatically, install the source plugin under Settings → Plugins first. Routines, scheduled sends, automatic investigation and chat-platform answers all need the computer to stay awake. Model providers, extra accounts and chat platforms are in the [user guide](docs/GETTING-STARTED.en.md), also under Help → User guide in the app.
 
 <details>
-<summary><b>macOS notifications, Windows, Linux</b></summary>
+<summary><b>macOS notifications</b></summary>
 
-**macOS.** Do not run the app from the dmg, or system notifications will not be delivered. After clearing quarantine, choose Allow the first time a notification is sent. If you miss it, open System Settings → Notifications → Antumi, turn on Allow Notifications, and set the style to Banners or Alerts. If you would rather not use the command, double-click once so Gatekeeper blocks it, then choose Open Anyway under System Settings → Privacy & Security. Troubleshooting is in [Packaging and install](docs/ARCHITECTURE.md#8-打包与安装).
-
-**Windows.** The installer is unsigned. SmartScreen stops it once: choose More info → Run anyway.
-
-**Linux.** Debian and Ubuntu: `sudo apt install ./Antumi-<version>-linux-amd64.deb`. Other distributions: AppImage, `chmod +x` and run it. Ubuntu 22.04 and later need `sudo apt install libfuse2` first. On Ubuntu 23.10 and later, a sandbox error means use the deb, or start with `--no-sandbox`. The AppImage updates itself in the background. The deb only tells you a new version is out; download and install it again.
+Open Rant from Applications and choose Allow when it first requests notification permission. You can also enable notifications and choose a style in System Settings → Notifications → Rant. If macOS blocks the first launch, choose Open Anyway in System Settings → Privacy & Security.
 
 </details>
 
 <details>
 <summary><b>Run from source</b></summary>
 
-Node ≥ 22.13 and pnpm 12. A machine with the installed app needs neither.
+Building from source requires an Apple silicon Mac, Node ≥ 22.13, pnpm 12, Rust, and the Xcode Command Line Tools. The packaged app includes Node.
 
 ```bash
 git clone https://github.com/flyhero/antumi.git
@@ -125,10 +121,12 @@ pnpm dev
 For a hands-on try, use a separate home so your real data stays untouched:
 
 ```bash
-ANTUMI_HOME=~/.antumi-demo pnpm dev
+pnpm dev
 ```
 
-Packaging: `pnpm dist:mac` (Apple Silicon and Intel), `pnpm dist:win` (x64, can be built on macOS), `pnpm dist:linux` (x64, Linux only, needs `build-essential` and `python3`). Output is in `packages/desktop/dist/`. Steps are in [Releasing](docs/RELEASING.md).
+The development build uses `~/.rant-dev` by default and never connects to production data.
+
+Run `pnpm dist:mac` to build the Apple silicon `.app` and `.dmg` in `packages/desktop-tauri/src-tauri/target/release/bundle/`. See [Releasing](docs/RELEASING.md).
 
 </details>
 
@@ -184,7 +182,7 @@ Shortcuts you will use: <kbd>N</kbd> on the board to note a task, <kbd>⌘</kbd>
 |---|---|
 | **Using** | [User guide](docs/GETTING-STARTED.en.md) · [Automatic investigation](docs/SOURCE-AUTO-INVESTIGATION.md) (Chinese) · [Usage ledger](docs/USAGE-ANALYTICS.md) · [Markdown themes](docs/MARKDOWN-THEMES.md) (Chinese) · [Antigravity](docs/ANTIGRAVITY.md) · [DeepSeek Harness](docs/DEEPSEEK.md) · [ZCode](docs/ZCODE.md) · [Kimi Code](docs/KIMI.md) · [Gemini CLI](docs/GEMINI.md) |
 | **Extending** | [Task source plugins](docs/PLUGINS.md): GitHub, Jira, Linear, ZenTao, or write your own |
-| **Developing** | [Contributing](CONTRIBUTING.md) · [Adding a new Agent](docs/ADDING-AN-AGENT.en.md) · [Architecture](docs/ARCHITECTURE.md) (Chinese) · [Chat platforms](docs/CHANNELS.md) (Chinese) · [Phone app](docs/MOBILE.md) (Chinese) · [WSL](docs/WSL.md) (Chinese) · [AGENTS.md](AGENTS.md) · [DESIGN.md](DESIGN.md) |
+| **Developing** | [Contributing](CONTRIBUTING.md) · [Adding a new Agent](docs/ADDING-AN-AGENT.en.md) · [Architecture](docs/ARCHITECTURE.md) (Chinese) · [Chat platforms](docs/CHANNELS.md) (Chinese) · [Phone app](docs/MOBILE.md) (Chinese) · [AGENTS.md](AGENTS.md) · [DESIGN.md](DESIGN.md) |
 | **Releasing** | [Releasing and packaging](docs/RELEASING.md) · [Changelog](CHANGELOG.md) |
 
 ## Community & Support
