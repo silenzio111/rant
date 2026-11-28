@@ -131,7 +131,7 @@ describe('AppUpdater', () => {
     const { instance, dir } = updater([release('v0.19.6', { assets: [{ name: 'Antumi-0.19.6-macos-arm64.dmg', browser_download_url: 'https://example.com/a.dmg', size: 4, digest }] })], bytes)
     const folder = join(dir, 'downloads')
     mkdirSync(join(folder, 'Antumi-kept.dmg'), { recursive: true })
-    for (const name of ['Antumi-0.19.5-macos-arm64.dmg', 'Antumi-0.19.5-arm64.dmg', 'Antumi-0.19.5-linux-x86_64.AppImage', 'notes.txt', 'Other-1.0.0.dmg', 'Antumi-0.19.5.zip']) {
+    for (const name of ['Antumi-0.19.5-macos-arm64.dmg', 'Antumi-0.19.5-arm64.dmg', 'Antumi-0.19.5-linux-x86_64.AppImage', 'Rant_0.19.5_aarch64.dmg', 'notes.txt', 'Other-1.0.0.dmg', 'Antumi-0.19.5.zip']) {
       writeFileSync(join(folder, name), 'old')
     }
     await instance.check()
