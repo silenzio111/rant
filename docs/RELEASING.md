@@ -41,7 +41,7 @@ pnpm dist:mac    # → packages/desktop-tauri/src-tauri/target/release/bundle/dm
 
 ## 正式发版
 
-在 `main` 上做。当前不在 `main`（例如在 `dev`）时，先问用户在哪个分支发版，不要自己合并或切分支。开始前 `git status` 应当是干净的，有别人的未提交改动就停下来问。
+在 `rant` 上做。当前不在 `rant`（例如在 `main`）时，先问用户在哪个分支发版，不要自己合并或切分支。开始前 `git status` 应当是干净的，有别人的未提交改动就停下来问。
 
 ### 1. 定版本号
 
@@ -67,11 +67,7 @@ node -e 'const fs=require("fs");for(const d of [".","packages/core","packages/da
 node -e 'for (const d of [".","packages/core","packages/daemon","packages/desktop","packages/protocol"]) console.log(d, require("./"+d+"/package.json").version); console.log("Tauri", /^version = "([^"]+)"/m.exec(require("fs").readFileSync("packages/desktop-tauri/src-tauri/Cargo.toml","utf8"))?.[1])'
 ```
 
-两份 README 顶部的版本徽章是静态的（shields.io 读 GitHub 的动态徽章时常返回 520，图会裂），也要改成新版本（预发布版本号里的连字符要写成两个，如 `0.21.4--beta.1`，shields.io 把单个连字符当分隔符）：
-
-```bash
-sed -i '' 's#badge/version-.*-blue#badge/version-X.Y.Z-blue#' README.md README.en.md
-```
+README 顶部的 Release/Downloads 徽章读的是上游 Antumi，不随本仓库版本变化，无需修改。
 
 ### 3. 改 `CHANGELOG.md`
 
@@ -106,7 +102,7 @@ git commit -m "build: release X.Y.Z" -m "Align the application and workspace pac
 这一步会在 GitHub 上公开发布，发出去的 Release 不能覆盖。**用户明确说要推送或发布之后才做**：
 
 ```bash
-git push origin main
+git push origin rant
 git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
@@ -173,5 +169,5 @@ release 包按架构拆成两个 APK，每部手机只下载自己那一份：`a
 
 - **工作流报 `does not match`**：workspace 或 Tauri Cargo 版本和标签不一致。不要移动已推送的标签：补一个修正提交，打下一个版本号（或下一个 `-beta.N`）重新发。
 - **工作流报 `CHANGELOG.md has no entry`**：标题格式不对。必须是 `## X.Y.Z` 或 `## X.Y.Z — 日期`，版本号前后没有 `v`。
-- **构建中途失败**：留下的草稿 Release 可以重跑：Actions → Release → Run workflow，分支选 `main`，填已推送的标签。已经发布的 Release 拒绝覆盖。
+- **构建中途失败**：留下的草稿 Release 可以重跑：Actions → Release → Run workflow，分支选 `rant`，填已推送的标签。已经发布的 Release 拒绝覆盖。
 - **本地 `dist:mac` 失败**：先单独跑 `pnpm build`，看是不是代码本身编译不过。

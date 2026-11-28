@@ -813,7 +813,7 @@ Windows 不让覆盖正在运行的 exe，而 daemon 和 core 就是安装目录
 
 发布前先更新并提交版本号和更新日志，再创建、推送标签，例如 `v0.19.2`。工作流使用内置 `GITHUB_TOKEN`，仅发布阶段有 `contents: write` 权限。macOS 使用 ad-hoc 签名。
 
-也可以在 Actions → Release → Run workflow 中选择 `main`，输入已推送的标签手动运行。中途失败留下的草稿可重跑，已发布的 Release 保持原样。
+也可以在 Actions → Release → Run workflow 中选择 `rant`，输入已推送的标签手动运行。中途失败留下的草稿可重跑，已发布的 Release 保持原样。
 
 ## 9. 开发与验证
 
