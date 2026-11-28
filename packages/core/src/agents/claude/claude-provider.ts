@@ -12,7 +12,7 @@ export function claudeModelId(model: ProviderModel): string {
 
 export const claudeProviderModels = (provider: Pick<ProviderLaunch, 'models' | 'defaultModel'>) => providerChatModels(provider, claudeModelId)
 
-// Read before ANTHROPIC_BASE_URL decides where requests go: inherited from Antumi's own
+// Read before ANTHROPIC_BASE_URL decides where requests go: inherited from Rant's own
 // environment, any would send the stage elsewhere. The daemon cannot unset a variable, so these
 // are set empty, which Claude Code reads as unset.
 const CLEARED = [

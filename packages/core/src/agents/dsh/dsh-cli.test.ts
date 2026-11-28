@@ -167,7 +167,7 @@ describe.skipIf(process.platform === 'win32')('DSH managed profile', () => {
 })
 
 describe('DSH stage overlay', () => {
-  it('patches the provider plugin only for a session on an Antumi provider', () => {
+  it('patches the provider plugin only for a session on an Rant provider', () => {
     expect(dshOverlay(false)).toContain('- id: skill-filesystem')
     expect(dshOverlay(false)).not.toContain('llm-pi-ai')
     expect(dshOverlay(true)).toContain('- id: skill-filesystem')

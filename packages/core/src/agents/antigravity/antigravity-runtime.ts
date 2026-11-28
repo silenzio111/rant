@@ -7,7 +7,7 @@ import { Rejection } from '../../rejection'
 import type { AgentDetection } from '../agent-adapter'
 
 // Google publishes the server only as a zip in the ACP registry (agentclientprotocol/registry,
-// antigravity-acp), with no checksums: each archive is pinned by the hash Antumi verified. The
+// antigravity-acp), with no checksums: each archive is pinned by the hash Rant verified. The
 // server finds its harness, localharness_external, beside itself.
 export const ANTIGRAVITY_VERSION = '1.4.1'
 const RELEASES = 'https://dl.google.com/agy-extensions/releases'
@@ -47,7 +47,7 @@ async function installed(host: Host): Promise<string | null> {
   return whole ? server : null
 }
 
-// Antumi starts the server keeping its Google sign-in in a file (AGY_ACP_FORCE_FILE_STORAGE) rather
+// Rant starts the server keeping its Google sign-in in a file (AGY_ACP_FORCE_FILE_STORAGE) rather
 // than the macOS keychain, where reading it for usage would prompt every time.
 export async function antigravitySignedIn(file = antigravityTokenFile()): Promise<boolean> {
   return access(file).then(() => true, () => false)

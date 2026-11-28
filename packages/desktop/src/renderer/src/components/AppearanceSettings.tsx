@@ -140,7 +140,7 @@ function AppearancePreview({ section, comparing, onCompare, draft }: { section: 
       <div className="appearance-preview-heading"><h3>{t('SettingsPage.livePreview')}</h3><span>{section === 'markdown' ? resolveMarkdownTheme(markdownSelection, markdownPacks).name : backdrop.kind === 'none' ? PALETTE_LABEL[palette].name : `${PALETTE_LABEL[palette].name} · ${backdrop.kind === 'preset' ? BACKDROP_LABEL[backdrop.preset] : t('Backdrop.modeImage')}`}</span></div>
       {section !== 'language' && <button type="button" className="button appearance-compare" disabled={!comparing && !(section === 'markdown' && draft) && changedAppearancePreferences(current, DEFAULT_PREFERENCES, section).length === 0} aria-pressed={comparing} onClick={onCompare}>{comparing ? t('SettingsPage.showCurrent') : t('SettingsPage.compareDefaults')}</button>}
       <div className="appearance-preview-window" data-palette={palette} data-backdrop={backdrop.kind === 'none' ? undefined : backdrop.kind === 'preset' ? backdrop.preset : 'custom'} data-backdrop-scope={backdrop.kind === 'none' ? undefined : backdrop.scope} data-section={section} data-comparing={comparing || undefined} style={{ colorScheme: scheme, ...{ '--md-color-scheme': scheme }, ...backdropCssVariables(preview, canManageWallpaper()) }}>
-        <div className="appearance-preview-toolbar"><ChatIcon /><span>Antumi</span><span className="appearance-preview-sample">{t('SettingsPage.sample')}</span></div>
+        <div className="appearance-preview-toolbar"><ChatIcon /><span>Rant</span><span className="appearance-preview-sample">{t('SettingsPage.sample')}</span></div>
         {section === 'markdown' ? <MarkdownThemePreview theme={markdownSelection} packs={markdownPacks} reading={preview} /> : <>
         <div className="appearance-preview-chat chat-view" {...previewTypeface}>
           <div className="appearance-preview-thread" data-width={chatWidth} style={readingStyle(preview)}>
@@ -151,7 +151,7 @@ function AppearancePreview({ section, comparing, onCompare, draft }: { section: 
               <p>{t('SettingsPage.previewWorkDetail')}</p>
             </details>
             <p className="appearance-preview-answer">{t('SettingsPage.previewAnswer')}</p>
-            <pre className="appearance-preview-code" style={codeStyle}><code><span className="code-keyword">const</span> task = {'{'}{'\n'}  title: <span className="code-string">'Antumi'</span>,{'\n'}  status: <span className="code-string">'pending'</span>{'\n'}{'}'}</code></pre>
+            <pre className="appearance-preview-code" style={codeStyle}><code><span className="code-keyword">const</span> task = {'{'}{'\n'}  title: <span className="code-string">'Rant'</span>,{'\n'}  status: <span className="code-string">'pending'</span>{'\n'}{'}'}</code></pre>
           </div>
           <div className="appearance-preview-composer" aria-hidden="true"><span>{t('SettingsPage.previewReply')}</span><ArrowUpIcon /></div>
         </div>

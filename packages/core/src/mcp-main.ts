@@ -5,7 +5,7 @@ import { antumiHome, writePrivateJson } from '@antumi/protocol/node'
 import { runUserMcp } from './user-mcp-launch'
 import { serveChannelMcp } from './mcp-channel-tools'
 
-// Antumi's MCP server, a process of its own that an agent starts over stdio: core configures it
+// Rant's MCP server, a process of its own that an agent starts over stdio: core configures it
 // for every chat (see mcpCommand), and it reaches core over RPC like any other client.
 const { values } = parseArgs({
   args: process.argv.slice(2),

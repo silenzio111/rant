@@ -19,7 +19,7 @@ export function investigationBrief(source: TaskSource, snapshot: SourceSnapshot,
   ].join('\n\n')
 }
 
-// An automatic investigation's first message: the user's prompt, then how it works with Antumi,
+// An automatic investigation's first message: the user's prompt, then how it works with Rant,
 // which the user does not edit so that it always matches what core does.
 export function automaticInstructions(prompt: string, tasks: boolean): string {
   const rules = tasks
@@ -27,7 +27,7 @@ export function automaticInstructions(prompt: string, tasks: boolean): string {
     : '这个来源不允许新建任务：需要改代码时，给出方案，由用户决定。'
   return [
     prompt.trim() || DEFAULT_INVESTIGATION_PROMPT['zh-CN'],
-    '## 和 Antumi 的配合',
-    `${rules}事项的状态和评论由 Antumi 按回写规则处理，不要自己去改。结束前用 ${SOURCE_REPORT_TOOL} 写一条结论。`
+    '## 和 Rant 的配合',
+    `${rules}事项的状态和评论由 Rant 按回写规则处理，不要自己去改。结束前用 ${SOURCE_REPORT_TOOL} 写一条结论。`
   ].join('\n\n')
 }

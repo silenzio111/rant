@@ -37,7 +37,7 @@ const CONFIG: PiExtensionConfig = { mode: 'ask', servers: {}, noEdit: [], workDi
 const PROVIDER = { name: 'antumi-glm', baseUrl: 'https://open.bigmodel.cn/api/anthropic', api: 'anthropic-messages' as const, bearer: true, headers: {}, models: [] }
 const KEY = 'ANTUMI_MODEL_PROVIDER_KEY'
 
-describe('Antumi extension for Pi', () => {
+describe('Rant extension for Pi', () => {
   it('allows only named project tools in a channel, regardless of mode, and registers no mode command', async () => {
     const { commands, blocked } = await load({ ...CONFIG, lockdown: true, mode: 'bypass', readTools: ['mcp__antumi__project_read'] })
     expect(commands.size).toBe(0)
@@ -62,7 +62,7 @@ describe('Antumi extension for Pi', () => {
     delete process.env[KEY]
   })
 
-  it('brings Antumi MCP servers in as tools the model sees', async () => {
+  it('brings Rant MCP servers in as tools the model sees', async () => {
     const { servers } = await load({ ...CONFIG, servers: { antumi: { command: 'node', args: ['mcp.mjs'] }, docs: { url: 'https://docs.example/mcp' } } })
     expect(servers).toEqual([['antumi', { command: 'node', args: ['mcp.mjs'], exposure: 'direct' }], ['docs', { url: 'https://docs.example/mcp', exposure: 'direct' }]])
   })
@@ -94,7 +94,7 @@ describe('Antumi extension for Pi', () => {
     expect(await blocked('mcp__antumi__terminal_run', { command: 'ls' })).toMatch(/规划模式/)
   })
 
-  it('switches mode by its command, which takes only Antumi modes', async () => {
+  it('switches mode by its command, which takes only Rant modes', async () => {
     const { commands, blocked } = await load(CONFIG)
     const command = commands.get('antumi-mode')
     await command?.handler('readOnly')

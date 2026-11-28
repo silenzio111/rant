@@ -85,7 +85,7 @@ describe('ZCode over its app-server', () => {
     expect(live.activity()).toBe('idle')
   })
 
-  it('shows a session turn by turn: approvals, a refusal, Antumi tools, a question, a stop and a steer', () => {
+  it('shows a session turn by turn: approvals, a refusal, Rant tools, a question, a stop and a steer', () => {
     const { live } = play('zcode-session', OPTIONS)
     expect(live.providerSessionId()).toBe(SESSION)
     const turns = items(live, 'turn')
@@ -100,7 +100,7 @@ describe('ZCode over its app-server', () => {
     expect(tools[0]?.diffs).toEqual([{ path: '/work/repo/hello.txt', change: 'add', patch: '+hello from zcode' }])
     expect(tools[2]?.display).toEqual({ name: 'user_todo_list', server: 'antumi' })
     expect(tools[3]).toMatchObject({ title: 'echo hi-from-bash', output: 'hi-from-bash', execution: { status: 'completed', exitCode: null } })
-    // Antumi's read-only tools went through without a card.
+    // Rant's read-only tools went through without a card.
     expect(items(live, 'approval').map((approval) => [approval.tool, approval.resolution])).toEqual([['Write', 'allowed'], ['Bash', 'denied']])
     expect(items(live, 'question')[0]).toMatchObject({ resolution: 'answered', answers: { 'Which color?': ['Blue'] } })
     // The message sent into the running turn shows as the user's, before the turn's reply.
@@ -112,7 +112,7 @@ describe('ZCode over its app-server', () => {
     expect(live.items.get('u:r1')).toMatchObject({ text: 'hello there' })
   })
 
-  it('resumes a session with Antumi MCP server given again and the saved mode switched back', () => {
+  it('resumes a session with Rant MCP server given again and the saved mode switched back', () => {
     const resumed = records('zcode-resume')
     const sent = resumed.flatMap((record) => { const frame = Sent.safeParse(record.dir === 'out' ? record.frame : null); return frame.success ? [frame.data] : [] })
     expect(sent[0]).toMatchObject({ method: 'session/resume', params: { sessionId: SESSION, mcpServers: [{ name: 'antumi', command: 'node', args: ['/antumi/mcp.mjs'], env: [] }] } })
@@ -131,7 +131,7 @@ describe('ZCode over its app-server', () => {
 
   it('refuses a file edit in a read-only stage without asking', () => {
     const { live } = play('zcode-readonly', { ...OPTIONS, preferred: { permissionMode: 'readOnly' }, readOnly: true })
-    expect(items(live, 'approval')[0]).toMatchObject({ tool: 'Write', resolution: 'denied', detail: '此阶段只读，Antumi 已拒绝这次修改' })
+    expect(items(live, 'approval')[0]).toMatchObject({ tool: 'Write', resolution: 'denied', detail: '此阶段只读，Rant 已拒绝这次修改' })
     expect(items(live, 'tool')[0]).toMatchObject({ name: 'Write', status: 'denied' })
     expect(state(live)).toMatchObject({ permissionMode: 'readOnly' })
   })
@@ -236,7 +236,7 @@ describe('ZCode over its app-server', () => {
     receive(driver, { id: 'server-2', method: 'interaction/requestOfficialMcpAuthHeaders', params: {} })
     expect(driver.due()).toEqual([
       { id: 'server-1', result: { additionalDirectories: ['/work/other', '/work/ref'], nativeSearchEnhancementsEnabled: false, toolSearchMode: 'off', memoryEnabled: false, askUserQuestionAutoResolutionEnabled: false } },
-      { id: 'server-2', error: { code: -32601, message: 'Antumi does not handle interaction/requestOfficialMcpAuthHeaders' } }
+      { id: 'server-2', error: { code: -32601, message: 'Rant does not handle interaction/requestOfficialMcpAuthHeaders' } }
     ])
   })
 
@@ -293,7 +293,7 @@ describe('ZCode over its app-server', () => {
     expect(driver.activity()).toBe('running')
   })
 
-  it('lets Antumi read-only tools through and refuses edits of a reference project', () => {
+  it('lets Rant read-only tools through and refuses edits of a reference project', () => {
     const driver = opened({ ...OPTIONS, references: ['/work/ref'] })
     sendText(driver, 'go', 'r1')
     receive(driver, permission('p1', 'mcp__antumi__show_preview', { path: '/work/repo/a.png' }))
@@ -301,7 +301,7 @@ describe('ZCode over its app-server', () => {
     receive(driver, permission('p3', 'mcp__antumi__terminal_run', { command: 'ls' }))
     expect(driver.due()).toEqual([
       { id: 'server-p1', result: { decision: 'allow', reason: 'Approved once' } },
-      { id: 'server-p2', result: { decision: 'deny', reason: '参考项目只读，Antumi 已拒绝修改 /work/ref/a.ts' } }
+      { id: 'server-p2', result: { decision: 'deny', reason: '参考项目只读，Rant 已拒绝修改 /work/ref/a.ts' } }
     ])
     expect(driver.items.get('a:p2')).toMatchObject({ resolution: 'denied' })
     // A tool that does something still asks.

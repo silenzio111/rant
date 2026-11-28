@@ -4,7 +4,7 @@ import { opencodeConfig, OPENCODE_AUTO_AGENT, OPENCODE_BYPASS_AGENT, OPENCODE_RE
 
 const agents = (launch: Parameters<typeof opencodeConfig>[0]) => JSON.parse(opencodeConfig(launch)).agents
 
-describe('OpenCode config Antumi adds', () => {
+describe('OpenCode config Rant adds', () => {
   it('adds a read-only agent that edits nothing and asks before running anything', () => {
     expect(agents({})[OPENCODE_READ_ONLY_AGENT]).toEqual(expect.objectContaining({ mode: 'primary', permissions: [
       { action: 'edit', resource: '*', effect: 'deny' },
@@ -46,7 +46,7 @@ describe('OpenCode config Antumi adds', () => {
     expect(agents({ allowBypass: true, readOnly: { dirs: ['/work'] } })).not.toHaveProperty(OPENCODE_BYPASS_AGENT)
   })
 
-  it('starts Antumi\'s MCP server with Code Mode off, as its adapter starts it', () => {
+  it('starts Rant\'s MCP server with Code Mode off, as its adapter starts it', () => {
     const mcp = { command: 'node', args: ['mcp.mjs', '--conversation', 'c', '--ready-file', '/r.json'], env: { ELECTRON_RUN_AS_NODE: '1' } }
     expect(JSON.parse(opencodeConfig({ mcp })).mcp).toEqual({ servers: { antumi: { type: 'local', command: ['node', 'mcp.mjs', '--conversation', 'c', '--ready-file', '/r.json'], environment: { ELECTRON_RUN_AS_NODE: '1' }, codemode: false } } })
     expect(JSON.parse(opencodeConfig({}))).not.toHaveProperty('mcp')

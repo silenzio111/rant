@@ -30,7 +30,7 @@ export async function readAntigravityCredential(file = antigravityTokenFile()): 
   return Credential.safeParse(parseJson(await readFile(file, 'utf8').catch(() => null))).data ?? null
 }
 
-// Access tokens live an hour and the server refreshes its own only while it runs, so Antumi
+// Access tokens live an hour and the server refreshes its own only while it runs, so Rant
 // refreshes one for itself and keeps it in memory: the saved sign-in is never written.
 const tokens = new Map<string, { token: string; until: number }>()
 
@@ -53,7 +53,7 @@ async function accessToken(credential: Credential, now = Date.now()): Promise<st
   return granted.data.access_token
 }
 
-// The structured User-Agent the server sends for a client (useragent.build_user_agent), Antumi named
+// The structured User-Agent the server sends for a client (useragent.build_user_agent), Rant named
 // as the surface: the backend attributes the call to Antigravity by it.
 export function antigravityUserAgent(platform: NodeJS.Platform = process.platform, arch = process.arch): string {
   const osType = platform === 'win32' ? 'windows' : platform

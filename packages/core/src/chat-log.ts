@@ -57,7 +57,7 @@ export function parseChatRecord(line: string): LoggedRecord | null {
   }
 }
 
-// A chat stage's record of what passed between Antumi and the agent, one JSON line each. It is
+// A chat stage's record of what passed between Rant and the agent, one JSON line each. It is
 // the stage's history: the chat view is rebuilt from it, so it is written before anything acts on it.
 export class ChatLog {
   private ready = false

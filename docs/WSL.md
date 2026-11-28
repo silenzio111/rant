@@ -2,11 +2,11 @@
 
 > 状态：主进程、后端包和转发程序已写完，并在 Windows 运行器的 WSL 2 里从安装跑到了界面能连上 core（见「已验证」）。装好的 Windows 应用本身还没有人在 WSL 上用过，见「待验证」。
 
-Windows 用户里有一类人整天在 WSL 里干活：项目放在发行版自己的目录里（`/home/<用户>/...`），Claude Code、Codex 这些 CLI 也只装在里面。Windows 上的 Antumi 只在 Windows 里找 Agent，于是一个都找不到。
+Windows 用户里有一类人整天在 WSL 里干活：项目放在发行版自己的目录里（`/home/<用户>/...`），Claude Code、Codex 这些 CLI 也只装在里面。Windows 上的 Rant 只在 Windows 里找 Agent，于是一个都找不到。
 
 ## 做法：后端跑在 WSL 里，Windows 只留界面
 
-core 和 daemon 在发行版里以 Linux 进程运行，Windows 的桌面端作为客户端连过去。git、PTY、Agent、Antumi 的 MCP 服务、登录状态、用量和历史会话都是 Linux 下的原样行为，各 Agent 的 adapter 不用改。
+core 和 daemon 在发行版里以 Linux 进程运行，Windows 的桌面端作为客户端连过去。git、PTY、Agent、Rant 的 MCP 服务、登录状态、用量和历史会话都是 Linux 下的原样行为，各 Agent 的 adapter 不用改。
 
 ```
 Windows                                   WSL 发行版
@@ -25,7 +25,7 @@ Windows                                   WSL 发行版
 
 ## 第一版的范围
 
-选好发行版就能用：桌面端自己把后端装进发行版、启动它、跟着应用升级，内置浏览器可用。用户要自己准备的只有各 Agent 的 CLI；发行版里没有 24 以上的 Node 时，Antumi 自己装一份（见 [REMOTE.md](REMOTE.md) 自带 Node）。
+选好发行版就能用：桌面端自己把后端装进发行版、启动它、跟着应用升级，内置浏览器可用。用户要自己准备的只有各 Agent 的 CLI；发行版里没有 24 以上的 Node 时，Rant 自己装一份（见 [REMOTE.md](REMOTE.md) 自带 Node）。
 
 ### Linux 后端包
 
@@ -56,7 +56,7 @@ core 应答后顺手清掉别的版本的目录，仍有进程从里面运行的
 
 ### 连接
 
-Antumi 自己的协议都不变，变的只是字节怎么过 Windows 和发行版之间的那道边界：两个方向都走转发程序，不走网络。
+Rant 自己的协议都不变，变的只是字节怎么过 Windows 和发行版之间的那道边界：两个方向都走转发程序，不走网络。
 
 转发程序（`core/src/backend-tunnel-main.ts`，随后端包装进发行版）由桌面端经 `wsl.exe` 启动，一个进程，字节走它的标准输入输出，上面复用多条连接（`protocol/src/node/stdio-tunnel.ts`）。桌面端这头是 `wsl/wsl-link.ts`，它没了就重新启动。
 

@@ -19,7 +19,7 @@ import { backendDataDir, agyCliTokenFile, setAntigravityRuntimeMode } from './an
 import { writePrivateJson } from './antigravity-credentials'
 import { antigravitySessionRoots, discoverAntigravitySessionRoots, antigravityTranscripts } from './antigravity-transcripts'
 
-// As Antigravity ACP 1.4.1 answered on darwin-arm64 (2026-10-22), trimmed to what Antumi reads.
+// As Antigravity ACP 1.4.1 answered on darwin-arm64 (2026-10-22), trimmed to what Rant reads.
 const initialized = {
   protocolVersion: 1,
   agentCapabilities: { loadSession: true, promptCapabilities: { image: true, audio: true, embeddedContext: true }, mcpCapabilities: { http: true, sse: true }, sessionCapabilities: { list: {}, resume: {} }, auth: { logout: {} } },
@@ -201,7 +201,7 @@ describe('Antigravity ACP', () => {
     expect(items(driver, 'state').at(-1)?.models.map((model) => model.efforts)).toEqual([['low', 'medium', 'high'], []])
   })
 
-  it('signs in with Google, then opens a session with Antumi’s MCP server', () => {
+  it('signs in with Google, then opens a session with Rant’s MCP server', () => {
     const { driver, sent } = start({ mcp: { command: 'node', args: ['mcp.js'] } })
     expect(sent.map((frame) => frame.method)).toEqual(['initialize', 'authenticate', 'session/new'])
     expect(sent[1]?.params).toEqual({ methodId: 'oauth-personal' })

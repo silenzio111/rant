@@ -111,7 +111,7 @@ describe('source writeback', () => {
     await expect(writeback.transition(target, '99')).rejects.toThrow(Rejection)
   })
 
-  it('posts a comment by hand and takes its id as Antumi’s own', async () => {
+  it('posts a comment by hand and takes its id as Rant’s own', async () => {
     const write = await writeback.comment(target, '  Looks good  ')
     expect(write).toMatchObject({ kind: 'comment', state: 'sent', detail: 'Looks good', origin: 'user', result: 'c-1' })
     expect(comments[0]?.writeId).toBe(write.id)

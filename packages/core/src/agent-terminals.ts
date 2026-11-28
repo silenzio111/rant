@@ -9,7 +9,7 @@ type Target = { agent: AgentKind; cwd: string }
 
 // Runs an agent's command in a terminal of its own, once the user lets it. An agent that asks for
 // MCP tools itself (Claude Code, under whatever mode the user set) has its runs go straight
-// through; for one that asks nothing (Codex), Antumi asks in the chat: this once, or every run in
+// through; for one that asks nothing (Codex), Rant asks in the chat: this once, or every run in
 // the conversation.
 export class AgentTerminals {
   private readonly allowed = new Set<string>()

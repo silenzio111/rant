@@ -7,7 +7,7 @@ Task-first multi-agent manager. See docs/ARCHITECTURE.md for the architecture di
 - **daemon** owns every agent process and PTY. **core** owns tasks, git and persistence. The React desktop interface and the MCP process (`mcp-main.ts`) are clients of core.
 - Rant desktop targets macOS only and uses Tauri. It starts the bundled Node.js core and daemon and provides a small OS bridge. Keep task logic, git, PTYs, RPC and approvals out of the shell. Keep core free of desktop-shell imports.
 - Native modules such as node-pty load only in the plain Node.js daemon.
-- Electron-specific main/preload sources are legacy code. Do not add build, run or release paths for an Electron desktop app.
+- Electron-specific main/preload sources are legacy code. Do not add build, run or release paths for an Electron desktop app. Modules under `packages/desktop/src/main` that the Tauri shell imports (browser host, updates, SSH, login PATH) are shared libraries: move them before deleting the Electron entry points.
 - **Phones** reach core through `core/src/gateway-main.ts` when phone access is enabled. New RPC methods are unavailable to phones until added to `MOBILE_METHODS`. See docs/MOBILE.md.
 - **Chat platforms** (Slack, Feishu or Lark, DingTalk) reach core only through the channel gateway (`core/src/channel-gateway-main.ts`), a second child core starts while an agent has a channel. It holds the platforms' connections and nothing of core's, no token and no RPC: it hands events in over IPC and posts what it is told. Every rule is in core (`channel-service.ts`), and the agent answering runs locked down, with only the project tools core serves it. See docs/CHANNELS.md.
 

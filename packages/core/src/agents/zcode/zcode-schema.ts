@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// The part of ZCode Protocol (its app-server over stdio) Antumi reads. ZCode's own schemas are not
+// The part of ZCode Protocol (its app-server over stdio) Rant reads. ZCode's own schemas are not
 // published, and the protocol is its desktop app's: every shape is loose, and a field it drops or
 // renames reads as missing rather than failing the frame.
 

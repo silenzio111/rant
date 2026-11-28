@@ -20,7 +20,7 @@ describe('commitAndPush', () => {
     remote = path.join(root, 'remote.git')
     execFileSync('git', ['init', '--bare', '-q', remote])
     execFileSync('git', ['init', '-q', '-b', 'main', repo])
-    git(repo, 'config', 'user.name', 'Antumi Test')
+    git(repo, 'config', 'user.name', 'Rant Test')
     git(repo, 'config', 'user.email', 'antumi@example.com')
     git(repo, 'remote', 'add', 'origin', remote)
   })

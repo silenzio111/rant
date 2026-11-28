@@ -17,7 +17,7 @@ export const FREED_ATTACHMENT_GRACE_MS = 60 * 60_000
 
 const MENTION = new RegExp(ATTACHMENT_ID_PATTERN.source.replace(/^\^|\$$/g, ''), 'g')
 const EXTENSIONS = ['.png', '.jpg', '.gif', '.webp']
-// A conversation's folder also holds a workspace Antumi made and MCP configs: only its logs are read.
+// A conversation's folder also holds a workspace Rant made and MCP configs: only its logs are read.
 const LOG_FOLDERS = ['stages', 'wire', 'handoffs']
 
 export type AttachmentUsage = { files: number; bytes: number; unusedFiles: number; unusedBytes: number }

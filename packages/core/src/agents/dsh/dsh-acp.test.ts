@@ -47,7 +47,7 @@ describe('DeepSeek Harness ACP', () => {
     expect(items(driver, 'state').at(-1)?.models[0]?.id).toBe(model)
   })
 
-  it('refuses an official ACP without the Antumi extension before opening a session', () => {
+  it('refuses an official ACP without the Rant extension before opening a session', () => {
     const driver = new AcpDriver(dshDialect, 'stage', { cwd: '/project', extraDirs: [], resume: null })
     for (const frame of driver.due()) driver.apply({ dir: 'out', at: 0, frame })
     driver.apply({ dir: 'in', at: 1, frame: { id: 'dsh-init', result: { protocolVersion: 1 } } })

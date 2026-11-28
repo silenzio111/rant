@@ -155,7 +155,7 @@ function toolItem(block: Block, result: Result | undefined): ChatItemBody | null
   }
 }
 
-// A Claude Code session as Antumi's chat shows one: the user's prompts, the replies, thinking and
+// A Claude Code session as Rant's chat shows one: the user's prompts, the replies, thinking and
 // tool calls with their results, a turn closing each prompt.
 export function claudeTranscript(texts: readonly string[]): Transcript {
   const lines = texts.flatMap((text) => {

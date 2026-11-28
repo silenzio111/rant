@@ -5,7 +5,7 @@ import { adapterOf } from './agents'
 import { parseSkillFrontmatter } from './skill-manifest'
 
 // The user's own skills, in the folders each agent loads by itself (its adapter's globalSkillDirs):
-// what they already have, beside what Antumi installs. Only read, and only one level down, as the
+// what they already have, beside what Rant installs. Only read, and only one level down, as the
 // agents load them; a hidden folder (Codex's .system) is the agent's own.
 
 const SKILL_LIMIT = 500

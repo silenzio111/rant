@@ -63,7 +63,7 @@ export function PetPlayground() {
     <main className="pet-playground" data-reduced={reduced || undefined}>
       <section className="pg-window" aria-label="模拟窗口">
         <aside className="pg-sidebar" data-pet-perch="wall" data-pet-anchor="sidebar">
-          <div className="pg-brand">Antumi</div>
+          <div className="pg-brand">Rant</div>
           <div className="pg-nav">总览</div>
           <div className="pg-nav">收件箱</div>
           <div className="pg-group">会话</div>

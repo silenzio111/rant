@@ -6,7 +6,7 @@
 
 ## 内置主题
 
-「设置 → 外观 → Markdown」以紧凑卡片网格展示六款 Antumi 自有样式，选中后显示风格说明，窄窗口自动减少列数。文件预览工具栏也可切换，选择保存在本机 `markdownTheme` 偏好里。
+「设置 → 外观 → Markdown」以紧凑卡片网格展示六款 Rant 自有样式，选中后显示风格说明，窄窗口自动减少列数。文件预览工具栏也可切换，选择保存在本机 `markdownTheme` 偏好里。
 
 | 主题 | 视觉样式 |
 | --- | --- |
@@ -17,7 +17,7 @@
 | 海盐 | 青绿标题、琥珀点缀与上下分隔 |
 | 霓虹 | 亮粉标题、紫罗兰与电光青分隔 |
 
-主题只改变颜色与装饰，不携带生效的字体、字号或内容宽度。背景、正文和次级文字沿用 Antumi 当前配色，点缀色跟随浅色或深色模式切换。主题中的局部淡底混合界面背景生成，标题、强调、引用、列表、表格和代码语法色可使用主副色。
+主题只改变颜色与装饰，不携带生效的字体、字号或内容宽度。背景、正文和次级文字沿用 Rant 当前配色，点缀色跟随浅色或深色模式切换。主题中的局部淡底混合界面背景生成，标题、强调、引用、列表、表格和代码语法色可使用主副色。
 
 主题颜色在 `styles.css` 的根令牌定义，变量作用域以 `.markdown-sheet[data-md-theme]` 限定。新增主题同时更新 `markdown-themes.ts` 与名称、说明。未知、移除或过期的主题名称回退到默认，保留其他偏好。
 
@@ -25,7 +25,7 @@
 
 「我的主题」支持基于当前样式新建、编辑、导入、导出和移除本机方案。编辑内容包括基础样式、深浅点缀色、说明与 CSS。字体、字号、行高和段距不再放在主题编辑器里，统一由阅读设置负责。
 
-「社区主题」通过本项目 PR 收录，主题数据包放在 [`community/markdown-themes/<slug>/`](../community/markdown-themes/README.md)，由 `theme.json` 与深浅两张 PNG 组成；贡献说明包含完整格式和检查命令。应用自动打包审核合并的主题，随版本发布，当前目录仍为空，不预置第三方主题。用户自行选择的 `.css` 或 Antumi 主题 JSON 仍可导入本机库，保留作者、许可和来源。
+「社区主题」通过本项目 PR 收录，主题数据包放在 [`community/markdown-themes/<slug>/`](../community/markdown-themes/README.md)，由 `theme.json` 与深浅两张 PNG 组成；贡献说明包含完整格式和检查命令。应用自动打包审核合并的主题，随版本发布，当前目录仍为空，不预置第三方主题。用户自行选择的 `.css` 或 Rant 主题 JSON 仍可导入本机库，保留作者、许可和来源。
 
 社区包必须有作者、说明、许可与 `themeVersion`（三段数字版本），目录标识保持稳定；文件格式 `version` 仍为 `1`。`pnpm check:markdown-themes` 检查包结构、清单、CSS 与截图，`pnpm test` 也包含这些检查；GitHub PR 工作流还与目标分支比较清单，要求修改已收录主题时提升主题版本。截图作为本地构建资源打包，不在运行时请求远程图片。
 
@@ -51,7 +51,7 @@ CSS 使用 `css-tree` 解析，安全校验后编译到当前渲染实例的原�
 
 外部资源、URL、`@import`、`@font-face`、定位、动画、非主题变量覆写及未知规则仍会报错，不执行部分不安全结果。安全的字体或宽度声明仅被忽略，不会导致整份视觉样式失效。
 
-`@media (prefers-color-scheme: light/dark)` 编译为基于 `--md-color-scheme` 的容器样式查询，跟随 Antumi 的实际模式选择。设置里的预览也提供独立模式；主题不能覆盖该内部变量。常见根选择器（如 `html`、`body`、`:root`、`#output`、`#write`）映射为当前内容，`.codespan` 映射到行内代码，代码块保留 `.code__pre`。第三方专有组件和 DOM 结构不保证兼容。
+`@media (prefers-color-scheme: light/dark)` 编译为基于 `--md-color-scheme` 的容器样式查询，跟随 Rant 的实际模式选择。设置里的预览也提供独立模式；主题不能覆盖该内部变量。常见根选择器（如 `html`、`body`、`:root`、`#output`、`#write`）映射为当前内容，`.codespan` 映射到行内代码，代码块保留 `.code__pre`。第三方专有组件和 DOM 结构不保证兼容。
 
 可使用 `--md-primary-color`、`--md-link-color`、`--md-secondary`、`--md-blockquote-background`，以及只读继承的界面 `--surface`、`--text` 和 `--text-muted`。
 
@@ -84,4 +84,4 @@ h2 {
 
 ## 实现参考
 
-研究过 Doocs MD 的[基础样式与主题合并](https://github.com/doocs/md/blob/516efead5c5a8a2a49991629533b9a8877924a43/packages/core/src/theme/themeApplicator.ts)、[社区目录](https://github.com/doocs/md/blob/516efead5c5a8a2a49991629533b9a8877924a43/apps/web/src/stores/marketplace.ts)及[主题导出](https://github.com/doocs/md/blob/516efead5c5a8a2a49991629533b9a8877924a43/packages/core/src/theme/themeExporter.ts)的组织方式。Antumi 使用自己的视觉样式、共享阅读偏好、每实例 AST 校验与原生 CSS 作用域，不随应用提供该项目的主题 CSS。
+研究过 Doocs MD 的[基础样式与主题合并](https://github.com/doocs/md/blob/516efead5c5a8a2a49991629533b9a8877924a43/packages/core/src/theme/themeApplicator.ts)、[社区目录](https://github.com/doocs/md/blob/516efead5c5a8a2a49991629533b9a8877924a43/apps/web/src/stores/marketplace.ts)及[主题导出](https://github.com/doocs/md/blob/516efead5c5a8a2a49991629533b9a8877924a43/packages/core/src/theme/themeExporter.ts)的组织方式。Rant 使用自己的视觉样式、共享阅读偏好、每实例 AST 校验与原生 CSS 作用域，不随应用提供该项目的主题 CSS。

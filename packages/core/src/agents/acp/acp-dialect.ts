@@ -11,16 +11,16 @@ export interface AcpTodos {
 // What one agent adds to ACP, or names its own way. AcpDriver speaks the standard protocol and
 // asks its dialect for the rest, so an agent that speaks ACP is a dialect, not a driver.
 export interface AcpDialect {
-  // How the user knows the agent, in what Antumi says of it.
+  // How the user knows the agent, in what Rant says of it.
   readonly name: string
-  // Starts the id of every request Antumi sends. Logs keep the ids and replay matches on them, so
+  // Starts the id of every request Rant sends. Logs keep the ids and replay matches on them, so
   // an agent's prefix never changes.
   readonly idPrefix: string
   // Prefer resume when advertised, avoiding the full replay of session/load.
   readonly preferResume?: boolean
   // Backend-specific restore failures that require a handoff.
   isSessionLostError?(message: string): boolean
-  // The session mode the agent offers for each of Antumi's permission modes it has.
+  // The session mode the agent offers for each of Rant's permission modes it has.
   readonly modes: Partial<Record<ChatPermissionMode, string>>
   // Bypass is controlled by a process launch flag rather than session/set_config_option, so
   // entering or leaving bypass requires restarting the process (and resuming the session).
@@ -29,15 +29,15 @@ export interface AcpDialect {
   modeUpdate?(text: string): string | null
   // Some providers include cache reads in inputTokens rather than reporting them separately.
   readonly inputIncludesCache?: boolean
-  // Extensions Antumi asks for in initialize (clientCapabilities._meta).
+  // Extensions Rant asks for in initialize (clientCapabilities._meta).
   readonly clientMeta?: Record<string, unknown>
   // A runtime extension that must be present before a session is opened.
   initializeError?(result: unknown): string | null
   startNote?(options: ChatStageOptions): string | null
-  // Antumi's own MCP server reaches the agent on its command rather than in session/new: the agent
-  // offers a server's tools as Antumi needs them only where its own config says so.
+  // Rant's own MCP server reaches the agent on its command rather than in session/new: the agent
+  // offers a server's tools as Rant needs them only where its own config says so.
   readonly ownMcpOnCommand?: boolean
-  // The auth method Antumi starts the agent with; an agent naming others is signed in elsewhere.
+  // The auth method Rant starts the agent with; an agent naming others is signed in elsewhere.
   readonly authMethod?: string
   // A request listing models with their reasoning levels, which the session config may leave out.
   readonly models?: { method: string; parse(result: unknown): AcpModel[] | null }
@@ -60,7 +60,7 @@ export interface AcpDialect {
   // own session and marks their words and calls; null for the parent's own.
   subagentOf?(update: unknown): string | null
   // Requests of its own: a question asked in passing, a plan to approve (accepted, it runs on in
-  // the mode named), and requests Antumi just acknowledges.
+  // the mode named), and requests Rant just acknowledges.
   readonly requests?: { question?: string; plan?: { method: string; approvalTool?: string; runMode: ChatPermissionMode; runModeLabel: string; prompt: string }; acknowledged?: readonly string[] }
   // The longest line its ACP reads: a longer one is dropped unanswered and stalls the process, so a
   // prompt that long (its images, mostly) is refused before it goes.

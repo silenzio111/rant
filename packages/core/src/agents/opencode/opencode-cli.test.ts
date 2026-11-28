@@ -11,7 +11,7 @@ beforeEach(() => { root = mkdtempSync(path.join(os.tmpdir(), 'antumi-opencode-cl
 afterEach(() => { rmSync(root, { recursive: true, force: true }) })
 
 describe('OpenCode CLI', () => {
-  it('takes version 2 and later, whose config and ACP Antumi speaks', () => {
+  it('takes version 2 and later, whose config and ACP Rant speaks', () => {
     expect(opencodeCompatible('2.1.1')).toBe(true)
     expect(opencodeCompatible('10.0.0')).toBe(true)
     expect(opencodeCompatible('1.18.31')).toBe(false)

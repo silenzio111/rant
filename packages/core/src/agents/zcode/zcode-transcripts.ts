@@ -106,7 +106,7 @@ function toolItem(id: string, part: z.infer<typeof PartData>): ChatItemBody | nu
   }
 }
 
-// A ZCode session as Antumi's chat shows one: each turn's message, what the model said and did,
+// A ZCode session as Rant's chat shows one: each turn's message, what the model said and did,
 // and how the turn ended.
 export function zcodeTranscript(file: string, sessionId: string): Transcript {
   const db = open(file)

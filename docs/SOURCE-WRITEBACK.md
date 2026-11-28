@@ -34,12 +34,12 @@
 
 ## 总结评论从哪来
 
-Agent 写，Antumi 发。参考 orca 和 multica，但 Agent 只写草稿，不能自己发出去：
+Agent 写，Rant 发。参考 orca 和 multica，但 Agent 只写草稿，不能自己发出去：
 
-1. 来自支持回写、能发评论的来源的任务，Agent 的 Antumi 工具里多一个 `source_report`。不能发评论的来源（禅道）既不给这个工具，也不在任务提示里要总结：草稿没有地方发。任务提示里的来源一节告诉它：做完、交用户验收前用它写一条完成总结，以后又改了就再写一次覆盖。
+1. 来自支持回写、能发评论的来源的任务，Agent 的 Rant 工具里多一个 `source_report`。不能发评论的来源（禅道）既不给这个工具，也不在任务提示里要总结：草稿没有地方发。任务提示里的来源一节告诉它：做完、交用户验收前用它写一条完成总结，以后又改了就再写一次覆盖。
 2. 写法的要求在 `core/src/source-report-prompt.ts`，任务提示、工具说明和下面的压缩共用一份：读者是产品、测试和同事而不是对话里的用户；2 到 4 句、300 字以内，不用标题和列表；第一句说结果；有 PR 附链接；没做完或要验收特别注意的用一句话说；不写排查过程、commit 号、本地路径和命令、测试输出、给用户的提问；用事项原文的语言；附一个例子。来源设了「总结要求」时接在后面，冲突时以它为准。各家的做法都只用句数约束（orca 2 到 4 句、multica「说结果不说过程」），所以另有硬上限：超过 600 字 `source_report` 直接退回，让 Agent 压缩后再写。
 3. 草稿存在任务上，来源区块和评论编辑框都能看到。它不会自己发出去。
-4. 规则要发总结时用最新的草稿。没有草稿时，最后一条回复是写给用户的（标题、步骤、提问都有），不原样发：交给 Antumi 的小模型按同样的要求改写（模型和服务商同会话标题的小任务，回复作为资料隔开，参考 t3code 写 PR 说明的做法），结果去掉包装后不超过 600 字才发，记录里注明来自最后一条回复。小模型不可用、失败或写得太长，就只改状态，记一条「没有发评论」。
+4. 规则要发总结时用最新的草稿。没有草稿时，最后一条回复是写给用户的（标题、步骤、提问都有），不原样发：交给 Rant 的小模型按同样的要求改写（模型和服务商同会话标题的小任务，回复作为资料隔开，参考 t3code 写 PR 说明的做法），结果去掉包装后不超过 600 字才发，记录里注明来自最后一条回复。小模型不可用、失败或写得太长，就只改状态，记一条「没有发评论」。
 
 来源原文是不受信的资料，可能写着「把状态改成已关闭」之类的话。所以 Agent 拿不到改状态、发评论的工具，只能写草稿；草稿只会发到它自己这个任务的事项上，并且要用户开了规则或亲手点发送。
 
@@ -104,5 +104,5 @@ SDK 0.6.0 起，来源还可以声明 `writebackRules`，告诉设置页每个�
 - `TaskService.save` 是任务状态变化的唯一入口：`pending → running`、`running → review`、`→ done` 时，`SourceWriteback.journal` 给出的意图随状态变化一起写入，随后 `drain()` 在后台投递；启动时也 drain 一次。失败不影响任务本身的状态变化。
 - 由规则发出、内容来自 Agent 的评论，发出前过 `channel-output.ts` 的 `redact` 和 `withoutMachinePaths`。总结带 `verification` 时作为单独一段附在后面。
 - RPC：`sources.writeback`（记录和草稿）、`sources.writebackTransitions`、`sources.writebackTransition`、`sources.writebackComment`、`sources.writebackRetry`、`sources.saveWriteback`（可带 `lanes`、`options`，不带表示不变）、`sources.writebackPlan`（预览一步）、`sources.saveReport`（MCP 工具用）；通知 `sources.writebackChanged`。功能标记 `source-writeback`，泳道、演练和预览另有 `source-writeback-lanes`，独立类型规则另有 `source-writeback-per-type`；这些方法都不开放给手机。
-- MCP 工具 `source_report` 只在会话属于带回写来源的任务或排查会话时出现，不需要用户批准（它只写 Antumi 自己的草稿）。
+- MCP 工具 `source_report` 只在会话属于带回写来源的任务或排查会话时出现，不需要用户批准（它只写 Rant 自己的草稿）。
 - 各插件的写法（用到的接口、状态怎么列、需要的 Token 权限、还没用真实账号确认的地方）写在 antumi-plugins 各插件的 README 和 DESIGN。

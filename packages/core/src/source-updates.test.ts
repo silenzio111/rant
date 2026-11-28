@@ -83,7 +83,7 @@ describe('watched issue updates', () => {
     expect(send).toHaveBeenCalledTimes(1)
     expect(updates.summary(target).pending).toBe(0)
   })
-  it('takes a comment Antumi posted itself as neither new nor to send', async () => {
+  it('takes a comment Rant posted itself as neither new nor to send', async () => {
     updates.setOwnComments(() => new Set(['ours']))
     comments.push(comment('ours', 2000), comment('theirs', 2000))
     await updates.poll()

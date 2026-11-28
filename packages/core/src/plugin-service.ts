@@ -28,7 +28,7 @@ export class PluginService {
   private readonly loaded = new Map<string, Loaded>()
   private readonly problems = new Map<string, string>()
   private readonly pageCalls = new Map<string, number>()
-  // Saved records this version cannot read (a newer Antumi's, say), written back as they were.
+  // Saved records this version cannot read (a newer Rant's, say), written back as they were.
   private unread: unknown[] = []
   private pending: Promise<unknown> = Promise.resolve()
   private checking: Promise<PluginInfo[]> | null = null

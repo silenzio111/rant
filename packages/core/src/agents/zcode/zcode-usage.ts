@@ -7,7 +7,7 @@ import { zcodeHome } from './zcode-cli'
 
 // The GLM Coding Plan's quota, as Z.ai's console and ZCode's own usage panel read it: one GET with
 // the plan's API key, from the host the key belongs to. A ZCode account sign-in (zcode login) keeps
-// its token encrypted, which Antumi leaves alone: only a key the user set up is used.
+// its token encrypted, which Rant leaves alone: only a key the user set up is used.
 const HOSTS: Readonly<Record<string, string>> = { 'api.z.ai': 'https://api.z.ai', 'open.bigmodel.cn': 'https://open.bigmodel.cn', 'dev.bigmodel.cn': 'https://dev.bigmodel.cn' }
 // Coding-plan templates ZCode's provider file names instead of an address.
 const TEMPLATES: Readonly<Record<string, string>> = { 'zai-api': 'https://api.z.ai', 'bigmodel-api': 'https://open.bigmodel.cn' }

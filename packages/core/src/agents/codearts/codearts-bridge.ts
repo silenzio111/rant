@@ -5,8 +5,8 @@ import { parseSkillFrontmatter } from '../../skill-manifest'
 
 // CodeArts' CLI ships OpenCode 1's ACP server but refuses to start it (`codearts acp` is on its
 // list of commands the CLI does not support). Its local server (`codearts serve`, documented) is
-// the one its TUI uses: this bridge speaks ACP to Antumi on one side and that server's HTTP API and
-// event stream on the other, as the ACP server it ships would have, so Antumi's ACP driver runs it.
+// the one its TUI uses: this bridge speaks ACP to Rant on one side and that server's HTTP API and
+// event stream on the other, as the ACP server it ships would have, so Rant's ACP driver runs it.
 // No process or socket here: codearts-bridge-main.ts gives it the server and the stdio.
 
 // A request to the server, for the folder a session works in; throws CodeartsApiError.
@@ -111,7 +111,7 @@ export class CodeartsBridge {
 
   constructor(private readonly api: CodeartsApi, private readonly send: (frame: unknown) => void, private readonly ready: Promise<void>, private readonly version = '0', private readonly skillDirs: readonly string[] = []) {}
 
-  // A frame from Antumi.
+  // A frame from Rant.
   async receive(raw: unknown): Promise<void> {
     const frame = Frame.safeParse(raw).data
     if (!frame) return
@@ -356,7 +356,7 @@ export class CodeartsBridge {
     this.send({ jsonrpc: '2.0', method: 'session/update', params: { sessionId, update } })
   }
 
-  // The session an event belongs to as Antumi knows it: its own, or for a subagent's, the one it
+  // The session an event belongs to as Rant knows it: its own, or for a subagent's, the one it
   // runs for, which the server is asked once.
   private async owner(sessionId: string, directory: string): Promise<SessionState | null> {
     const known = this.sessions.get(sessionId) ?? this.sessions.get(this.roots.get(sessionId) ?? '')
@@ -424,7 +424,7 @@ export class CodeartsBridge {
         return
       }
       case 'question.asked': {
-        // Its ACP server never passed questions on; Antumi's agents go without the tool.
+        // Its ACP server never passed questions on; Rant's agents go without the tool.
         const id = z.looseObject({ id: z.string() }).safeParse(properties).data?.id
         if (id) await this.api('POST', `/question/${id}/reject`, directory).catch(() => {})
         return
@@ -487,7 +487,7 @@ export class CodeartsBridge {
         if (todos) this.update(sessionId, { sessionUpdate: 'plan', entries: todos.map((todo) => ({ priority: 'medium', status: todo.status === 'cancelled' ? 'completed' : todo.status, content: todo.content })) })
       }
       // Its output is the content; the raw output only adds a command's exit code, and with nothing
-      // printed is empty too, as Antumi shows a raw output where the content says nothing.
+      // printed is empty too, as Rant shows a raw output where the content says nothing.
       const exitCode = typeof state.metadata.exit === 'number' ? state.metadata.exit : null
       this.update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: callId, status: 'completed', kind, title: state.title || name, content, rawInput: state.input, rawOutput: output && exitCode !== null ? { exitCode } : output })
       if (live) this.announced.delete(callId)

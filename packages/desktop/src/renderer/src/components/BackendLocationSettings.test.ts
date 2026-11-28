@@ -79,7 +79,7 @@ describe('backend location settings', () => {
     const html = settings(failed({ kind: 'node-missing' }))
     expect(html).toContain('「Ubuntu」里的后端没能启动，这次先用本机的')
     expect(html).toContain('role="alert"')
-    expect(html).toContain('重启 Antumi 再试')
+    expect(html).toContain('重启 Rant 再试')
   })
 
   it('gives the commands that install Node 24 as the default', () => {
@@ -110,8 +110,8 @@ describe('backend location settings', () => {
       const html = settings(failed(problem))
       for (const text of expected) expect(html, problem.kind).toContain(text)
     }
-    expect(settings(failed({ kind: 'arch', arch: 'arm64' }))).not.toContain('重启 Antumi 再试')
-    expect(settings(failed({ kind: 'distro-missing', distro: 'Arch' }))).not.toContain('重启 Antumi 再试')
+    expect(settings(failed({ kind: 'arch', arch: 'arm64' }))).not.toContain('重启 Rant 再试')
+    expect(settings(failed({ kind: 'distro-missing', distro: 'Arch' }))).not.toContain('重启 Rant 再试')
   })
 
   it('reads in English', () => {
@@ -125,7 +125,7 @@ describe('backend location settings', () => {
     askConfirm.mockResolvedValueOnce(true)
     expect(await confirmSwitch({ kind: 'wsl', distro: 'Ubuntu' })).toBe(true)
     expect(await confirmSwitch({ kind: 'local' })).toBe(false)
-    expect(askConfirm).toHaveBeenNthCalledWith(1, expect.objectContaining({ message: expect.stringMatching(/^把后端换到 WSL 里的「Ubuntu」？ Antumi 会立即重启。那边有自己的一份任务、会话和设置/), confirm: '切换并重启' }))
+    expect(askConfirm).toHaveBeenNthCalledWith(1, expect.objectContaining({ message: expect.stringMatching(/^把后端换到 WSL 里的「Ubuntu」？ Rant 会立即重启。那边有自己的一份任务、会话和设置/), confirm: '切换并重启' }))
     expect(askConfirm).toHaveBeenNthCalledWith(2, expect.objectContaining({ message: expect.stringMatching(/^把后端换到本机？/) }))
   })
 })
@@ -177,7 +177,7 @@ describe('backend location on a server', () => {
       [{ kind: 'linger' }, ['ssh 断开时结束你的所有进程', '<code>sudo loginctl enable-linger $USER</code>']],
       [{ kind: 'node-old', version: 'v20.1.0', path: '/usr/bin/node' }, ['「dev@box」上的 Node 是 v20.1.0，需要 24 以上。', '后端用服务器上的 Node']],
       [{ kind: 'pty', detail: "libstdc++.so.6: version `GLIBCXX_3.4.28' not found" }, ['「dev@box」的系统库太旧。', 'Ubuntu 20.04', 'C++ 系统库', 'GLIBCXX_3.4.28']],
-      [{ kind: 'pty', detail: 'invalid ELF header' }, ['「dev@box」上的后端没能加载终端组件。', '更新 Antumi', 'invalid ELF header']],
+      [{ kind: 'pty', detail: 'invalid ELF header' }, ['「dev@box」上的后端没能加载终端组件。', '更新 Rant', 'invalid ELF header']],
       [{ kind: 'start', detail: 'exited with 1' }, ['「dev@box」上的后端没能启动。', '服务器上的', 'exited with 1']],
       [{ kind: 'node-download', detail: 'the machine could not download it' }, ['没能在「dev@box」上装好 Node 24。', '国内镜像', 'the machine could not download it', 'nvm install 24']]
     ]
@@ -186,13 +186,13 @@ describe('backend location on a server', () => {
       expect(html, problem.kind).toContain('服务器「dev@box」上的后端没能启动，这次先用本机的')
       for (const text of expected) expect(html, problem.kind).toContain(text)
     }
-    expect(settings(sshFailed({ kind: 'os', os: 'Darwin' }))).not.toContain('重启 Antumi 再试')
+    expect(settings(sshFailed({ kind: 'os', os: 'Darwin' }))).not.toContain('重启 Rant 再试')
   })
 
   it('asks before moving to a server', async () => {
     askConfirm.mockResolvedValueOnce(true)
     expect(await confirmSwitch({ kind: 'ssh', host: 'dev@box' })).toBe(true)
-    expect(askConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ message: expect.stringMatching(/^把后端换到服务器「dev@box」？ Antumi 会立即重启。/) }))
+    expect(askConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ message: expect.stringMatching(/^把后端换到服务器「dev@box」？ Rant 会立即重启。/) }))
   })
 })
 

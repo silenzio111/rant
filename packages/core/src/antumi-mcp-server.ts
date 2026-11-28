@@ -14,7 +14,7 @@ export function antumiChannelMcpServer(home: string, conversationId: string): Mc
   return mcpCommand('--home', home, '--conversation', conversationId, '--tool-set', 'channel')
 }
 
-// One of the user's MCP servers as an agent is handed it. Antumi's launcher (mcp-main --run) starts a
+// One of the user's MCP servers as an agent is handed it. Rant's launcher (mcp-main --run) starts a
 // command with its env, and carries a server's messages where it needs headers; a server that
 // needs nothing is reached at its address by the agent itself. readOnly: always through the
 // launcher, which hands on only the server's read-only tools.

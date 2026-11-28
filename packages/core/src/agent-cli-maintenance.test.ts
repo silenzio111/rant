@@ -84,7 +84,7 @@ describe('CLI maintenance lifecycle', () => {
     expect(deps.latest).toHaveBeenCalledTimes(3)
   })
 
-  it('says when the latest or the installed release is newer than the one Antumi was checked with, still offering it', async () => {
+  it('says when the latest or the installed release is newer than the one Rant was checked with, still offering it', async () => {
     const { service, version, checked } = setup()
     expect((await service.list('codex'))[0]?.compatibility).toBeNull()
     checked('1.5.0', { command: 'npm', args: ['install', '-g', '@openai/codex@1.5.0'] })

@@ -21,7 +21,7 @@ function remade(entry: string, copied: readonly string[]): boolean {
 
 // The files git ignores in a worktree that nothing would make again: neither the project's copy list
 // (.antumi/project.json) nor an install or build. Such a file may be the user's own, kept nowhere
-// else, so a worktree holding one is never cleaned on Antumi's own accord. null when git cannot say.
+// else, so a worktree holding one is never cleaned on Rant's own accord. null when git cannot say.
 export async function keptLeftovers(dir: string, repo: string | null): Promise<string[] | null> {
   let listing: string
   try {

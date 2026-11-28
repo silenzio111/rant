@@ -14,13 +14,13 @@
 
 ## 信任模型
 
-提问的同事不是这台电脑的主人，他们写的每句话、发的每张图都是不受信的输入。核心结论：**Antumi 现有的只读是「不让改」，不是「只能看指定的地方」**，所以不能复用现有只读会话，要新做一种锁死的会话。
+提问的同事不是这台电脑的主人，他们写的每句话、发的每张图都是不受信的输入。核心结论：**Rant 现有的只读是「不让改」，不是「只能看指定的地方」**，所以不能复用现有只读会话，要新做一种锁死的会话。
 
 读代码后确认的现状（路径都在 `packages/` 下）：
 
 - Claude 只读时 `READ_ANYWHERE_TOOLS = ['Read','Glob','Grep']` 不限路径，Bash 还在（`core/src/agents/claude/claude-command.ts`）。
 - 不加 `--strict-mcp-config`、不设 `--setting-sources`，用户自己的 MCP、插件、技能、`CLAUDE.md` 全部加载；账号目录还软链了用户的 skills / plugins。
-- Antumi MCP 进程拿的是 `core.json` 里的完整 token，没有按会话限权；只读时仍带浏览器只读工具、`terminal_read`、历史工具（`core/src/mcp-server.ts`）。
+- Rant MCP 进程拿的是 `core.json` 里的完整 token，没有按会话限权；只读时仍带浏览器只读工具、`terminal_read`、历史工具（`core/src/mcp-server.ts`）。
 - daemon 把整个 `process.env` 传给 Agent（`daemon/src/pipe-session.ts`）。
 - `ConversationFiles.read` 只检查绝对路径，不限制在项目里（`core/src/conversation-files.ts`）；没有内容搜索。
 - `fork` 不复制 `workspaceReadOnly` / `profile`，锁会丢。
@@ -33,7 +33,7 @@ Slack / 飞书  ⇄(出站长连接)⇄  channel-gateway（core 的子进程）
                                    ⇅ 仅 Node IPC（无 core token）
                                  core：ChannelService ─ ChannelStore(SQLite)
                                    │        └ 外部会话（锁死）→ daemon → Claude
-                                   └ Antumi MCP（--tool-set channel）→ channelTools.* RPC（限定连接）
+                                   └ Rant MCP（--tool-set channel）→ channelTools.* RPC（限定连接）
 桌面端 ⇄ core：channels.* RPC、channels.changed 通知
 ```
 
@@ -219,7 +219,7 @@ claude -p --verbose --output-format stream-json --input-format stream-json --inc
 **Codex 的锁死运行**（`codex-lockdown.ts`、`codex-app-server.ts`）：
 
 - 启动前核对 CLI 至少为 0.160.1；不认识的版本或配置直接拒绝启动（`--strict-config`）。普通 Codex 会话不受此版本检查影响。
-- `features.shell_tool=false`、`unified_exec=false`，同时关闭本地图片查看、浏览器、电脑操作、图片生成、子智能体、记忆、目标、code mode、插件、Apps 和 hooks；禁用 web search、宿主技能发现和 `AGENTS.md` 读取。命令行只配置 Antumi 的 channel MCP，`enabled_tools` 是登记表里的工具。
+- `features.shell_tool=false`、`unified_exec=false`，同时关闭本地图片查看、浏览器、电脑操作、图片生成、子智能体、记忆、目标、code mode、插件、Apps 和 hooks；禁用 web search、宿主技能发现和 `AGENTS.md` 读取。命令行只配置 Rant 的 channel MCP，`enabled_tools` 是登记表里的工具。
 - 每个 stage 的 `CODEX_HOME`、`HOME`（Windows 还有 `USERPROFILE`）都是私有启动目录。账号来源只共享 `auth.json`，硬链接让凭据刷新仍写回选中账号；跨卷时用文件链接，无法建立链接就拒绝启动。模型服务商仍走普通的服务商启动配置，不需要账号凭据。用户的配置、MCP、插件、技能和其他会话均不带入。
 - `sessions` 只链接到当前会话自己的持久目录，因此重启可继续原线程；启动目录随 stage 清理，历史随会话清理。Codex 自带的固定系统技能说明可能仍被注入，但没有读取技能或执行其指令的本机工具。
 - 线程新建和恢复都使用 channel 的完整 `baseInstructions`，清空额外 developer instructions，并强制 `approvalPolicy: never`、只读沙箱；新线程和每次 `turn/start` 都带 `environments: []`。图片由宿主传入 `localImage` 后直接转成模型图片内容，不开放本地图片读取工具。
@@ -229,7 +229,7 @@ claude -p --verbose --output-format stream-json --input-format stream-json --inc
 **Pi 的锁死运行**（`pi-command.ts`、`pi-extension.ts`、`pi-lockdown.ts`、`pi-rpc.ts`）：
 
 - 仅聊天平台要求 CLI 1.3.0 起，普通 Pi 会话仍支持 0.99 起。版本探测也使用隔离目录。
-- 用 `--no-builtin-tools --tools mcp__antumi__project_list,...` 只声明登记表里的项目工具；`--no-extensions` 后显式载入 Pi 自带的 `builtin:mcp` 和 Antumi 扩展。Antumi 扩展的 `tool_call` 守卫再次检查精确白名单，无论权限模式如何都拒绝本地 read、bash、powershell、codemode、资源工具和其他 MCP 工具。
+- 用 `--no-builtin-tools --tools mcp__antumi__project_list,...` 只声明登记表里的项目工具；`--no-extensions` 后显式载入 Pi 自带的 `builtin:mcp` 和 Rant 扩展。Rant 扩展的 `tool_call` 守卫再次检查精确白名单，无论权限模式如何都拒绝本地 read、bash、powershell、codemode、资源工具和其他 MCP 工具。
 - 用 `--no-skills --no-prompt-templates --no-themes --no-context-files --no-approve --offline` 关闭资源发现、上下文文件和启动网络操作；`--system-prompt` 是完整 channel 提示词，不追加普通会话的目录、知识库或待办说明。
 - `PI_CODING_AGENT_DIR`、`HOME`（Windows 还有 `USERPROFILE`）指向 stage 的私有启动目录，只共享原 Pi 目录的 `auth.json`，不复制 settings、models、mcp 或扩展。配置了模型服务商时只用该服务商，不带原账号凭据。`--session-dir` 指向当前会话的持久目录，stage 清理不影响续聊。
 - 不注册 `/antumi-mode`，不请求命令列表，也不能更改权限模式。每条入站问题在发给 Pi 时加固定的普通文字前缀，防止 `/mcp` 等扩展命令先于工具守卫执行；聊天记录仍显示原文。截图以 base64 内容块直接发送，不需要 Pi 读取本机图片文件。
@@ -299,7 +299,7 @@ claude -p --verbose --output-format stream-json --input-format stream-json --inc
   - 外部智能体不支持锁死时不让添加，并列出支持的（从 descriptor 算）。
 - 智能体列表的卡片上显示它接了哪些平台和连接状态。
 - 拒绝原因的文案在 `labels.ts`（`channel-managed`、`profile-has-channels`、`agent-no-lockdown` 等）。
-- Antumi 自己的 MCP 工具不提供接入聊天平台的能力：只有用户能配。
+- Rant 自己的 MCP 工具不提供接入聊天平台的能力：只有用户能配。
 
 ## 扩展点
 
@@ -346,7 +346,7 @@ claude -p --verbose --output-format stream-json --input-format stream-json --inc
 
 每条消息最多创建一个任务，多项相关需求合并到说明中。`TaskService.createChannelTask` 复用任务存储和通知，创建为 `pending`，不指定执行智能体、不启用自动运行，不创建工作树或启动会话。SQLite 在同一事务中保存任务、项目和来源，以接入、组织、聊天和原消息 ID 的唯一索引去重；重试返回已有任务的当前标题和状态，不覆盖主人编辑过的内容。
 
-任务的可选 `channelSource` 保存提问人、原文、平台、原消息 ID 和来源对话地址所需的信息，由 core 从正在处理的提问中取得。它与任务一起保留，不受接入记录的 90 天清理影响。任务详情可展开原文并打开 Antumi 内的来源对话；这是本地对话入口，不依赖聊天平台提供永久链接，原对话被删除后仍可看捕获的原文。开始规划或执行时，原文作为不受信的参考资料传给执行智能体。
+任务的可选 `channelSource` 保存提问人、原文、平台、原消息 ID 和来源对话地址所需的信息，由 core 从正在处理的提问中取得。它与任务一起保留，不受接入记录的 90 天清理影响。任务详情可展开原文并打开 Rant 内的来源对话；这是本地对话入口，不依赖聊天平台提供永久链接，原对话被删除后仍可看捕获的原文。开始规划或执行时，原文作为不受信的参考资料传给执行智能体。
 
 创建条件仍由主人在智能体的「工作指令」里定义，例如：
 
@@ -354,23 +354,23 @@ claude -p --verbose --output-format stream-json --input-format stream-json --inc
 
 ## 主人在聊天平台上同意
 
-> 状态：设计，未实现（2026-11-26）。需求来自飞书上的产品团队：机器人能把需求收成任务，但要回到 Antumi 才能开始执行。
+> 状态：设计，未实现（2026-11-26）。需求来自飞书上的产品团队：机器人能把需求收成任务，但要回到 Rant 才能开始执行。
 
 从消息建的任务是 `pending`，开始执行要主人同意：执行它的是主人的智能体，用主人的工具和登录（`lark-cli`、`meegle-cli` 等是主人本人的身份，不是机器人的）。同意可以在两处：
 
-- **Antumi 里**：任务上原有的「开始执行」，不变。
-- **聊天平台里**：建好任务后，机器人在原消息下回一张卡片：任务标题、说明摘要、项目，按钮「开始执行」「不做」。主人点了就开始，和在 Antumi 里点一样。
+- **Rant 里**：任务上原有的「开始执行」，不变。
+- **聊天平台里**：建好任务后，机器人在原消息下回一张卡片：任务标题、说明摘要、项目，按钮「开始执行」「不做」。主人点了就开始，和在 Rant 里点一样。
 
-两处是同一个请求，先处理的算数；之后卡片更新为「已由 <名字> 开始」「已在 Antumi 里开始」或「已取消」，按钮失效。
+两处是同一个请求，先处理的算数；之后卡片更新为「已由 <名字> 开始」「已在 Rant 里开始」或「已取消」，按钮失效。
 
 **只认主人**
 
-- 接入加 `ownerUsers: PlatformId[]`（可选，默认空）：主人在这个平台的用户 ID，可以填几个（比如主人和替他值班的人）。ID 的取法和白名单一样：主人自己 @ 一次机器人，「没有权限」的回复或提问记录里有它。没有填时不发卡片，只能在 Antumi 里开始。
+- 接入加 `ownerUsers: PlatformId[]`（可选，默认空）：主人在这个平台的用户 ID，可以填几个（比如主人和替他值班的人）。ID 的取法和白名单一样：主人自己 @ 一次机器人，「没有权限」的回复或提问记录里有它。没有填时不发卡片，只能在 Rant 里开始。
 - 按钮的回调由平台推送，网关原样交给 core：`{ type: 'action', channelId, user, actionToken }`。core 只信平台给的操作人 `user`，和 `ownerUsers` 比对；不是主人就回一句「只有主人能开始」（飞书是只给点击人看的提示），任务不动。
 - 按钮里只放一个随机的 `actionToken`，由 core 对应到任务和动作，存在 `channel_actions`（token、任务、动作、过期时间、已用）。不在按钮里放任务 ID 或参数：卡片内容谁都能看到，回调里的值不能当真。token 一次有效，7 天过期。
-- 从卡片开始时用的执行设置（Agent、权限模式、模型）在接入里设：`taskLaunch?: TaskLaunchOptions & { agent: AgentKind }`。没设时卡片上只有「在 Antumi 里打开」的说明，没有「开始执行」。
+- 从卡片开始时用的执行设置（Agent、权限模式、模型）在接入里设：`taskLaunch?: TaskLaunchOptions & { agent: AgentKind }`。没设时卡片上只有「在 Rant 里打开」的说明，没有「开始执行」。
 
-**平台**：飞书和 Lark 用消息卡片，回调走长连接的 `card.action.trigger`（开放平台要在「事件与回调」里订阅卡片回调，和消息事件一样选长连接）；Slack 用 Block Kit 按钮，回调走 Socket Mode 的 `interactive`；钉钉的互动卡片放后面。不支持按钮的平台照旧只在 Antumi 里开始。
+**平台**：飞书和 Lark 用消息卡片，回调走长连接的 `card.action.trigger`（开放平台要在「事件与回调」里订阅卡片回调，和消息事件一样选长连接）；Slack 用 Block Kit 按钮，回调走 Socket Mode 的 `interactive`；钉钉的互动卡片放后面。不支持按钮的平台照旧只在 Rant 里开始。
 
 **以后**：同一套卡片可以用在别的「要以主人身份做的事」上，比如以主人的账号在 Meegle 建工作项、在飞书建文档，都是先把要做的事列在卡片上，主人点了才做。
 
@@ -378,7 +378,7 @@ claude -p --verbose --output-format stream-json --input-format stream-json --inc
 
 > 状态：设计，未实现（2026-11-26）。
 
-从消息建的任务，进展回到提出需求的那条消息下面，不用提问人来 Antumi 看：
+从消息建的任务，进展回到提出需求的那条消息下面，不用提问人来 Rant 看：
 
 | 任务 | 回什么 |
 |---|---|

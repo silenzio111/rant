@@ -87,7 +87,7 @@ describe('history tools', () => {
     for (const kind of ['list', 'read'] as const) {
       const refused = await history.call(kind, { id: CHAT })
       expect(refused.isError).toBe(true)
-      expect(refused.text).toContain('关闭了读取 Antumi 记录')
+      expect(refused.text).toContain('关闭了读取 Rant 记录')
     }
     expect((await history.call('read', { id: `antumi://conversation/${CHAT}` })).isError).toBe(true)
   })

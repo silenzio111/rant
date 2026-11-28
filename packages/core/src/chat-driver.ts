@@ -4,7 +4,7 @@ import type { ChatItems } from './chat-items'
 import type { UsageReport } from './usage-source'
 import type { AgentMcpServer, McpServer } from './agent-command'
 
-// What happened in a chat stage, in order: a frame from the agent or to it, a note Antumi made,
+// What happened in a chat stage, in order: a frame from the agent or to it, a note Rant made,
 // the process ending. A stage's log holds these, and replaying them rebuilds the stage.
 export type ChatRecord =
   | { dir: 'receipt'; at: number; ref: string }
@@ -27,9 +27,9 @@ export type ChatRecord =
   // before restores a failed send to its original position without clearing the queue.
   | { dir: 'queue'; at: number; text: string | null; ref?: string; images?: ChatImage[]; references?: ChatReference[]; release?: boolean; held?: boolean; before?: string }
   | { dir: 'exit'; at: number; code: number | null; stderr: string }
-  // An item as another record showed it: a session run outside Antumi, imported.
+  // An item as another record showed it: a session run outside Rant, imported.
   | { dir: 'item'; at: number; item: ChatItem }
-  // Antumi asked the user something mid-chat (the site its browser may open), and what they answered.
+  // Rant asked the user something mid-chat (the site its browser may open), and what they answered.
   | { dir: 'ask'; at: number; requestId: string; ask: { kind: 'browser-host'; host: string; url: string } | { kind: 'terminal-run'; command: string; cwd: string } | { kind: 'pull-request'; title: string; detail: string } }
   | { dir: 'answer'; at: number; requestId: string; resolution: 'allowed' | 'allowedForSession' | 'denied' | 'cancelled'; message?: string; chosen?: string }
   // The user answered a question the agent asked in passing (answers null: put it aside); what
@@ -59,7 +59,7 @@ export type ChatOutgoing = { wire: unknown; logged: unknown }
 // choice: one of the approval's choices, which the driver turns into its decision.
 export type ChatAnswer = { decision: ChatDecision; choice?: string; mode?: ChatPermissionMode; message?: string; answers?: Record<string, string[]>; saved?: boolean }
 
-// Where and how a chat stage's agent works; the driver speaks for Antumi within these bounds.
+// Where and how a chat stage's agent works; the driver speaks for Rant within these bounds.
 // A fork of the whole session, for an agent whose fork takes no point to stop at: core asks for
 // one only where the point is the session's latest turn (AgentAdapter.session.nativeFork).
 export const WHOLE_SESSION_FORK = 'whole-session'
@@ -113,7 +113,7 @@ export type ChatStageOptions = {
 
 export type ChatPreferences = { permissionMode?: string; model?: string; effort?: string }
 
-// What a frame means to the turn Antumi watches: going out, the prompt that starts one, a session
+// What a frame means to the turn Rant watches: going out, the prompt that starts one, a session
 // being opened, or a cancel; coming in, a frame that belongs to it.
 export type TurnSignal = 'prompt' | 'session-new' | 'session-load' | 'cancel' | 'turn'
 
@@ -122,7 +122,7 @@ export type TurnSignal = 'prompt' | 'session-new' | 'session-load' | 'cancel' | 
 export interface ChatDriver {
   readonly items: ChatItems
   apply(record: ChatRecord): void
-  // Frames owed to the agent now: the handshake, answers to requests Antumi does not handle.
+  // Frames owed to the agent now: the handshake, answers to requests Rant does not handle.
   due(): unknown[]
   // The handshake is done and a message may be sent.
   ready(): boolean
@@ -175,6 +175,6 @@ export interface ChatDriver {
   suggestion?(): string | null
   // Frames that stop (or restart) the suggestions without restarting the agent.
   pauseSuggestions?(paused: boolean): unknown[]
-  // For an agent whose turns Antumi watches for a stall (AgentAdapter.turns.firstFrameTimeoutMs).
+  // For an agent whose turns Rant watches for a stall (AgentAdapter.turns.firstFrameTimeoutMs).
   turnSignal?(frame: unknown, dir: 'in' | 'out'): TurnSignal | null
 }

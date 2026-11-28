@@ -902,7 +902,7 @@ describe('TaskService', () => {
     })
     expect(git(worktree, 'rev-parse', 'HEAD')).toBe(git(repo, 'rev-parse', 'HEAD'))
     expect(git(worktree, 'status', '--porcelain')).toBe('')
-    expect(git(repo, 'log', '-2', '--format=%s', `${branch}-try1`)).toBe('Antumi：第 1 次尝试里没提交的改动\nfirst go')
+    expect(git(repo, 'log', '-2', '--format=%s', `${branch}-try1`)).toBe('Rant：第 1 次尝试里没提交的改动\nfirst go')
     expect(service.get(dependent.id).dependsOn).toEqual([task.id])
     await expect(service.redo(task.id, undefined)).rejects.toMatchObject({ reason: 'not-done' })
   })

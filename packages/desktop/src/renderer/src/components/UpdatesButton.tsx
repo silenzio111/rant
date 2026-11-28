@@ -66,7 +66,7 @@ export function UpdatesButton() {
         {error && <p className="update-error" role="alert">{error}<SupportActions error={error} /></p>}
         {count === 0 && <p className="muted">{t('Updates.none')}</p>}
         {appUpdate && state?.latest && <section className="maintenance-group">
-          <div className="maintenance-heading"><strong>Antumi</strong><span className="muted">{state.current} → {state.latest.version}</span></div>
+          <div className="maintenance-heading"><strong>Rant</strong><span className="muted">{state.current} → {state.latest.version}</span></div>
           {state.latest.notes && <div className="update-notes"><ChatMarkdown text={state.latest.notes} highlight={false} /></div>}
           <UpdateActions state={state} onSkip={() => skipUpdate(state.latest?.version ?? null)} />
         </section>}

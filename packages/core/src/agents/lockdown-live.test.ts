@@ -13,7 +13,7 @@ import { Rejection } from '../rejection'
 import { holdToChannelTools, ownsChannelTools, startRpcServer, type RpcHandlers, type RpcServer } from '../rpc-server'
 import { adapterOf } from './index'
 
-// The real Claude Code, locked down as a channel conversation starts it, with Antumi's real MCP
+// The real Claude Code, locked down as a channel conversation starts it, with Rant's real MCP
 // server reaching a real RPC server. Spends the signed-in account's quota, so it runs only when
 // asked: ANTUMI_LIVE_LOCKDOWN=1 pnpm --filter @antumi/core exec vitest run src/agents/lockdown-live.test.ts
 const live = process.env.ANTUMI_LIVE_LOCKDOWN === '1'

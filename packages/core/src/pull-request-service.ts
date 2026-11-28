@@ -235,7 +235,7 @@ export class PullRequestService {
     }
   }
 
-  // byAgent: the task's own agent asked, through Antumi's tools, from within its turn.
+  // byAgent: the task's own agent asked, through Rant's tools, from within its turn.
   async create(fields: CreateFields, { byAgent = false, verify }: { byAgent?: boolean; verify?: () => Promise<void> } = {}): Promise<PullRequestLink> {
     const task = this.tasks.get(fields.taskId)
     const repo = this.writableRepos(task, fields.repoPath)[0]

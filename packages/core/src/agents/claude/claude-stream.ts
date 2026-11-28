@@ -41,7 +41,7 @@ export const HIDDEN_TOOLS: ReadonlySet<string> = new Set(['AskUserQuestion', 'To
 const FILE_TOOLS: ReadonlySet<string> = new Set(['Write', 'Edit', 'MultiEdit'])
 // Plan mode drafts its plan in a file of its own (~/.claude/plans/<name>.md) before proposing it.
 const PLAN_FILE = /\/plans\/[^/]+\.md$/
-// Claude Code's permission modes by Antumi's names for them; manual is what newer versions call default.
+// Claude Code's permission modes by Rant's names for them; manual is what newer versions call default.
 const PERMISSION_MODES: Record<string, string> = {
   default: 'ask',
   manual: 'ask',
@@ -50,7 +50,7 @@ const PERMISSION_MODES: Record<string, string> = {
   auto: 'auto',
   bypassPermissions: 'bypass'
 }
-// And back: the mode set_permission_mode takes for each of Antumi's names.
+// And back: the mode set_permission_mode takes for each of Rant's names.
 export const CLAUDE_MODE_NAMES: Record<string, string> = {
   ask: 'default',
   acceptEdits: 'acceptEdits',
@@ -89,11 +89,11 @@ const SystemFrame = z.looseObject({
   detail: z.string().nullish(),
   // compact_boundary: how much of the context the summary left filled.
   compact_metadata: z.looseObject({ post_tokens: z.number().optional() }).optional().catch(undefined),
-  // init: the MCP servers and how starting each went; dynamic ones came in --mcp-config, from Antumi.
+  // init: the MCP servers and how starting each went; dynamic ones came in --mcp-config, from Rant.
   mcp_servers: z.array(z.looseObject({ name: z.string(), status: z.string().optional(), source: z.string().optional() }).catch({ name: '' })).optional().catch(undefined)
 })
 
-// The servers Antumi handed Claude that did not start, Antumi's own aside: the user's.
+// The servers Rant handed Claude that did not start, Rant's own aside: the user's.
 function unreachableMcp(servers: z.infer<typeof SystemFrame>['mcp_servers']) {
   return (servers ?? []).filter((server) => server.status === 'failed' && server.source === 'dynamic' && server.name && server.name !== RESERVED_MCP_SERVER_NAME)
 }
@@ -416,7 +416,7 @@ export class ClaudeStream implements ChatDriver {
   private agentsCompleted = 0
   private readonly subagentText = new Map<string, string>()
   private readonly pending = new Map<string, Pending>()
-  // Control requests Antumi does not handle, still owed an error reply.
+  // Control requests Rant does not handle, still owed an error reply.
   private readonly unanswered = new Set<string>()
   private readonly denied = new Set<string>()
   // Calls with no tool card of their own (see HIDDEN_TOOLS), and plan mode's drafts of its plan,
@@ -513,7 +513,7 @@ export class ClaudeStream implements ChatDriver {
       frames.push({ type: 'control_request', request_id: INIT_ID, request: { subtype: 'initialize', perTaskStopAffordance: true, ...suggestions } })
     }
     for (const requestId of this.unanswered) {
-      frames.push({ type: 'control_response', response: { subtype: 'error', request_id: requestId, error: 'Antumi does not handle this request' } })
+      frames.push({ type: 'control_response', response: { subtype: 'error', request_id: requestId, error: 'Rant does not handle this request' } })
     }
     // The effort is the one setting nothing else reports.
     if (this.initialized && !this.settingsSent) {
@@ -690,7 +690,7 @@ export class ClaudeStream implements ChatDriver {
         return { ...assistant.data, type: 'assistant', message: { ...assistant.data.message, content } }
       }
       case 'control_response': {
-        // Only the answers to Antumi's own requests matter; the CLI also echoes Antumi's answers back.
+        // Only the answers to Rant's own requests matter; the CLI also echoes Rant's answers back.
         const response = ControlResponse.safeParse(frame)
         if (!response.success || !this.ownRequest(response.data.response.request_id)) return null
         const { subtype, request_id, error } = response.data.response
@@ -728,7 +728,7 @@ export class ClaudeStream implements ChatDriver {
     return [{ type: 'control_request', request_id: `${SUGGESTIONS_PREFIX}${this.suggestionPauses + 1}`, request: { subtype: 'set_prompt_suggestions_paused', paused } }]
   }
 
-  // What of an answer to Antumi's request to keep: the models, mode and commands initialize reports
+  // What of an answer to Rant's request to keep: the models, mode and commands initialize reports
   // (it also carries the account and more, none of which belongs in a log), and the effort.
   private keptAnswer(response: { request_id: string; response?: unknown }): { response?: unknown } {
     if (response.request_id === INIT_ID) {
@@ -777,7 +777,7 @@ export class ClaudeStream implements ChatDriver {
     })
   }
 
-  // The permission modes this stage offers, by Antumi's names: auto where the model has it, bypass
+  // The permission modes this stage offers, by Rant's names: auto where the model has it, bypass
   // where the stage was started to allow it, and only planning in a stage that may only plan.
   private offeredModes(): string[] {
     if (this.options.planOnly) return ['plan']
@@ -1271,7 +1271,7 @@ export class ClaudeStream implements ChatDriver {
       this.pending.set(requestId, { kind: 'question', tool, itemId, toolItemId, input, suggestions: [] })
       return
     }
-    // A command is remembered by Antumi's short rules, the same as Codex's are; other tools by
+    // A command is remembered by Rant's short rules, the same as Codex's are; other tools by
     // what Claude suggests, which already goes by the tool.
     const suggestions = tool === 'Bash' ? claudeBashRules(str(input.command) ?? '') : (request.permission_suggestions ?? [])
     const itemId = `a:${requestId}`
@@ -1466,7 +1466,7 @@ export class ClaudeStream implements ChatDriver {
   }
 }
 
-// The user's own words in a denial Antumi sent, apart from the wording it adds or uses without them.
+// The user's own words in a denial Rant sent, apart from the wording it adds or uses without them.
 export function denialNote(tool: string | undefined, message: string | undefined): string | null {
   if (!message) return null
   if (tool === 'ExitPlanMode') return message.startsWith(KEEP_PLANNING) ? message.slice(KEEP_PLANNING.length).trim() || null : null

@@ -1,4 +1,4 @@
-# Antumi user guide
+# Rant user guide
 
 Look up configuration and features here when you need them. On first use, the pet checks whether an agent is installed and usable, then asks whether to configure task sources. To check again, open **Help → Check your setup** at the bottom left.
 
@@ -14,7 +14,7 @@ Open [**Settings → External agents**](antumi:settings/agents) to check install
 
 ### Projects and agents live in WSL (Windows)
 
-If you work inside WSL and your agents are installed only in the distro, run Antumi's backend there too: open **Settings → Backend location** (there only in the installed app on Windows), choose that distro under Run on, and Antumi restarts. From then on, choosing a project shows the distro's folders, and Antumi uses the git and agents inside it.
+If you work inside WSL and your agents are installed only in the distro, run Rant's backend there too: open **Settings → Backend location** (there only in the installed app on Windows), choose that distro under Run on, and Rant restarts. From then on, choosing a project shows the distro's folders, and Rant uses the git and agents inside it.
 
 - The distro must be WSL 2 and x64, with Node 24 or later as the default version of its login shell. When something is missing, the settings page says what and how to fix it, and this machine's backend is used for the time being.
 - Each place has its own tasks, conversations and settings, separate from the other's; switching back brings the earlier ones back.
@@ -32,7 +32,7 @@ Pick it in the **Provider** control of the input box when starting a conversatio
 
 **A local proxy (CLIProxyAPI and the like)**: pick **CLIProxyAPI**; its addresses are filled in for the default port 8317. Use one of the keys under `access.api-keys` in its config, then click **Fetch models from the endpoints**. For another proxy pick **Custom**: Claude Code needs the Anthropic endpoint, Codex the Responses endpoint, and OpenCode takes any. Where the endpoint does not say how large a model is, enter its real limits in the **Context** and **Max output** columns of the model table; tick **Images** for a model that reads them.
 
-Using Claude, Gemini or other subscription accounts through a proxy may break their terms and get them banned, more so when left running unattended or with several conversations at once. CLIProxyAPI keeps Antumi's own small requests, such as titles and translations, off it by default (**Titles, translations and commit messages**); if the proxy tells clients apart by their headers, set them under **Extra request headers**.
+Using Claude, Gemini or other subscription accounts through a proxy may break their terms and get them banned, more so when left running unattended or with several conversations at once. CLIProxyAPI keeps Rant's own small requests, such as titles and translations, off it by default (**Titles, translations and commit messages**); if the proxy tells clients apart by their headers, set them under **Extra request headers**.
 
 ## Multiple accounts
 
@@ -67,7 +67,7 @@ For a platform outside the recommendations, use **Install from another source** 
 
 **Optional,** Android only for now. Away from the computer, read conversations, answer requests and send messages to keep agents going. Agents still run on the computer; a phone disconnecting does not stop them.
 
-1. Download `Antumi-…-android-arm64-v8a.apk` from [GitHub Releases](https://github.com/flyhero/antumi/releases) and install it; nearly every phone takes this one. If a very old 32-bit phone will not install it, get `Antumi-…-android-armeabi-v7a.apk` instead. The first time, allow installing apps from unknown sources; if the phone warns you, check the source and continue.
+1. Download `Rant-…-android-arm64-v8a.apk` from [GitHub Releases](https://github.com/flyhero/antumi/releases) and install it; nearly every phone takes this one. If a very old 32-bit phone will not install it, get `Rant-…-android-armeabi-v7a.apk` instead. The first time, allow installing apps from unknown sources; if the phone warns you, check the source and continue.
 2. In [**Settings → Phone**](antumi:settings/mobile), turn on **Allow phones to connect** and click **Add a phone**.
 3. On the phone, tap **Add a computer** and scan the code on the computer. If you cannot scan it, click **Copy pairing link** on the computer, send the link to your phone, and tap it or paste it into the app.
 4. Check that the phone and the computer show the same 6-digit code, then choose on the computer:
@@ -78,14 +78,14 @@ The phone and the computer need to be on the same Wi‑Fi, with the computer on 
 
 ### Away from home: Tailscale
 
-Off your Wi‑Fi, the phone reaches the computer through [Tailscale](https://tailscale.com). No Antumi server is involved; Tailscale just puts both devices on one private network.
+Off your Wi‑Fi, the phone reaches the computer through [Tailscale](https://tailscale.com). No Rant server is involved; Tailscale just puts both devices on one private network.
 
 1. Install Tailscale on the computer and the phone and sign in with the same account.
-2. In **Settings → Phone** on the computer, look at the addresses phones try: a name ending in `.ts.net` means Antumi found Tailscale.
+2. In **Settings → Phone** on the computer, look at the addresses phones try: a name ending in `.ts.net` means Rant found Tailscale.
 3. Pair as usual. A phone paired before does not need to scan again: it picks up the name the next time it connects.
 4. Keep Tailscale on on the phone when you are out. The phone tries the local addresses first and soon moves on to Tailscale.
 
-If it cannot connect, check that Tailscale and Antumi are both running on the computer, that MagicDNS is on (the default), and, if you changed Tailscale's access controls, that the phone may reach the computer's port 7820 (or the port you set in **Settings → Phone**). Android runs one VPN at a time: another VPN turns Tailscale off.
+If it cannot connect, check that Tailscale and Rant are both running on the computer, that MagicDNS is on (the default), and, if you changed Tailscale's access controls, that the phone may reach the computer's port 7820 (or the port you set in **Settings → Phone**). Android runs one VPN at a time: another VPN turns Tailscale off.
 
 ### Away from home: an Antumi bridge on your own server
 
@@ -98,18 +98,18 @@ With a Linux server that has a public IP, you can install an Antumi bridge on it
 
 On a 3 Mbps cloud server, a 2 MB picture takes about 5 to 7 seconds through the bridge.
 
-No server? Add the author on WeChat, `Wang_hero2014` (mention Antumi), to use the author's bridge: once you have its address, skip the install in steps 1 and 2 and enter it in step 3. It is shared by everyone who uses it, has limited bandwidth, and may not always be up.
+No server? Add the author on WeChat, `Wang_hero2014` (mention Rant), to use the author's bridge: once you have its address, skip the install in steps 1 and 2 and enter it in step 3. It is shared by everyone who uses it, has limited bandwidth, and may not always be up.
 
 ### Away from home: your own server (WireGuard)
 
-With a Linux server that has a public IP (a cloud server will do; 3 Mbps is plenty), [WireGuard](https://www.wireguard.com) can relay between the phone and the computer. The phone and the computer already encrypt end to end, so the server only passes on data it cannot read. Nothing to install on the computer and no admin rights: Antumi runs [wireproxy](https://github.com/windtf/wireproxy) itself, downloading it from GitHub the first time (about 4 MB). The same on macOS, Windows and Linux.
+With a Linux server that has a public IP (a cloud server will do; 3 Mbps is plenty), [WireGuard](https://www.wireguard.com) can relay between the phone and the computer. The phone and the computer already encrypt end to end, so the server only passes on data it cannot read. Nothing to install on the computer and no admin rights: Rant runs [wireproxy](https://github.com/windtf/wireproxy) itself, downloading it from GitHub the first time (about 4 MB). The same on macOS, Windows and Linux.
 
 1. Under **How phones connect** in **Settings → Phone**, click **Set up** next to “Your own server (WireGuard)”, enter the server's public IP or host name (UDP port 51820 by default); if the cloud server has a bandwidth limit, enter it in Mbps (say 3) and replies reach the phone several times faster. Click **Create**.
 2. Click **Copy server script** and paste it into a root shell on the server (Debian, Ubuntu, CentOS, Alibaba Cloud Linux and the like). It installs WireGuard and starts it at boot. Then allow that UDP port in your cloud provider's firewall or security group.
 3. Back in Settings, step 2 says “Connected to the server” once this computer's side works.
 4. On the phone, scan the left code to install WireGuard (without Google Play, choose “Download APK File”). In WireGuard, tap **+** → **Scan from QR code** and scan the code shown by **Show the code**, then turn the tunnel on. Only 10.77.0.x goes through the server, so it can stay on without touching the phone's other traffic.
 
-A phone paired before needs no new Antumi code: it picks up the relay's address the next time it connects.
+A phone paired before needs no new Rant code: it picks up the relay's address the next time it connects.
 
 If it cannot connect, read step 2 in Settings, and run `wg show wg-antumi` on the server to see recent handshakes from the computer and the phone. Android runs one VPN at a time, so it is this or Tailscale. For another tunnel or a port forward, enter the address phones use there under **Other addresses**.
 
@@ -126,7 +126,7 @@ Put an agent on Slack and colleagues can mention it in a channel. It answers fro
 
 1. On the **Agents** page create an agent, pick **On a chat platform** at the top, say in its Instructions what it answers and how long its answers run, and save. Such an agent answers only on chat platforms: it has no skills or MCP servers to set and does not appear in your own conversations or delegations.
 2. **Chat platforms** now shows below. Click **Add Slack** and follow the five steps:
-   - Open Slack's app page, choose **Paste a manifest**, paste the manifest Antumi gives you, create the app and install it to the workspace.
+   - Open Slack's app page, choose **Paste a manifest**, paste the manifest Rant gives you, create the app and install it to the workspace.
    - Enter two tokens: the App-Level Token (Basic Information → App-Level Tokens, scope `connections:write`) and the Bot User OAuth Token (OAuth & Permissions).
    - Pick the projects it may read. It reads only files of Git repositories that `.gitignore` does not ignore; files like `.env` and keys are withheld.
    - Enter the member IDs and channel IDs that may ask. Anyone else only gets “no access”.
@@ -144,8 +144,8 @@ Worth knowing:
 
 The steps are the same; click **Add 飞书**. What differs is making the app and finding IDs:
 
-- In the Feishu developer console, create a custom app and add the Bot feature. Under Permissions & Scopes → Batch import/export scopes, paste the scopes Antumi gives you, then publish a version.
-- Enter the App ID and App Secret from Credentials & Basic Info and save. Once the state reads “Connected”, go back to Events & Callbacks in the console, choose to receive events through a persistent connection, add the Message received event, and publish another version. Feishu saves a persistent connection only once one is open, so save in Antumi first.
+- In the Feishu developer console, create a custom app and add the Bot feature. Under Permissions & Scopes → Batch import/export scopes, paste the scopes Rant gives you, then publish a version.
+- Enter the App ID and App Secret from Credentials & Basic Info and save. Once the state reads “Connected”, go back to Events & Callbacks in the console, choose to receive events through a persistent connection, add the Message received event, and publish another version. Feishu saves a persistent connection only once one is open, so save in Rant first.
 - Feishu shows member IDs and group IDs nowhere. Add the bot to the group and have the colleague mention it once: anyone not yet allowed gets a reply with their ID (starting `ou_`) and the group's (starting `oc_`) to put on the allow list.
 - In a group it answers as a topic; mention it again inside the topic to go on.
 
@@ -174,7 +174,7 @@ Out of quota, or want another agent to carry on? Click the agent's name at the b
 
 To build on an earlier discussion, type `@` in the composer, select **Conversations**, and find one by title, project, or agent. Select it and describe what to do. The current agent can read the referenced history as needed and keeps working in its current folder. Click a referenced title in a sent message to open the original conversation.
 
-The Conversations category requires **Let Agents read your Antumi records** in [Settings → Permissions](antumi:settings/permissions). Enabling provides the reading tools from the agent's next start; disabling blocks reads immediately. Handoff changes the agent working on the current conversation; a conversation reference adds source material.
+The Conversations category requires **Let Agents read your Rant records** in [Settings → Permissions](antumi:settings/permissions). Enabling provides the reading tools from the agent's next start; disabling blocks reads immediately. Handoff changes the agent working on the current conversation; a conversation reference adds source material.
 
 ### Scheduling: send when quota resets, or at a set time
 

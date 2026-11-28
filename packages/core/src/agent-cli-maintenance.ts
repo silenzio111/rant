@@ -256,7 +256,7 @@ export class AgentCliMaintenance {
     this.releases.delete(agent)
   }
 }
-// A release Antumi has not been checked with is said, never refused: the user may need it.
+// A release Rant has not been checked with is said, never refused: the user may need it.
 function compatibility(target: CliTarget, latest: string | null): AgentCliStatus['compatibility'] {
   const checked = target.checkedVersion
   if (!checked) return null

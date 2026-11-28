@@ -120,7 +120,7 @@ describe('CodeArts permission plugin', () => {
 describe('CodeArts config', () => {
   const config = (extra: Parameters<typeof codeartsConfig>[0] = {}, plugin?: string) => z.looseObject({ agent: z.record(z.string(), z.looseObject({ mode: z.string(), permission: z.record(z.string(), z.string()) })), plugin: z.array(z.string()).optional() }).parse(JSON.parse(codeartsConfig(extra, plugin)))
 
-  it('adds Antumi’s agents, taking edit and command tools away from planning and read-only ones', () => {
+  it('adds Rant’s agents, taking edit and command tools away from planning and read-only ones', () => {
     const parsed = config()
     expect(Object.keys(parsed.agent)).toEqual([CODEARTS_AGENTS.auto, CODEARTS_AGENTS.plan, CODEARTS_AGENTS.readOnly])
     for (const agent of [CODEARTS_AGENTS.plan, CODEARTS_AGENTS.readOnly]) expect(parsed.agent[agent]).toMatchObject({ mode: 'primary', permission: { edit: 'deny', write: 'deny', deleteFile: 'deny', bash: 'deny', task: 'deny' } })

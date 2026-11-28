@@ -46,7 +46,7 @@ async function promptImages(content: unknown, blobs: string): Promise<unknown[]>
   }))
 }
 
-// A call by the tool it runs: an MCP tool behind DeferExecuteTool, a subagent as Antumi's Task.
+// A call by the tool it runs: an MCP tool behind DeferExecuteTool, a subagent as Rant's Task.
 function call(name: string, args: Record<string, unknown>): { name: string; input: Record<string, unknown> } {
   if (name === 'DeferExecuteTool' && string(args.toolName)) return call(string(args.toolName), object(args.params))
   const mcp = /^mcp__(.+?)__(.+)$/.exec(name)

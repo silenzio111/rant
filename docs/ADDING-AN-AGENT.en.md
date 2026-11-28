@@ -2,13 +2,13 @@
 
 [中文](ADDING-AN-AGENT.md)
 
-This guide walks contributors through making Antumi support a new Agent (a coding CLI), step by step. Adding an Agent means changing Antumi's source code. Task sources are different: they are plugins and need no source changes, see [Task source plugins](PLUGINS.md).
+This guide walks contributors through making Rant support a new Agent (a coding CLI), step by step. Adding an Agent means changing Rant's source code. Task sources are different: they are plugins and need no source changes, see [Task source plugins](PLUGINS.md).
 
 Before you start, open an issue on GitHub (Settings → External agents → Open an issue prefills the template). Say which Agent you want and how its CLI can be driven by a program, so nobody duplicates the work and the approach can be agreed first. The full reference for every registry is in [Architecture → 新增 Agent](ARCHITECTURE.md#新增-agent) (Chinese).
 
 ## Before you start
 
-**Check that the CLI can be driven by a program.** Antumi does not script a terminal; it talks to an Agent over a structured protocol. Three common cases:
+**Check that the CLI can be driven by a program.** Rant does not script a terminal; it talks to an Agent over a structured protocol. Three common cases:
 
 | What the CLI offers | Examples | Can it be added? |
 |---|---|---|
@@ -41,10 +41,10 @@ The descriptor is plain data shared by core, the desktop app and the phone app.
 2. Create `packages/protocol/src/agents/<id>.ts` exporting an `AgentDescriptor`. Copying `kimi.ts` is the quickest start. The main fields:
    - `label`, `cli`: the display name, and the command users run themselves in a terminal.
    - `setup`: where credentials come from: `'account'` (it signs in itself), `'provider'` (a model provider) or `'first-use'`.
-   - `modes`: which of Antumi's permission modes (`ask`, `acceptEdits`, `plan`, `auto`, `readOnly`, `bypass`) it has, named as its own users know them. Leave out the ones it lacks.
+   - `modes`: which of Rant's permission modes (`ask`, `acceptEdits`, `plan`, `auto`, `readOnly`, `bypass`) it has, named as its own users know them. Leave out the ones it lacks.
    - `startModes`, `defaultStartMode`: the modes a new conversation can start in, and the default.
    - `discussionMode`: the read-only mode for group chat members and issue investigations; `readOnlyMode`: the mode for a team's read-only members (not a planning mode).
-   - `capabilities`: whether it can run unattended (schedules, routines), bypass approvals, load Antumi's skills and the user's MCP servers, and so on. When unsure, start with `false`.
+   - `capabilities`: whether it can run unattended (schedules, routines), bypass approvals, load Rant's skills and the user's MCP servers, and so on. When unsure, start with `false`.
    - `environment`: what it is for, how to install it, how to sign in. `usageWhere`: where to check usage.
    - `translations.en`: the interface is bilingual; the main fields hold Chinese, and the English for `modes`, `environment` and `usageWhere` goes here.
 3. Register it in `AGENT_DESCRIPTORS` in `packages/protocol/src/agents/index.ts`.
@@ -59,7 +59,7 @@ Create the files under `packages/core/src/agents/<id>/`.
 export const myDialect: AcpDialect = {
   name: 'My Agent',
   idPrefix: 'myagent',              // goes into request ids and logs; never change it
-  modes: { ask: 'default', plan: 'plan' }  // Antumi's mode → its mode id
+  modes: { ask: 'default', plan: 'plan' }  // Rant's mode → its mode id
 }
 ```
 
@@ -106,7 +106,7 @@ A first version can leave these out; say so in the PR:
 
 **You can test without an account.** Many CLIs accept an API key plus a custom OpenAI-compatible base URL. Run a local mock model that answers by keyword with fixed replies (ask to run a command, ask a question), and full turns run with no real account and no network. That is how [CodeBuddy](CODEBUDDY.md#参考与验证) and [CodeArts](CODEARTS.md#参考与验证) were tested (Chinese).
 
-**Record fixtures.** Let the real CLI talk to Antumi's driver and save both sides, one message per line, in `agents/<id>/fixtures/*.jsonl`:
+**Record fixtures.** Let the real CLI talk to Rant's driver and save both sides, one message per line, in `agents/<id>/fixtures/*.jsonl`:
 
 ```json
 {"dir":"out","at":1,"frame":{"jsonrpc":"2.0","id":"myagent-init","method":"initialize","params":{}}}
@@ -150,6 +150,6 @@ pnpm typecheck && pnpm test && pnpm build
 
 ## Common questions
 
-- **Its modes don't line up with Antumi's.** Map only modes with the same meaning and leave the rest out. `bypass` requires `capabilities.bypass`, and `auto` requires `autoMode`.
-- **The protocol has fields Antumi fails to parse.** Loosen the parser in `acp/acp-schema.ts` with a test, rather than working around it in the dialect.
+- **Its modes don't line up with Rant's.** Map only modes with the same meaning and leave the rest out. `bypass` requires `capabilities.bypass`, and `auto` requires `autoMode`.
+- **The protocol has fields Rant fails to parse.** Loosen the parser in `acp/acp-schema.ts` with a test, rather than working around it in the dialect.
 - **It doesn't speak ACP but runs a local HTTP server.** A bridge like CodeArts' is possible but sizeable; discuss it in the issue first.

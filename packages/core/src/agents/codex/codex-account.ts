@@ -6,7 +6,7 @@ import { linkShared, type SharedEntry } from '../../agent-account-home'
 import { parseJson } from '../../usage-source'
 import type { AccountSupport } from '../agent-adapter'
 
-// The user's own folder, as Codex finds it without Antumi.
+// The user's own folder, as Codex finds it without Rant.
 export function codexDefaultHome(env: NodeJS.ProcessEnv = process.env): string {
   return env.CODEX_HOME || path.join(os.homedir(), '.codex')
 }

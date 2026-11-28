@@ -22,7 +22,7 @@ describe('Claude permission rules', () => {
 })
 
 describe('a locked-down Claude', () => {
-  it('starts with Antumi\'s named tools and nothing of its own or the user\'s', () => {
+  it('starts with Rant\'s named tools and nothing of its own or the user\'s', () => {
     const { args } = claudeCommand({
       providerSessionId: 's1', resume: false, handoffPath: null, extraProjects: [], instructions: 'Answer briefly.',
       mcp: { command: 'node', args: ['mcp.mjs', '--tool-set', 'channel'] },

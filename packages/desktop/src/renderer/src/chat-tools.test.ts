@@ -65,7 +65,7 @@ describe('toolIconKind', () => {
     expect(toolLabel('mcp__plugin_figma_figma__get_screenshot')).toBe('plugin figma figma · get_screenshot')
     // Antumi's own keep their names, and so do the agent's built-in tools.
     expect(toolLabel('mcp__antumi__show_preview')).toBe('预览')
-    expect([toolLabel('mcp__antumi__history_list'), toolLabel('antumi.history_read')]).toEqual(['查看 Antumi 记录', '读取 Antumi 记录'])
+    expect([toolLabel('mcp__antumi__history_list'), toolLabel('antumi.history_read')]).toEqual(['查看 Rant 记录', '读取 Rant 记录'])
     expect(toolIconKind('mcp__antumi__history_read')).toBe('read')
     expect(toolLabel('Bash')).toBe(toolLabel('Bash', { name: 'ignored', server: null }))
     expect(runSummary([{ name: 'mcp__x__y', display: { name: 'Y', server: 'X' } }, { name: 'mcp__x__y', display: { name: 'Y', server: 'X' } }])).toBe('X · Y 2 次')

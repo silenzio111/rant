@@ -13,7 +13,7 @@ import { PiRpc } from './pi-rpc'
 
 const execute = promisify(execFile)
 
-// Antumi's extension adds its MCP servers with registerMcpServer, which Pi has from 0.99.
+// Rant's extension adds its MCP servers with registerMcpServer, which Pi has from 0.99.
 export const PI_MIN_VERSION = '0.99.0'
 
 export function piCompatible(version: string | null, minimum = PI_MIN_VERSION): boolean {
@@ -45,7 +45,7 @@ export async function requirePi(options: { env?: NodeJS.ProcessEnv; minVersion?:
   if (!command) throw new Rejection('pi-cli-missing', '未找到 Pi，请安装后重新检测')
   const version = await piVersion(command, options.env)
   const minimum = options.minVersion ?? PI_MIN_VERSION
-  if (!piCompatible(version, minimum)) throw new Rejection('pi-upgrade-required', `请升级 Pi，Antumi 需要 ${minimum} 以上版本`)
+  if (!piCompatible(version, minimum)) throw new Rejection('pi-upgrade-required', `请升级 Pi，Rant 需要 ${minimum} 以上版本`)
   return command
 }
 

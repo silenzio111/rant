@@ -37,7 +37,7 @@ export const GIT_READ_TOOLS = ['Bash(git log:*)', 'Bash(git diff:*)', 'Bash(git 
 export const READ_ANYWHERE_TOOLS = ['Read', 'Glob', 'Grep']
 
 // Locked down: no tool of Claude's own (--tools ""), no settings, MCP, skills or plugins of the
-// user's, only Antumi's server and the tools named on it. --restricted keeps the file tools out
+// user's, only Rant's server and the tools named on it. --restricted keeps the file tools out
 // should a later CLI add one, and refuses bypass. Nothing of the launch that names a folder or a
 // file is passed on.
 function lockedCommand(launch: AgentLaunch, lockdown: NonNullable<AgentLaunch['lockdown']>): AgentCommand {
@@ -83,9 +83,9 @@ export function claudeCommand(launch: AgentLaunch): AgentCommand {
     ...(knowledgeBase && !knowledgeBase.write ? claudeReadRules([`${knowledgeBase.path}/**`]) : []),
     // Reference projects likewise: read without asking, never a working folder.
     ...claudeReadRules(references.map((dir) => `${dir}/**`)),
-    // Antumi's tools that only read ask nothing; opening and acting on a page go through Claude's
+    // Rant's tools that only read ask nothing; opening and acting on a page go through Claude's
     // own confirmation, and running a terminal command is the agent's to ask about, under the mode
-    // the user set. (Codex asks nothing for Antumi's MCP tools, so for it the site gate in core is
+    // the user set. (Codex asks nothing for Rant's MCP tools, so for it the site gate in core is
     // the only check.)
     ...(mcp ? antumiReadTools(todos).map((tool) => `mcp__${RESERVED_MCP_SERVER_NAME}__${tool}`) : [])
   ]
@@ -113,13 +113,13 @@ export function claudeCommand(launch: AgentLaunch): AgentCommand {
     // A vault it may write is a working folder, edits in it going by the mode as a project's do.
     ...(knowledgeBase?.write ? ['--add-dir', knowledgeBase.path] : []),
     ...(note ? ['--append-system-prompt', note] : []),
-    // Antumi's skills as a plugin: read, not a working folder.
+    // Rant's skills as a plugin: read, not a working folder.
     ...(skills ? ['--plugin-dir', skills.dir] : []),
     ...(denials.length ? ['--disallowedTools', denials.join(',')] : []),
     ...(reads.length ? ['--allowedTools', reads.join(',')] : []),
     // Beside the user's own MCP configuration, which Claude still loads: not --strict-mcp-config.
     ...(Object.keys(servers).length ? ['--mcp-config', JSON.stringify({ mcpServers: servers })] : []),
-    // Claude in Chrome, either way, so Antumi's setting wins over Claude Code's own default.
+    // Claude in Chrome, either way, so Rant's setting wins over Claude Code's own default.
     ...(userBrowser === undefined ? [] : [userBrowser ? '--chrome' : '--no-chrome'])
   ] }
 }

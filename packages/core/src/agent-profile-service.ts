@@ -60,7 +60,7 @@ function overlapping(left: readonly string[], right: readonly string[]): boolean
       || (!reverse.startsWith(`..${path.sep}`) && reverse !== '..' && !path.isAbsolute(reverse))
   }))
 }
-// What laying a member's worktree out takes: where Antumi keeps worktrees, and the project's setup.
+// What laying a member's worktree out takes: where Rant keeps worktrees, and the project's setup.
 export type DelegationWorkspaces = { root: string; setup: Pick<WorktreeSetup, 'requireTrusted' | 'setUp'> | null }
 // Holds the repository's lock for run, so no git operation of the user's runs in the source
 // meanwhile. The lock alone: `worktree add` touches refs and worktree records, not the source's
@@ -319,7 +319,7 @@ export class AgentProfileService {
     if (call.parentId !== parentId) throw new Rejection('agent-call-forbidden')
     const parent = this.lookup(parentId)
     const since = call.endedAt ?? call.updatedAt
-    // The user's own turns since it stopped; a delivery of results is Antumi's, not theirs.
+    // The user's own turns since it stopped; a delivery of results is Rant's, not theirs.
     const turnsSince = parent ? this.chats.messages(parent.id).filter((message) => message.role === 'user' && message.createdAt > since && !message.eventKey.includes('agent-result:')).length : 0
     const redoneBy = this.store.calls(parentId).find((other) => other.id !== call.id && other.createdAt > since && other.state === 'completed'
       && other.profile.agent === call.profile.agent && other.profile.id === call.profile.id && other.instruction === call.instruction)?.id ?? null

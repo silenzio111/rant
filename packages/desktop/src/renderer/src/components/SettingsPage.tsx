@@ -595,7 +595,7 @@ function AboutSettings() {
       <UpdateSettings />
       <SettingsRow label={t('SettingsPage.protocolVersion')} control={() => <span className="mono">{PROTOCOL_VERSION}</span>} />
       <SettingsRow
-        label="Antumi core"
+        label="Rant core"
         control={() => (
           <span className="connection" data-state={connection}>
             <span className="connection-dot" aria-hidden="true" />

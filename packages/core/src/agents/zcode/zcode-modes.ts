@@ -1,7 +1,7 @@
 import type { ChatPermissionMode } from '@antumi/protocol'
 
 // ZCode's collaboration modes, and plan apart from them: planning is a flag over the mode it then
-// carries the plan out in. readOnly runs in build, where every change asks, and Antumi refuses
+// carries the plan out in. readOnly runs in build, where every change asks, and Rant refuses
 // each ask; ZCode has no read-only mode of its own.
 export type ZCodeMode = { mode: 'build' | 'edit' | 'guarded' | 'yolo'; planEnabled: boolean }
 
@@ -20,7 +20,7 @@ export function isZCodeMode(mode: string): mode is ZCodePermissionMode {
   return Object.hasOwn(ZCODE_MODES, mode)
 }
 
-// The Antumi mode a session's config amounts to; build reads as readOnly where the stage chose that.
+// The Rant mode a session's config amounts to; build reads as readOnly where the stage chose that.
 export function antumiMode(config: { mode?: string; planEnabled?: boolean }, readOnly: boolean): ZCodePermissionMode | null {
   if (config.planEnabled || config.mode === 'plan') return 'plan'
   switch (config.mode) {

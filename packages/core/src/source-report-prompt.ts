@@ -27,7 +27,7 @@ export function reportRules(guidance = ''): string {
 export function reportInstruction(platform: string, config: SourceWritebackConfig | null): string {
   const posts = !!config && (config.review.comment || config.done.comment)
   return [
-    `这个事项支持回写到 ${platform}。做完工作、交给用户验收前，用 Antumi 的 ${SOURCE_REPORT_TOOL} 工具写一条完成总结；之后又改了就再写一次覆盖。` +
+    `这个事项支持回写到 ${platform}。做完工作、交给用户验收前，用 Rant 的 ${SOURCE_REPORT_TOOL} 工具写一条完成总结；之后又改了就再写一次覆盖。` +
       (posts ? '用户设置了在提交验收或验收通过时把它作为评论发到事项上。' : '它会显示给用户，由用户决定是否发到事项上。'),
     reportRules(config?.guidance),
     RESULT_FIELDS,

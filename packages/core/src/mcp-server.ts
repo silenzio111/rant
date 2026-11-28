@@ -17,9 +17,9 @@ import { BROWSER_ARGUMENTS, BROWSER_TOOL_SPECS, browserToolsOverCore, type Brows
 import { HISTORY_ARGUMENTS, HISTORY_TOOL_SPECS, historyToolsOverCore, type HistoryTools } from './mcp-history-tools'
 import { TERMINAL_ARGUMENTS, TERMINAL_TOOL_SPECS, terminalToolsOverCore, type TerminalTools } from './mcp-terminal-tools'
 
-// A tools-only MCP server over stdio, giving an agent Antumi's own tools: showing a file it wrote in
-// the chat, the browser Antumi hosts, terminals of its own in the app's panel, and, unless the user
-// turned it off, reading their history in Antumi.
+// A tools-only MCP server over stdio, giving an agent Rant's own tools: showing a file it wrote in
+// the chat, the browser Rant hosts, terminals of its own in the app's panel, and, unless the user
+// turned it off, reading their history in Rant.
 // Messages are newline-delimited JSON-RPC 2.0; stdout is the channel, so logs go to stderr.
 
 const Message = z.object({
@@ -203,7 +203,7 @@ function toolTable({ preview, browser, bookmarks, terminal, history, squad, agen
   if (agents) entries.push(...agents)
   if (teams) entries.push(...teams)
   if (management) entries.push(...management.filter((entry) => !planOnly || entry.spec.annotations.readOnlyHint))
-  // Antumi's list, not the checkout: a planning agent writes to it too.
+  // Rant's list, not the checkout: a planning agent writes to it too.
   if (todo) entries.push(...todo)
   if (source) entries.push(...source)
   if (pullRequests) entries.push(...pullRequests.filter((entry) => !planOnly || entry.spec.annotations.readOnlyHint))
@@ -300,7 +300,7 @@ export async function serveMcp(home: string | undefined, conversationId?: string
   const withCore = async <T>(work: (rpc: RpcConnection) => Promise<T>): Promise<T> => {
     const endpoint = await readCoreEndpoint(home)
     if (!endpoint) {
-      throw new Error('Antumi core 没有运行')
+      throw new Error('Rant core 没有运行')
     }
     const rpc = await connectRpc(coreUrl(endpoint))
     try {

@@ -218,7 +218,7 @@ export class ConversationService {
   private readonly cancelStops = new Map<string, Promise<void>>()
   // The tail of each conversation's sends and retries, for an agent that takes them one at a time.
   private readonly serialActions = new Map<string, Promise<void>>()
-  // Antumi's own questions waiting on the user, by request id.
+  // Rant's own questions waiting on the user, by request id.
   private readonly asks = new Map<string, { resolve: (answer: ChatAnswer) => void; reject: (error: Error) => void }>()
   // Conversations a scheduled run is carrying out, by the mode it runs in: nobody is there, so
   // what their agents ask is answered as the mode says (unattendedAnswer) until the user acts in
@@ -228,7 +228,7 @@ export class ConversationService {
   private readonly unattended = new Map<string, UnattendedRun>()
   // Requests already answered that way, which the next items may still show as open.
   private readonly autoAnswered = new Set<string>()
-  // Questions such a run's agent asked, waiting a while for the user before Antumi answers them
+  // Questions such a run's agent asked, waiting a while for the user before Rant answers them
   // (UNATTENDED_QUESTION_WAIT_MS), by conversation and request id.
   private readonly heldQuestions = new Map<string, NodeJS.Timeout>()
   // How long such a question waits; a test may shorten it.
@@ -243,8 +243,8 @@ export class ConversationService {
     private readonly emit: (event: ConversationEvent) => void,
     private readonly projects: ProjectRegistry,
     private readonly attachments: AttachmentStore,
-    // Antumi's MCP server for a conversation's agent, acting for that conversation; null leaves the
-    // agent without Antumi's tools.
+    // Rant's MCP server for a conversation's agent, acting for that conversation; null leaves the
+    // agent without Rant's tools.
     private readonly mcp: ((conversationId: string) => McpServer) | null = null,
     // Where a conversation started in worktrees lays them out; null offers none.
     private readonly worktreesRoot: string | null = null,
@@ -323,7 +323,7 @@ export class ConversationService {
   // The skills bundle an agent's start gets, from the library, or null for none; asked at each
   // start. A bundle that cannot be built keeps no agent from starting: it is noted and left out.
   private skillsFor: ((agent: AgentKind, selected?: readonly SkillRef[] | null) => Promise<{ dir: string } | null>) | null = null
-  // The user's MCP servers an agent's start gets beside Antumi's; asked at each start, like skills.
+  // The user's MCP servers an agent's start gets beside Rant's; asked at each start, like skills.
   // readOnly: for a group chat member, which gets only the servers' read-only tools.
   private userMcpFor: ((agent: AgentKind, readOnly: boolean, selected?: readonly string[] | null) => AgentMcpServer[]) | null = null
   setUserMcpProvider(provider: (agent: AgentKind, readOnly: boolean, selected?: readonly string[] | null) => AgentMcpServer[]): void {
@@ -334,7 +334,7 @@ export class ConversationService {
   }
 
   // What a conversation opened for a chat platform's asker starts with in place of everything
-  // above: Antumi's MCP server serving only these tools. Without it none can start.
+  // above: Rant's MCP server serving only these tools. Without it none can start.
   private channelTools: { mcp(conversationId: string): McpServer; tools: readonly string[] } | null = null
   setChannelTools(provider: { mcp(conversationId: string): McpServer; tools: readonly string[] }): void {
     this.channelTools = provider
@@ -692,7 +692,7 @@ export class ConversationService {
     if (permissionMode) this.store.setChatOptions(id, { permissionMode })
     if (model || effort || start.account) this.store.setChatOptions(id, { [agent]: { model, effort, ...(start.account ? { account: start.account } : {}) } })
     // The paths as picked, not resolved: the same strings a task stores for them. Not a worktree
-    // Antumi laid out for a delegated member (start.unlisted): no one picks that again.
+    // Rant laid out for a delegated member (start.unlisted): no one picks that again.
     if (!start.unlisted) this.projects.remember(picked)
     // The agent starts once setup ends; a failure shows in its tab, with no first message to tell the agent in.
     if (made.length && setups.length && this.worktreeSetup) {
@@ -1200,8 +1200,8 @@ export class ConversationService {
     return this.withChat(this.store.get(id)!)
   }
 
-  // A session the agent ran outside Antumi, taken in as a stage that has ended, on that session: the
-  // next start resumes it, as it would a stage of Antumi's own. title: what the session was called.
+  // A session the agent ran outside Rant, taken in as a stage that has ended, on that session: the
+  // next start resumes it, as it would a stage of Rant's own. title: what the session was called.
   importStage(id: string, agent: AgentKind, providerSessionId: string | null, transcript: Transcript, title: { text: string; locked: boolean } | null = null, update?: { stageId: string; order: readonly string[] }, origin?: { account?: string | null; backend?: string | null }): Conversation {
     const current = this.get(id)
     if (current.sessionId || this.launching.has(id)) throw new Rejection('conversation-running')
@@ -1453,7 +1453,7 @@ export class ConversationService {
       this.wire?.record(id, stage.id, [{ dir: 'spawn', text: JSON.stringify({ command: command.command, args: command.args, cwd: current.workspacePath }) }])
       if (unsetEnv.length && !(await this.daemon.request('info', {})).features?.includes('unset-env')) {
         ({ env, unsetEnv } = blankProxyUnset({ env, unsetEnv }))
-        if (unsetEnv.length) throw new Rejection('daemon-outdated', '当前运行的 Antumi 后台版本过旧，无法安全隔离环境变量，请重启后台后重试')
+        if (unsetEnv.length) throw new Rejection('daemon-outdated', '当前运行的 Rant 后台版本过旧，无法安全隔离环境变量，请重启后台后重试')
       }
       // Locked down, it gets none of the daemon's own environment either (the user's keys and tokens).
       const spawned = await agentCliAccess.use(agent, () => this.daemon.request(locked ? 'spawnPipeClean' : 'spawnPipe', { agent, command: command.command, args: command.args, cwd: current.workspacePath, env: { ...env, [PROCESS_OWNER_ENV]: processOwner({ kind: 'conversation', id }) }, ...(unsetEnv.length ? { unsetEnv } : {}) }))
@@ -1537,7 +1537,7 @@ export class ConversationService {
     const profile = conversation.profile
     const notes = [profile ? `你是用户配置的智能体「${profile.name}」。\n${profile.instructions}` : '']
     if (!this.automaticInvestigation?.owns(conversation.id) && this.delegationAvailable?.(conversation.id) && !conversation.parentConversationId && !conversation.discussionId && !conversation.squadRunId && !conversation.routineId && !isHelper(conversation)) {
-      notes.push('用户用 @ 点名智能体时，先查找对应智能体并委派，不要自行代替它回答。需要其他专业智能体协助时，可用 Antumi 的 antumi_agent_list 查找可调用的智能体（用户配置的，以及本机可直接调用的外部智能体），再用 antumi_agent_dispatch 委派具体子任务（说明目标、必要背景、文件范围和交付要求）。这是独立子会话，不自动继承聊天历史。只读委派和 workspace: worktree 的开发委派派出即开始，在主会话目录里改文件的开发委派等这一轮结束才开始；派出只读审阅后，别再改派给它看的那些文件，等它的结果回来。结果都在这一轮结束后交回，Antumi 会自动继续当前会话，所以派完没有别的事就结束回合。用 antumi_agent_status 查看进度；不要反复轮询。跨很多目录、彼此不重叠的机械性改动，可以拆成几个 workspace: worktree 的开发委派同时做：先把自己的改动提交，派出后可以继续做不相关的事，但别改派出去的那些文件；结果回来后合并各个分支（git merge），解决冲突，重新跑检查。')
+      notes.push('用户用 @ 点名智能体时，先查找对应智能体并委派，不要自行代替它回答。需要其他专业智能体协助时，可用 Rant 的 antumi_agent_list 查找可调用的智能体（用户配置的，以及本机可直接调用的外部智能体），再用 antumi_agent_dispatch 委派具体子任务（说明目标、必要背景、文件范围和交付要求）。这是独立子会话，不自动继承聊天历史。只读委派和 workspace: worktree 的开发委派派出即开始，在主会话目录里改文件的开发委派等这一轮结束才开始；派出只读审阅后，别再改派给它看的那些文件，等它的结果回来。结果都在这一轮结束后交回，Rant 会自动继续当前会话，所以派完没有别的事就结束回合。用 antumi_agent_status 查看进度；不要反复轮询。跨很多目录、彼此不重叠的机械性改动，可以拆成几个 workspace: worktree 的开发委派同时做：先把自己的改动提交，派出后可以继续做不相关的事，但别改派出去的那些文件；结果回来后合并各个分支（git merge），解决冲突，重新跑检查。')
       notes.push('用户 @团队（含 antumi://squad/<id> 引用）时，用 antumi_team_list 查找准确团队，再用 antumi_team_dispatch 交给该团队，不代替团队完成。指令须带必要背景、项目范围和验收标准。团队在独立任务工作区开发，按当前授权直接执行。派出后结束回合，结果会自动交回；收到有效提交后检查主工作区并在当前授权内合并、解决冲突和重新验证，不自动 push 或接受任务。')
     }
     return notes.filter(Boolean).join('\n\n')
@@ -2100,7 +2100,7 @@ export class ConversationService {
     return new Promise((resolve, reject) => this.asks.set(requestId, { resolve: (answer) => resolve(answer.decision), reject }))
   }
 
-  // A question of Antumi's answered as cancelled (the agent went, the stage was replayed) has
+  // A question of Rant's answered as cancelled (the agent went, the stage was replayed) has
   // nobody left to tell; its waiter learns so here.
   private settleAsks(items: readonly ChatItem[]): void {
     for (const item of items) {
@@ -2458,7 +2458,7 @@ export class ConversationService {
       // Only folders no process is shown to use; the others stay until one is.
       await this.settleLaunches().catch((error: unknown) => console.error('[antumi-core] settling launch files failed', error))
       await rmdir(launchRoot(this.sessionsRoot, id)).catch(() => {})
-      // The folder goes too, unless it still holds the workspace Antumi made, which stays.
+      // The folder goes too, unless it still holds the workspace Rant made, which stays.
       await rmdir(directory).catch(() => {})
       await rm(this.attachments.pastedTextDir(id), { recursive: true, force: true }).catch(() => {})
       this.store.delete(id)
@@ -2485,7 +2485,7 @@ export class ConversationService {
     if (!saved) return
     if (message.role === 'assistant' && message.complete) this.store.completePendingUsers(stage.id)
     if (message.role === 'user' && !conversation.titleLocked && conversation.title === '新会话') {
-      // The user's own words name it, not Antumi's note of a branch switch before them.
+      // The user's own words name it, not Rant's note of a branch switch before them.
       const first = withoutBranchSwitchNote(text).split(/\r?\n/).map((line) => line.trim().replace(/\s+/g, ' ')).find(Boolean)
       if (first) {
         this.changed(this.store.update(conversation.id, { title: [...first].slice(0, 40).join('') }))
@@ -2660,7 +2660,7 @@ export class ConversationService {
     return this.preparing.has(stageId) || [...this.launches.values()].some((launched) => launched.stageId === stageId)
   }
 
-  // What the user said in a message: of a handoff's, only their note, as Antumi's instruction to read
+  // What the user said in a message: of a handoff's, only their note, as Rant's instruction to read
   // the file is not theirs and stays out of the title, search and later handoffs.
   private userPart(id: string, text: string): string {
     const handoff = parseHandoffMessage(text)

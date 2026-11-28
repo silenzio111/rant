@@ -2,7 +2,7 @@
 
 # Rant
 
-Rant 基于 Antumi，桌面版使用 Tauri，目前支持 Apple 芯片 Mac。下文的 Antumi 下载和演示属于上游项目。Rant 的构建、安装和功能范围见 [桌面端说明](docs/RANT.md)。
+Rant 基于 Antumi，桌面版使用 Tauri，目前支持 Apple 芯片和 Intel Mac。下文的 Antumi 下载和演示属于上游项目。Rant 的构建、安装和功能范围见 [桌面端说明](docs/RANT.md)。
 
 **让已经装好的 Claude Code、Codex 等 Agent 自动排查 bug、替你在群里答疑、几个一起把活做完。**
 
@@ -12,7 +12,7 @@ Rant 基于 Antumi，桌面版使用 Tauri，目前支持 Apple 芯片 Mac。下
 [![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)](docs/MOBILE.md)
 [![License](https://img.shields.io/github/license/flyhero/antumi?color=lightgrey)](LICENSE)
 
-[下载](https://github.com/flyhero/antumi/releases) · [三分钟开始](#三分钟开始) · [主要能力](#主要能力) · [支持的 Agent](#支持的-agent) · [文档](#文档)
+[上游 Antumi 下载](https://github.com/flyhero/antumi/releases) · [三分钟开始](#三分钟开始) · [主要能力](#主要能力) · [支持的 Agent](#支持的-agent) · [文档](#文档)
 
 **简体中文** · [English](README.en.md)
 
@@ -31,7 +31,7 @@ Rant 基于 Antumi，桌面版使用 Tauri，目前支持 Apple 芯片 Mac。下
   <a href="#支持的-agent" title="CodeArts"><img src="docs/assets/agents/codearts.svg" alt="CodeArts" width="32" height="32" /></a>
 </p>
 
-<img src="docs/assets/showcase.png" alt="Antumi 桌面端，同一个会话在手机上接着做，同事在 Slack、飞书、钉钉群里 @ 智能体" />
+<img src="docs/assets/showcase.png" alt="Rant 桌面端，同一个会话在手机上接着做，同事在 Slack、飞书、钉钉群里 @ 智能体" />
 
 **一分钟看完：** 三个 bug，从收件箱一路做到合并。
 
@@ -43,7 +43,7 @@ https://github.com/user-attachments/assets/74747188-10e9-4d1d-b444-86c867f25c58
 
 你已经在终端里用 Claude Code、Codex 或其他 Agent CLI，想让它们多干点活：新 bug 来了先查一遍，同事问代码的事替你答，大一点的活几个 Agent 一起做。
 
-Antumi 不替换这些 CLI，也不要求重新登录。终端里聊到一半的会话可以导进来接着聊。
+Rant 不替换这些 CLI，也不要求重新登录。终端里聊到一半的会话可以导进来接着聊。
 
 ## 主要能力
 
@@ -51,7 +51,7 @@ Antumi 不替换这些 CLI，也不要求重新登录。终端里聊到一半的
 
 ### 新 bug 进来，自动排查
 
-GitHub、Jira、Linear、禅道的新 issue 一同步进来，Antumi 就自动开一个排查会话：Agent 读问题原文、附件图片和代码，找出原因，给出修改方案。你放开权限，它接着把代码改了。
+GitHub、Jira、Linear、禅道的新 issue 一同步进来，Rant 就自动开一个排查会话：Agent 读问题原文、附件图片和代码，找出原因，给出修改方案。你放开权限，它接着把代码改了。
 
 每条问题的状态和排查记录都在收件箱里。也可以只挑一条手动排查，或导入成任务：Agent 先拿出计划，你批准后才改代码。
 
@@ -67,7 +67,7 @@ GitHub、Jira、Linear、禅道的新 issue 一同步进来，Antumi 就自动�
 
 [怎么接](docs/GETTING-STARTED.md#让同事在-slack飞书或钉钉上提问) · [它能碰到什么](docs/CHANNELS.md#信任模型)
 
-<img src="docs/assets/features/channel.webp" alt="群里答疑演示：智能体接上飞书，同事在群里 @ 它提问，它读代码后把答案回在群里，Antumi 的提问记录里能看到问题、回答和读过的文件" width="100%" />
+<img src="docs/assets/features/channel.webp" alt="群里答疑演示：智能体接上飞书，同事在群里 @ 它提问，它读代码后把答案回在群里，Rant 的提问记录里能看到问题、回答和读过的文件" width="100%" />
 
 ### 多个 Agent 自由协作
 
@@ -93,7 +93,7 @@ GitHub、Jira、Linear、禅道的新 issue 一同步进来，Antumi 就自动�
    xattr -dr com.apple.quarantine /Applications/Rant.app
    ```
 
-2. **交一个小任务。** 侧栏「任务」点 +，选项目和 Agent，写一句要改什么，点「开始执行」。Antumi 建好独立 worktree。Agent 先拿出计划，你批准后它才改代码。
+2. **交一个小任务。** 侧栏「任务」点 +，选项目和 Agent，写一句要改什么，点「开始执行」。Rant 建好独立 worktree。Agent 先拿出计划，你批准后它才改代码。
 
 3. **验收。** 做完会有系统通知。在右侧检查器看整条分支的 diff，跑项目检查，让 Agent 在内置浏览器里打开页面。满意了再合并。
 
@@ -126,7 +126,7 @@ pnpm dev
 
 开发版默认使用独立的 `~/.rant-dev`，不会连接正式数据。
 
-`pnpm dev` 启动 Tauri 桌面端及 Antumi 的 Node.js 后端。当前只支持 Apple Silicon Mac。`pnpm build` 构建界面、后台和桌面壳，`pnpm dist:mac` 生成自带 Node.js 的 `.app` 和 `.dmg`。产物在 `packages/desktop-tauri/src-tauri/target/release/bundle/`，步骤见[发版与打包](docs/RELEASING.md)。
+`pnpm dev` 启动 Tauri 桌面端及 Rant 的 Node.js 后端。当前只支持 Apple Silicon Mac。`pnpm build` 构建界面、后台和桌面壳，`pnpm dist:mac` 生成自带 Node.js 的 `.app` 和 `.dmg`。产物在 `packages/desktop-tauri/src-tauri/target/release/bundle/`，步骤见[发版与打包](docs/RELEASING.md)。
 
 </details>
 
@@ -150,9 +150,9 @@ pnpm dev
 | [**Kimi Code**](docs/KIMI.md) | `kimi acp`（Node.js 版 2.3.2+） | Default · Plan · Auto | ✓ | ✓ | ✓ |
 | [**Gemini CLI**](docs/GEMINI.md) | `gemini --acp`（0.66.0+） | Default · Auto Edit · Plan | ✓ | — | ✓ |
 | [**CodeBuddy**](docs/CODEBUDDY.md) | `codebuddy --acp` | 每次询问 · 自动接受编辑 · 规划 · 自动审查 | ✓ | — | ✓ |
-| [**CodeArts**](docs/CODEARTS.md) | `codearts serve`（经 Antumi 的桥） | Build · 自动 · 规划 · 只读 | — | ✓ | ✓ |
+| [**CodeArts**](docs/CODEARTS.md) | `codearts serve`（经 Rant 的桥） | Build · 自动 · 规划 · 只读 | — | ✓ | ✓ |
 
-「只读委派」为 — 的，只能以可改代码的方式被委派。你自己聊的会话里，「全部放行」不会默认选中。定时和预约这类无人值守运行，新安装默认「全部放行」，可在设置 → 权限改成更谨慎的「稳妥」。设置 → 外部智能体还会列出 Antumi 认识、但尚未接入的 Agent CLI。
+「只读委派」为 — 的，只能以可改代码的方式被委派。你自己聊的会话里，「全部放行」不会默认选中。定时和预约这类无人值守运行，新安装默认「全部放行」，可在设置 → 权限改成更谨慎的「稳妥」。设置 → 外部智能体还会列出 Rant 认识、但尚未接入的 Agent CLI。
 
 也可以不走官方账号：在设置 → 服务商接入火山方舟、智谱、Kimi 等编程套餐，或自定义接口。Cursor 用不了服务商。通过代理使用订阅账号可能违反服务条款并导致封号，见[使用指南](docs/GETTING-STARTED.md#模型服务商)。
 

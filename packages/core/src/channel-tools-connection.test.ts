@@ -7,7 +7,7 @@ import { holdToChannelTools, ownsChannelTools, startRpcServer, type RpcHandlers,
 const OWN = '11111111-1111-4111-8111-111111111111'
 const OTHER = '22222222-2222-4222-8222-222222222222'
 
-// The connection Antumi's MCP server opens for a locked-down conversation, against core's real server.
+// The connection Rant's MCP server opens for a locked-down conversation, against core's real server.
 describe('a channel-tools connection', () => {
   let server: RpcServer
   let url: string

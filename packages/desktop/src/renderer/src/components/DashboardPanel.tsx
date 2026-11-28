@@ -20,7 +20,7 @@ import { Segmented } from './SettingsControls'
 import { StatusIcon } from './StatusIcon'
 
 const SOURCE_OPTIONS = localized(() => [
-  { value: 'all', label: t('UsageAnalytics.all') }, { value: 'antumi', label: 'Antumi' }, { value: 'external', label: t('UsageAnalytics.external') }
+  { value: 'all', label: t('UsageAnalytics.all') }, { value: 'antumi', label: 'Rant' }, { value: 'external', label: t('UsageAnalytics.external') }
 ] as const)
 const RANGE_OPTIONS = localized(() => DASHBOARD_RANGES.map((range) => ({ value: String(range), label: t('DashboardPanel.days', { range }) })))
 const reportTime = (at: number) => new Intl.DateTimeFormat(getLocale(), { hour: '2-digit', minute: '2-digit', hour12: false }).format(at)

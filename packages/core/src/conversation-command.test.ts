@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { chatCommand } from './conversation-command'
 
 describe('chatCommand', () => {
-  it('gives Codex Antumi\'s tools and hides the ChatGPT app\'s browser beside them', () => {
+  it('gives Codex Rant\'s tools and hides the ChatGPT app\'s browser beside them', () => {
     const mcp = { command: 'node', args: ['mcp.mjs', '--home', '/k'] }
     const args = chatCommand('codex', null, false, null, [], { mcp }).args
     expect(args.slice(0, 5)).toEqual(['app-server', '-c', 'mcp_servers.antumi.command="node"', '-c', 'mcp_servers.antumi.args=["mcp.mjs","--home","/k"]'])
     expect(args).toEqual(expect.arrayContaining(['-c', 'mcp_servers.cua_repl={command="/usr/bin/true",enabled=false}']))
-    // Without Antumi's tools there is nothing to choose between, and nothing is hidden.
+    // Without Rant's tools there is nothing to choose between, and nothing is hidden.
     expect(chatCommand('codex', null, false, null, []).args).toEqual(['app-server'])
   })
 
@@ -23,7 +23,7 @@ describe('chatCommand', () => {
     expect(chatCommand('claude', 's', false, null, []).args).not.toContain('--permission-mode')
   })
 
-  it('gives each agent the user\'s MCP servers beside Antumi\'s, asking about their tools as for any other', () => {
+  it('gives each agent the user\'s MCP servers beside Rant\'s, asking about their tools as for any other', () => {
     const userMcp = [
       { name: 'github', type: 'stdio' as const, command: 'node', args: ['mcp.mjs', '--run', 'github'] },
       { name: 'docs', type: 'http' as const, url: 'https://mcp.example.com/mcp' }
@@ -37,7 +37,7 @@ describe('chatCommand', () => {
     } })
     expect(claude).not.toContain('--strict-mcp-config')
     expect(claude[claude.indexOf('--allowedTools') + 1]).not.toContain('github')
-    // Without Antumi's server the user's still go.
+    // Without Rant's server the user's still go.
     expect(chatCommand('claude', 's', false, null, [], { userMcp }).args).toContain('--mcp-config')
     expect(chatCommand('codex', null, false, null, [], { userMcp }).args).toEqual([
       'app-server',
@@ -48,13 +48,13 @@ describe('chatCommand', () => {
 
   it('starts the packaged MCP launcher with the env it needs, which no wrapper could add on Windows', () => {
     const env = { ELECTRON_RUN_AS_NODE: '1' }
-    const mcp = { command: 'Antumi.exe', args: ['mcp.mjs'], env }
-    const userMcp = [{ name: 'github', type: 'stdio' as const, command: 'Antumi.exe', args: ['mcp.mjs', '--run', 'github'], env }]
+    const mcp = { command: 'Rant.exe', args: ['mcp.mjs'], env }
+    const userMcp = [{ name: 'github', type: 'stdio' as const, command: 'Rant.exe', args: ['mcp.mjs', '--run', 'github'], env }]
     const claude = chatCommand('claude', 's', false, null, [], { mcp, userMcp }).args
     expect(JSON.parse(claude[claude.indexOf('--mcp-config') + 1] ?? '{}')).toMatchObject({ mcpServers: { antumi: { env }, github: { env } } })
     expect(chatCommand('codex', null, false, null, [], { mcp, userMcp }).args).toEqual(expect.arrayContaining([
       '-c', 'mcp_servers.antumi.env={"ELECTRON_RUN_AS_NODE"="1"}',
-      '-c', 'mcp_servers.github={command="Antumi.exe",args=["mcp.mjs","--run","github"],env={"ELECTRON_RUN_AS_NODE"="1"}}'
+      '-c', 'mcp_servers.github={command="Rant.exe",args=["mcp.mjs","--run","github"],env={"ELECTRON_RUN_AS_NODE"="1"}}'
     ]))
   })
 
@@ -103,7 +103,7 @@ describe('chatCommand', () => {
     expect(chatCommand('claude', 's', false, null, []).args).not.toContain('--allowedTools')
   })
 
-  it('tells each agent with Antumi\'s tools when to note down what is left for the user, beside its vault', () => {
+  it('tells each agent with Rant\'s tools when to note down what is left for the user, beside its vault', () => {
     const mcp = { command: 'node', args: ['mcp.mjs'] }
     const vault = { path: '/notes/vault', write: true }
     const claude = chatCommand('claude', 's', false, null, [], { mcp, knowledgeBase: vault }).args
@@ -114,7 +114,7 @@ describe('chatCommand', () => {
     expect(note).toContain('user_todo_add')
     expect(claude[claude.indexOf('--allowedTools') + 1]).toContain('mcp__antumi__user_todo_add')
     expect(chatCommand('codex', null, false, null, [], { mcp }).args).toContainEqual(expect.stringMatching(/^developer_instructions=".*user_todo_add.*"$/))
-    // Without Antumi's tools there is nothing to note them down with.
+    // Without Rant's tools there is nothing to note them down with.
     expect(chatCommand('claude', 's', false, null, []).args).not.toContain('--append-system-prompt')
   })
 
@@ -126,7 +126,7 @@ describe('chatCommand', () => {
     expect(chatCommand('codex', null, false, null, [], { mcp, todos: false }).args.join(' ')).not.toContain('user_todo')
   })
 
-  it('hands Antumi\'s skills to the agents that load a folder of them, each its own way', () => {
+  it('hands Rant\'s skills to the agents that load a folder of them, each its own way', () => {
     const skills = { dir: '/antumi/skills/bundles/abc' }
     expect(chatCommand('claude', 's', false, null, [], { skills }).args).toEqual(expect.arrayContaining(['--plugin-dir', '/antumi/skills/bundles/abc']))
     expect(chatCommand('claude', 's', false, null, [], { skills }).args).not.toContain('--add-dir')

@@ -5,7 +5,7 @@ import type { ChatItems } from './chat-items'
 export type AntumiAsk = Extract<ChatRecord, { dir: 'ask' }>['ask']
 export type AntumiResolution = Extract<ChatRecord, { dir: 'answer' }>['resolution']
 
-// Questions Antumi itself puts to the user mid-chat (the site its browser may open, a command an
+// Questions Rant itself puts to the user mid-chat (the site its browser may open, a command an
 // agent wants run in a terminal of its own), shown as
 // approvals beside the agent's own. Both drivers hold one, fed from the stage's records, so a
 // replayed stage shows them answered as they were.

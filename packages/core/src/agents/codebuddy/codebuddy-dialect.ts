@@ -15,7 +15,7 @@ export const codebuddyDialect: AcpDialect = {
   modes: { ask: 'default', acceptEdits: 'acceptEdits', plan: 'plan', auto: 'auto', bypass: 'bypassPermissions' },
   toolName: (_input, _name, title) => {
     const mcp = title?.match(MCP_TOOL)
-    // Antumi knows an MCP tool as <server>.<tool>, as it does Codex's and Cursor's.
+    // Rant knows an MCP tool as <server>.<tool>, as it does Codex's and Cursor's.
     if (mcp) return `${mcp[1]}.${mcp[2]}`
     if (title === 'Agent') return 'Task'
     if (title === 'ExitPlanMode') return title

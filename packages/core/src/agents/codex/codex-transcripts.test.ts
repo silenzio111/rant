@@ -135,7 +135,7 @@ describe('codexTranscripts', () => {
     writeFileSync(rollout(THREAD), text(LINES))
     const packed = '01a15e1a-0000-7000-8000-000000000002'
     writeFileSync(`${rollout(packed)}.zst`, zstdCompressSync(Buffer.from(text([JSON.stringify(meta({ id: packed })), ...LINES.slice(1)]))))
-    // A subagent's review, and a thread Antumi itself started: neither the user's to import.
+    // A subagent's review, and a thread Rant itself started: neither the user's to import.
     const others = [{ source: { subagent: { other: 'guardian' } }, thread_source: 'guardian_review' }, { originator: 'antumi', thread_source: null }]
     others.forEach((extra, index) => {
       const id = `01a15e1a-0000-7000-8000-00000000001${index}`

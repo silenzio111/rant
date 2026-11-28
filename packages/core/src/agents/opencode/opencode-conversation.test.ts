@@ -39,7 +39,7 @@ beforeEach(() => {
   const request = daemon.request
   daemon.request = async (method, params) => {
     const result = await request(method, params)
-    // OpenCode loads Antumi's MCP server from its config, which reports once it has the tools.
+    // OpenCode loads Rant's MCP server from its config, which reports once it has the tools.
     if (method === 'spawnPipe') {
       const { env } = z.object({ env: z.record(z.string(), z.string()) }).parse(params)
       const config = z.object({ mcp: z.object({ servers: z.object({ antumi: z.object({ command: z.array(z.string()) }) }) }) }).parse(JSON.parse(env.OPENCODE_CONFIG_CONTENT ?? '{}'))
@@ -81,7 +81,7 @@ async function twoTurns(): Promise<string> {
   return created.id
 }
 
-it('starts OpenCode with the agents Antumi adds and its MCP server, reporting once listed, in its environment', async () => {
+it('starts OpenCode with the agents Rant adds and its MCP server, reporting once listed, in its environment', async () => {
   await service.create('opencode', [])
   const env = z.object({ env: z.record(z.string(), z.string()) }).parse(daemon.spawns[0]).env
   const config = JSON.parse(env.OPENCODE_CONFIG_CONTENT ?? '{}')

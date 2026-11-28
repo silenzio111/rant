@@ -37,7 +37,7 @@ const team = {
 const command = { name: 'review', description: 'Review changes', prompt: 'Review $ARGUMENTS', projectPath: null }
 const routine = { title: 'Daily review', schedule: { kind: 'daily', time: '09:00' }, target: { kind: 'new', agent: 'claude', projectPaths: [], text: 'Review changes' } }
 
-describe('Antumi management MCP', () => {
+describe('Rant management MCP', () => {
   let root: string
   let tasks: TaskStore
   let conversationStore: ConversationStore

@@ -31,7 +31,7 @@ describe('Kimi Code CLI', () => {
     expect(kimiInstallation('darwin').shell).toBe('bash')
     expect(kimiInstallation('linux').shell).toBe('bash')
     expect(kimi.command({ providerSessionId: null, resume: false, handoffPath: null, extraProjects: [] })).toEqual({ command: 'kimi', args: ['acp'] })
-    // Its native fork retains the source MCP servers; Antumi must create a scoped handoff instead.
+    // Its native fork retains the source MCP servers; Rant must create a scoped handoff instead.
     expect(kimi.session.nativeFork).toBe('none')
   })
 })

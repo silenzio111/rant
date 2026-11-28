@@ -47,14 +47,14 @@ export const MESSAGES = {
   "Backdrop.presetSunset": {"zh":"落日余晖","en":"Sunset"},
   "Backdrop.presetNebula": {"zh":"静谧星云","en":"Nebula"},
   "Backdrop.presetForest": {"zh":"深海森光","en":"Forest"},
-  "Backdrop.originAurora": {"zh":"Antumi 内置渐变：极光般的紫蓝光晕","en":"Antumi gradient: violet and blue aurora"},
-  "Backdrop.originSunset": {"zh":"Antumi 内置渐变：落日般的暖色余晖","en":"Antumi gradient: warm sunset glow"},
-  "Backdrop.originNebula": {"zh":"Antumi 内置渐变：静谧的星云色彩","en":"Antumi gradient: quiet nebula colors"},
-  "Backdrop.originForest": {"zh":"Antumi 内置渐变：深海与森林的微光","en":"Antumi gradient: deep ocean and forest light"},
+  "Backdrop.originAurora": {"zh":"Rant 内置渐变：极光般的紫蓝光晕","en":"Rant gradient: violet and blue aurora"},
+  "Backdrop.originSunset": {"zh":"Rant 内置渐变：落日般的暖色余晖","en":"Rant gradient: warm sunset glow"},
+  "Backdrop.originNebula": {"zh":"Rant 内置渐变：静谧的星云色彩","en":"Rant gradient: quiet nebula colors"},
+  "Backdrop.originForest": {"zh":"Rant 内置渐变：深海与森林的微光","en":"Rant gradient: deep ocean and forest light"},
   "IntegrationHelp.sourceTitle": {"zh": "缺少你需要的任务来源？", "en": "Missing a task source you need?"},
   "IntegrationHelp.sourceDescription": {"zh": "告诉作者你想接入什么，也可以开发自己的来源插件。", "en": "Tell the author what you need, or build your own task source plugin."},
   "IntegrationHelp.agentTitle": {"zh": "没有你常用的 Agent？", "en": "Can't find your usual Agent?"},
-  "IntegrationHelp.agentDescription": {"zh": "告诉作者你希望支持哪个 Agent，或了解如何接入。自行接入需修改 Antumi 源码。", "en": "Tell the author which Agent you'd like supported, or learn how to add it. Adding an Agent requires changes to Antumi's source code."},
+  "IntegrationHelp.agentDescription": {"zh": "告诉作者你希望支持哪个 Agent，或了解如何接入。自行接入需修改 Rant 源码。", "en": "Tell the author which Agent you'd like supported, or learn how to add it. Adding an Agent requires changes to Rant's source code."},
   "IntegrationHelp.sourceRequest": {"zh": "来源接入请求", "en": "Task source integration request"},
   "IntegrationHelp.agentRequest": {"zh": "Agent 接入请求", "en": "Agent integration request"},
   "IntegrationHelp.issue": {"zh": "提 Issue", "en": "Open an issue"},
@@ -86,7 +86,7 @@ export const MESSAGES = {
   "ProfileEditor.notEnabled": {"zh":"未启用","en":"Not enabled"},
   "ProfileEditor.notConnected": {"zh":"待接入","en":"Not connected"},
   "ProfileEditor.connectionCount": {"zh":"已配置 {count} 个平台","en":"{count} platforms configured"},
-  "ProfileEditor.localAvailable": {"zh":"可在 Antumi 中使用","en":"Available in Antumi"},
+  "ProfileEditor.localAvailable": {"zh":"可在 Rant 中使用","en":"Available in Rant"},
   "ProfileEditor.platformOnly": {"zh":"仅用于聊天平台","en":"Chat platforms only"},
   "ProfileEditor.unsaved": {"zh":"有未保存的更改","en":"Unsaved changes"},
   "ProfileEditor.saved": {"zh":"配置已保存","en":"Configuration saved"},
@@ -173,7 +173,7 @@ export const MESSAGES = {
   "AutoInvestigation.chooseAgent": {"zh": "选择 Agent", "en": "Choose an Agent"},
   "AutoInvestigation.modeHint": {"zh": "Agent 按所选权限模式自行排查，不会停下来问你；只读和规划模式下遇到需要授权的操作仍会等你。它可以做什么，由提示词决定。所有来源同时只主动排查 1 个问题。", "en": "The Agent investigates on its own in the chosen permission mode without asking you; read-only and planning modes still wait when an action needs approval. The prompt says what it may do. Only one automatic investigation runs actively across all sources."},
   "AutoInvestigation.note": {"zh": "提示词", "en": "Prompt"},
-  "AutoInvestigation.noteHint": {"zh": "告诉中枢每类事项怎么处理。怎么新建任务、怎么写结论，Antumi 会另外告诉它。", "en": "Tell the coordinator what to do with each kind of issue. Antumi tells it separately how to open tasks and report."},
+  "AutoInvestigation.noteHint": {"zh": "告诉中枢每类事项怎么处理。怎么新建任务、怎么写结论，Rant 会另外告诉它。", "en": "Tell the coordinator what to do with each kind of issue. Rant tells it separately how to open tasks and report."},
   "AutoInvestigation.noteReset": {"zh": "恢复默认", "en": "Restore default"},
   "AutoInvestigation.limit": {"zh": "每日处理上限", "en": "New issues per day"},
   "AutoInvestigation.connectionHint": {"zh": "来源恢复同步后开始自动处理，已有事项不自动执行。", "en": "Automation starts when source sync resumes. Existing issues are excluded."},
@@ -350,7 +350,7 @@ export const MESSAGES = {
   "ChatVisualization.sendPrompt": {"zh": "将预览中的这条消息发送给 Agent？", "en": "Send this message from the preview to the Agent?"},
   "PluginPage.loading": {"zh": "正在打开页面…", "en": "Opening the page…"},
   "PluginPage.failed": {"zh": "页面打不开：{message}", "en": "The page could not open: {message}"},
-  "PluginPage.unavailable": {"zh": "当前桌面端无法显示插件页面，请更新 Antumi。", "en": "This app cannot show plugin pages. Update Antumi."},
+  "PluginPage.unavailable": {"zh": "当前桌面端无法显示插件页面，请更新 Rant。", "en": "This app cannot show plugin pages. Update Rant."},
   "PluginPage.retry": {"zh": "重试", "en": "Retry"},
   "PluginPage.heldInBackground": {"zh": "页面在后台时暂停了这次请求，请重试", "en": "This request was paused while the page was in the background; try again"},
   "ProjectColor.label": {"zh": "项目颜色", "en": "Project color"},
@@ -399,10 +399,10 @@ export const MESSAGES = {
   "MarkdownTheme.removeConfirm": {"zh": "移除主题「{name}」？正在使用时会回到默认主题。", "en": "Remove “{name}”? If active, the default theme will be used."},
   "MarkdownTheme.saved": {"zh": "主题已保存并应用。", "en": "Theme saved and applied."},
   "MarkdownTheme.libraryFull": {"zh": "最多保存 {count} 款主题，请先移除不再使用的主题。", "en": "You can save up to {count} themes. Remove an unused theme first."},
-  "MarkdownTheme.importError": {"zh": "无法导入：请选择 64 KB 以内的 CSS 或 Antumi 主题 JSON，检查格式及样式规则。", "en": "Import failed. Choose a CSS or Antumi theme JSON file under 64 KB and check its format and style rules."},
+  "MarkdownTheme.importError": {"zh": "无法导入：请选择 64 KB 以内的 CSS 或 Rant 主题 JSON，检查格式及样式规则。", "en": "Import failed. Choose a CSS or Rant theme JSON file under 64 KB and check its format and style rules."},
   "MarkdownTheme.communityHint": {"zh": "暂无社区主题。可以自行创建主题，或导入自己选择的 CSS / 主题文件。", "en": "No community themes yet. Create your own theme or import a CSS or theme file of your choice."},
   "MarkdownTheme.draftHint": {"zh": "正在实时预览草稿；保存后才会应用到聊天回复、计划和文件预览。", "en": "The preview shows your draft. Replies, plans, and file previews change only after saving."},
-  "MarkdownTheme.cssHint": {"zh": "主题仅调整配色与装饰。字体、字号、行高、内容宽度和缩放声明会被忽略；段距使用统一阅读设置。支持深浅模式 @media，背景和正文沿用 Antumi 配色。", "en": "Themes change colors and decoration only. Font family, font size, line height, width, and transforms are ignored; paragraph spacing follows reading settings. Light/dark @media rules are supported. Background and body text follow Antumi."},
+  "MarkdownTheme.cssHint": {"zh": "主题仅调整配色与装饰。字体、字号、行高、内容宽度和缩放声明会被忽略；段距使用统一阅读设置。支持深浅模式 @media，背景和正文沿用 Rant 配色。", "en": "Themes change colors and decoration only. Font family, font size, line height, width, and transforms are ignored; paragraph spacing follows reading settings. Light/dark @media rules are supported. Background and body text follow Rant."},
   "MarkdownTheme.cssError": {"zh": "样式未应用：{reason}。不支持外部资源、定位、脚本或导入规则。", "en": "Style not applied: {reason}. External resources, positioning, scripts and import rules are unsupported."},
   "MarkdownTheme.invalidFields": {"zh": "请检查主题名称、颜色和 CSS。", "en": "Check the theme name, colors, and CSS."},
   "MarkdownTheme.description": {"zh": "统一聊天回复、计划和文件预览的配色与装饰，阅读设置保持不变。", "en": "Use the same colors and decoration for replies, plans, and file previews without changing reading settings."},
@@ -567,13 +567,13 @@ export const MESSAGES = {
   "ChatCommandSettings.deleteNamed": {"zh": "删除 /{name}？之后将无法从输入框选用。", "en": "Delete /{name}? It will no longer be available in the composer."},
   "SkillsSettingsSection.emptyTitle": {"zh": "为 Agent 安装技能", "en": "Install skills for your agents"},
   "SkillsSettingsSection.localTab": {"zh": "本机技能", "en": "On this machine"},
-  "SkillsSettingsSection.localIntro": {"zh": "Agent 自己会从这些目录加载技能，不经过 Antumi；在这里只能查看，增删请直接改目录。悬停技能名可看说明。", "en": "Agents load these skills from their own folders, without Antumi. They are shown here only; add or remove them in the folders. Hover a name for what it does."},
+  "SkillsSettingsSection.localIntro": {"zh": "Agent 自己会从这些目录加载技能，不经过 Rant；在这里只能查看，增删请直接改目录。悬停技能名可看说明。", "en": "Agents load these skills from their own folders, without Rant. They are shown here only; add or remove them in the folders. Hover a name for what it does."},
   "SkillsSettingsSection.localRefresh": {"zh": "刷新", "en": "Refresh"},
   "SkillsSettingsSection.localLoading": {"zh": "正在读取本机技能……", "en": "Reading the skills on this machine…"},
   "SkillsSettingsSection.localEmpty": {"zh": "Agent 的全局技能目录里还没有技能。", "en": "The agents' own skill folders hold no skills yet."},
   "SkillsSettingsSection.localCount": {"zh": "{count} 个技能", "en": "{count} skills"},
   "SkillsSettingsSection.localLoadedBy": {"zh": "{value1} 会加载", "en": "Loaded by {value1}"},
-  "SkillsSettingsSection.localSameName": {"zh": "{value1}：Antumi 也给 {value2} 启用了同名技能，Agent 里会有两个。", "en": "{value1}: Antumi also enables a skill of this name for {value2}, which then has two."},
+  "SkillsSettingsSection.localSameName": {"zh": "{value1}：Rant 也给 {value2} 启用了同名技能，Agent 里会有两个。", "en": "{value1}: Rant also enables a skill of this name for {value2}, which then has two."},
   "SkillsSettingsSection.emptyHint": {"zh": "选择上方安装入口，将技能提供给兼容的 Agent。", "en": "Choose an installation tab above to make skills available to compatible agents."},
   "SkillsSettingsSection.filterInstalled": {"zh": "搜索仓库或已安装技能", "en": "Search repositories or installed skills"},
   "SkillsSettingsSection.filteredCount": {"zh": "显示 {count} / {total} 个仓库", "en": "Showing {count} of {total} repositories"},
@@ -662,7 +662,7 @@ export const MESSAGES = {
   "AgentTemplates.developHint": {"zh":"委派时沿用主会话的权限模式，与同一目录的其他修改串行。","en":"Delegated work runs in the calling conversation's permission mode, one edit at a time in the same directories."},
   "AgentTemplates.developModeHint": {"zh":"委派时按这里选的权限工作，不论主会话是什么模式；主会话只读或在规划时仍只读。与同一目录的其他修改串行。","en":"Delegated work runs in the permission chosen here, whatever the calling conversation's mode, and stays read-only when that conversation is read-only or planning. One edit at a time in the same directories."},
   "AgentTemplates.developBypassHint": {"zh":"任何会话委派给它的工作都什么都不问、不受沙箱限制，可以运行任何命令、修改项目之外的文件。只在你信任它会收到的任务时选择；主会话只读或在规划时仍只读。","en":"Work any conversation delegates to it asks nothing and runs unsandboxed: it can run any command and change files outside the project. Choose this only if you trust the work it will get. It stays read-only when the calling conversation is read-only or planning."},
-  "AgentTemplates.toolsHint": {"zh":"这里只选择 Antumi 附加的技能和 MCP；外部智能体自身的配置仍可能加载。只读智能体仅收到服务器声明为只读的 MCP 工具。","en":"These choices control skills and MCP servers added by Antumi. The external agent may still load its own configuration. Read-only agents receive only MCP tools the server marks as read-only."},
+  "AgentTemplates.toolsHint": {"zh":"这里只选择 Rant 附加的技能和 MCP；外部智能体自身的配置仍可能加载。只读智能体仅收到服务器声明为只读的 MCP 工具。","en":"These choices control skills and MCP servers added by Rant. The external agent may still load its own configuration. Read-only agents receive only MCP tools the server marks as read-only."},
   "AgentTemplates.example": {"zh":"例如：{example}","en":"Example: {example}"},
   "AgentTemplates.contextInstructions": {"zh":"先读取适用的仓库指令，围绕调用者给出的目标、文件范围和验收要求工作。\n如果本次是被委派的子任务，不假定自己拥有主会话的聊天历史。信息不足但可以安全继续时明确记录假设；缺失信息会影响目标、授权、环境或结论正确性时，返回“缺少必要信息”及最小所需信息，不猜测、不反复提问等待。直接作为主会话使用时可以正常澄清需求。权限审批仍须遵守。","en":"Read applicable repository instructions first. Work within the caller’s goal, file scope, and acceptance criteria.\nFor a delegated task, do not assume access to the main conversation’s history. If it is safe to proceed, state assumptions. If missing information affects the goal, authorization, environment, or correctness, return “Missing required information” and the minimum information needed. Do not guess or wait on repeated questions. In a direct conversation, clarify requirements normally. Always follow approval requirements."},
   "AgentTemplates.readOnlyInstructions": {"zh":"只读分析：不修改文件、数据、配置或部署状态，不提交、不推送。仅运行已确认不会产生持久变更的命令；测试、构建和类型检查都不默认视为只读。工具、网络或权限不足时说明限制，不绕过审批。","en":"Read-only analysis: do not modify files, data, configuration, or deployments; do not commit or push. Run only commands known not to make persistent changes. Tests, builds, and type checks are not inherently read-only. State tool, network, or permission limits rather than bypassing approvals."},
@@ -919,20 +919,20 @@ export const MESSAGES = {
   "StorageSettings.automatic": {"zh": "自动清理", "en": "Automatic clearing"},
   "StorageSettings.automaticDescription": {"zh": "删除会话或任务时，会顺带删掉只有它用过的图片和粘贴的长文本。最近一周用过的附件不算没人用，免得删掉还没发出去的草稿里的图片。", "en": "Deleting a conversation or task also deletes images and long pastes only it used. Attachments used in the last week never count as unused, so pictures in drafts not yet sent are kept."},
   "SupportSettings.title": {"zh": "支持与反馈", "en": "Support & feedback"},
-  "SupportSettings.description": {"zh": "支持 Antumi、分享给朋友、查看项目地址、反馈问题与交流。", "en": "Support Antumi, share it with friends, visit the project, send feedback, and connect with the community."},
-  "SupportSettings.share": {"zh": "分享 Antumi", "en": "Share Antumi"},
-  "SupportSettings.shareDescription": {"zh": "觉得好用？推荐给朋友，让更多人认识 Antumi。", "en": "Enjoying Antumi? Recommend it to friends and help more people discover it."},
+  "SupportSettings.description": {"zh": "支持 Rant、分享给朋友、查看上游 Antumi 项目、反馈问题与交流。", "en": "Support Rant, share it with friends, visit the upstream Antumi project, send feedback, and connect with the community."},
+  "SupportSettings.share": {"zh": "分享 Rant", "en": "Share Rant"},
+  "SupportSettings.shareDescription": {"zh": "觉得好用？推荐给朋友，让更多人认识 Rant。", "en": "Enjoying Rant? Recommend it to friends and help more people discover it."},
   "SupportSettings.copyShare": {"zh": "复制分享文案", "en": "Copy share text"},
-  "SupportSettings.shareText": {"zh": "Antumi（安图米）是一个开源的 AI 编程工作台，统一管理 Claude Code、Codex 等 Agent 的任务、会话与协作。\n\n如果你也同时用几个 AI 编程工具，推荐试试，让 Agent 协作起来，少切窗口、少搬上下文。\n\n项目地址：{url}", "en": "Antumi is an open-source AI coding workbench that brings tasks, conversations, and collaboration across Claude Code, Codex, and other agents into one place.\n\nIf you use several AI coding tools, try Antumi to let your agents work together with less window switching and context copying.\n\nProject: {url}"},
-  "SupportSettings.shareThanks": {"zh": "文案已复制，感谢你愿意分享 Antumi，让更多人发现它！", "en": "Text copied. Thank you for sharing Antumi and helping more people discover it!"},
+  "SupportSettings.shareText": {"zh": "Rant 是基于 Antumi 的 AI 编程工作台，统一管理 Claude Code、Codex 等 Agent 的任务、会话与协作。\n\n如果你也同时用几个 AI 编程工具，推荐试试，让 Agent 协作起来，少切窗口、少搬上下文。\n\n上游项目：{url}", "en": "Rant is an AI coding workbench built on Antumi. It brings tasks, conversations, and collaboration across Claude Code, Codex, and other agents into one place.\n\nIf you use several AI coding tools, try Rant to let your agents work together with less window switching and context copying.\n\nUpstream project: {url}"},
+  "SupportSettings.shareThanks": {"zh": "文案已复制，感谢你愿意分享 Rant！", "en": "Text copied. Thank you for sharing Rant!"},
   "SupportSettings.shareFailed": {"zh": "复制失败，请重试。", "en": "Could not copy. Please try again."},
   "SupportSettings.feedback": {"zh": "问题反馈", "en": "Feedback"},
   "SupportSettings.feedbackDescription": {"zh": "报告问题或提出建议，在 GitHub Issues 中跟进。", "en": "Report a problem or suggest an improvement on GitHub Issues."},
   "SupportSettings.openFeedback": {"zh": "提交反馈", "en": "Submit feedback"},
   "SupportSettings.name": {"zh": "关于名字", "en": "The name"},
-  "SupportSettings.nameDescription": {"zh": "Antumi（安图米）是受 ant（蚂蚁）启发的自造词。单只蚂蚁很小，合力却能完成大活。Antumi 把不同的 AI 编程 Agent 集中到同一个工作台，让任务分头推进，进度和成果都看得清楚。图标上那只小蚂蚁就是它：触角之间连着一串光点，像几个 Agent 接在一起干活。", "en": "Antumi is a coined word inspired by \"ant\". One ant is small; together they move things far bigger than themselves. Antumi brings different AI coding agents onto one workbench so work moves forward in parallel while progress and results stay visible. The little ant on the app icon is it: a string of lights between its antennae, like agents linked up to work together."},
+  "SupportSettings.nameDescription": {"zh": "Rant 是基于 Antumi 的桌面工作台：保留 Antumi 的界面和后台，换成更轻的 Tauri 桌面壳，并继续兼容 Antumi 的手机端和中转。它把不同的 AI 编程 Agent 集中到同一个工作台，让任务分头推进，进度和成果都看得清楚。图标上那只小蚂蚁来自 Antumi。", "en": "Rant is a desktop workbench built on Antumi: it keeps Antumi\u2019s interface and backend, replaces the desktop shell with the lighter Tauri one, and stays compatible with Antumi\u2019s phone app and bridge. It brings different AI coding agents onto one workbench so work moves forward in parallel while progress and results stay visible. The little ant on the app icon comes from Antumi."},
   "SupportSettings.community": {"zh": "交流", "en": "Community"},
-  "SupportSettings.communityDescription": {"zh": "微信扫码加作者好友，备注 Antumi，拉你进交流群。", "en": "Scan with WeChat to add the author, mention Antumi, and you'll be invited to the community group."},
+  "SupportSettings.communityDescription": {"zh": "微信扫码加作者好友，备注 Rant，拉你进交流群。", "en": "Scan with WeChat to add the author, mention Rant, and you'll be invited to the community group."},
   "SupportSettings.wechatQr": {"zh": "作者微信二维码", "en": "The author's WeChat QR code"},
   "ProjectStar.title": {"zh": "给个star鼓励下吧", "en": "Give us a star!"},
   "ProjectStar.thanks": {"zh": "感谢您的支持！", "en": "Thanks for your support!"},
@@ -993,7 +993,7 @@ export const MESSAGES = {
   "Readiness.disabled": {"zh": "Agent 已停用，请先启用", "en": "Agent disabled; enable it first"},
   "Readiness.missing": {"zh": "尚未安装 Agent", "en": "Agent not installed"},
   "Readiness.cli-missing": {"zh": "已发现桌面应用，还需要安装 Agent CLI", "en": "Desktop app found; the agent CLI is still required"},
-  "Readiness.incompatible-version": {"zh": "当前版本与 Antumi 不兼容，需要更新", "en": "This version is incompatible with Antumi; update it"},
+  "Readiness.incompatible-version": {"zh": "当前版本与 Rant 不兼容，需要更新", "en": "This version is incompatible with Rant; update it"},
   "Readiness.probe-failed": {"zh": "已找到 Agent，但未能完成启动或版本检测", "en": "Agent found, but its launch or version check failed"},
   "Readiness.needs-check": {"zh": "已找到 Agent，启动和兼容性尚未确认", "en": "Agent found; launch and compatibility are not yet confirmed"},
   "Readiness.needs-account": {"zh": "需要登录账号", "en": "Sign in to an account"},
@@ -1010,13 +1010,13 @@ export const MESSAGES = {
   "InstalledAgentsSettings.verifyNativeModels": {"zh": "验证本机模型", "en": "Check local models"},
   "InstalledAgentsSettings.verifyNativeModelsAgain": {"zh": "重新验证", "en": "Check again"},
   "InstalledAgentsSettings.nativeModelsHint": {"zh": "只读取模型列表，不发送消息。首次验证可能需要准备运行时。", "en": "Only lists models, without sending a message. The first check may prepare the runtime."},
-  "InstalledAgentsSettings.nativeModelsHelp": {"zh": "可在新建会话中选择「沿用本机配置」查看模型，或检查 {agent} 的模型设置。也可以使用 Antumi 的服务商。", "en": "Choose Use local settings in a new chat, check the {agent} model configuration, or use an Antumi provider instead."},
+  "InstalledAgentsSettings.nativeModelsHelp": {"zh": "可在新建会话中选择「沿用本机配置」查看模型，或检查 {agent} 的模型设置。也可以使用 Rant 的服务商。", "en": "Choose Use local settings in a new chat, check the {agent} model configuration, or use an Rant provider instead."},
   "Readiness.accountReady": {"zh": "环境已就绪", "en": "Environment ready"},
   "Readiness.providerReady": {"zh": "服务商已配置", "en": "Provider configured"},
   "ModelsUnavailable.text": {"zh": "选不了模型：{reason}", "en": "No models to pick: {reason}"},
   "ModelsUnavailable.openSettings": {"zh": "去设置", "en": "Open settings"},
   "labels.dshRuntimeInstallFailed": {"zh": "DeepSeek Harness 首次准备失败，需要 pnpm 和网络，就绪后重试", "en": "DeepSeek Harness could not prepare; it needs pnpm and a network connection, then try again"},
-  "labels.dshRuntimeMissing": {"zh": "Antumi 缺少 DeepSeek Harness 运行时，请重新安装 Antumi", "en": "Antumi is missing the DeepSeek Harness runtime; reinstall Antumi"},
+  "labels.dshRuntimeMissing": {"zh": "Rant 缺少 DeepSeek Harness 运行时，请重新安装 Rant", "en": "Rant is missing the DeepSeek Harness runtime; reinstall Rant"},
   "SkillsSettingsSection.activationMode": { "zh": "启用方式", "en": "Activation" },
   "SkillsSettingsSection.enableAll": { "zh": "全部启用", "en": "Enable all" },
   "SkillsSettingsSection.selectSkills": { "zh": "自选技能", "en": "Choose skills" },
@@ -1063,7 +1063,7 @@ export const MESSAGES = {
   "Pet.createYourOwn": { "zh": "创作自己的宠物", "en": "Create your own pet" },
   "Pet.creationDescription": { "zh": "了解素材规格、动作排列，以及如何制作、预览和分享。", "en": "Learn the artwork requirements, pose layout, and how to build, preview, and share a pet." },
   "Pet.copyCreationGuide": { "zh": "复制创作指南", "en": "Copy creation guide" },
-  "Pet.clay": { "zh": "Antumi · 软陶", "en": "Antumi · Clay" },
+  "Pet.clay": { "zh": "Rant · 软陶", "en": "Rant · Clay" },
   "Pet.clayDescription": { "zh": "圆润、好奇的橙色小探险家", "en": "A round, curious orange explorer" },
   "Pet.moss": { "zh": "MOSS · 毛毡", "en": "MOSS · Felt" },
   "Pet.mossDescription": { "zh": "柔软、安静的薄荷绿小伙伴", "en": "A soft, quiet mint-green companion" },
@@ -1105,7 +1105,7 @@ export const MESSAGES = {
   "agentCli.checkUpgrade": {"zh": "检查并升级", "en": "Check and upgrade"},
   "agentCli.checkUpgradeHint": {"zh": "检查新版本，有更新时自动安装", "en": "Checks for new versions and installs automatically"},
   "agentCli.orRunInTerminal": {"zh": "也可在终端运行：", "en": "Or run in a terminal:"},
-  "agentCli.upgradeUnavailableInApp": {"zh": "当前无法在 Antumi 内升级，可在终端运行：", "en": "Upgrades are unavailable in Antumi. Run in a terminal:"},
+  "agentCli.upgradeUnavailableInApp": {"zh": "当前无法在 Rant 内升级，可在终端运行：", "en": "Upgrades are unavailable in Rant. Run in a terminal:"},
   "agentCli.backendOutdatedUpgradeHint": {"zh": "当前后台暂不支持在应用内升级，可在终端运行：", "en": "This backend does not support in-app upgrades. Run in a terminal:"},
   "agentCli.check": {"zh": "检查更新", "en": "Check for updates"},
   "agentCli.output": {"zh": "查看升级输出", "en": "View upgrade output"},
@@ -1123,12 +1123,12 @@ export const MESSAGES = {
   "agentCli.unknown": {"zh": "暂时无法确认最新版本", "en": "Latest version could not be confirmed"},
   "agentCli.latestUncompared": {"zh": "已查到最新版本 {version}，尚未完成版本比较", "en": "Latest version {version} found; version comparison is incomplete"},
   "agentCli.updateTo": {"zh": "可更新至 {version}", "en": "Update available: {version}"},
-  "agentCli.uncheckedLatest": {"zh": "Antumi 验证到 {checked}，还没验证过 {latest}。", "en": "Antumi was checked with {checked}, not yet with {latest}."},
-  "agentCli.uncheckedCurrent": {"zh": "这个版本比 Antumi 验证过的 {checked} 新。", "en": "This release is newer than {checked}, the last one Antumi was checked with."},
+  "agentCli.uncheckedLatest": {"zh": "Rant 验证到 {checked}，还没验证过 {latest}。", "en": "Rant was checked with {checked}, not yet with {latest}."},
+  "agentCli.uncheckedCurrent": {"zh": "这个版本比 Rant 验证过的 {checked} 新。", "en": "This release is newer than {checked}, the last one Rant was checked with."},
   "agentCli.rollback": {"zh": "用不了时可以退回：", "en": "If it stops working, go back:"},
   "agentCli.rollbackTo": {"zh": "用不了时可以退回 {checked}。", "en": "If it stops working, go back to {checked}."},
   "agentCli.backendNotice": {"zh": "当前暂时无法在这里升级 Agent，不影响已安装 Agent 的使用。", "en": "Agent upgrades are currently unavailable here. Installed agents can still be used."},
-  "agentCli.backendNoticeDetails": {"zh": "正在运行的 Antumi 后台尚不支持升级。重启后台会中断 Agent 进程，需要等运行中的工作结束后再处理；只关闭窗口不会重启后台。", "en": "The running Antumi backend does not support upgrades yet. Restarting it interrupts agent processes, so ongoing work must finish first. Closing the window does not restart the backend."},
+  "agentCli.backendNoticeDetails": {"zh": "正在运行的 Rant 后台尚不支持升级。重启后台会中断 Agent 进程，需要等运行中的工作结束后再处理；只关闭窗口不会重启后台。", "en": "The running Rant backend does not support upgrades yet. Restarting it interrupts agent processes, so ongoing work must finish first. Closing the window does not restart the backend."},
   "InstalledAgentsSettings.backend": {"zh":"运行后端","en":"Runtime backend"},
   "InstalledAgentsSettings.backendAuto": {"zh":"自动","en":"Auto"},
   "InstalledAgentsSettings.backendActive": {"zh":"当前使用：{active} · 切换后对新对话生效","en":"Active: {active} · applies to new conversations"},
@@ -1140,7 +1140,7 @@ export const MESSAGES = {
   "InstalledAgentsSettings.signInUnknown": {"zh": "尚未确认登录状态", "en": "Sign-in status has not been confirmed"},
   "agentCli.active": {"zh": "该 Agent 仍有进程在运行（包括空闲会话、登录或临时调用），退出后再升级。", "en": "This agent still has a running process, including idle chats, sign-in, or temporary calls. Exit it before upgrading."},
   "agentCli.busy": {"zh": "另一个 CLI 升级正在进行，请稍后重试。", "en": "Another CLI upgrade is in progress. Try again later."},
-  "agentCli.daemonOutdated": {"zh": "当前后台版本不支持升级；待运行中的工作结束后重启 Antumi 后台。", "en": "This backend does not support upgrades. Restart the Antumi backend after running work has finished."},
+  "agentCli.daemonOutdated": {"zh": "当前后台版本不支持升级；待运行中的工作结束后重启 Rant 后台。", "en": "This backend does not support upgrades. Restart the Rant backend after running work has finished."},
   "agentCli.changed": {"zh": "CLI 路径或安装来源已变化，请重新检查更新。", "en": "The CLI path or installation source changed. Check for updates again."},
   "agentCli.network": {"zh": "未能查询最新版本，请检查网络后重试。", "en": "Could not query the latest version. Check your connection and retry."},
   "agentCli.unchangedHint": {"zh": "命令已完成，但版本未变化；请查看输出确认安装状态。", "en": "The command finished but the version did not change. Review the output to confirm installation status."},
@@ -1527,12 +1527,12 @@ export const MESSAGES = {
     "en": "Preview"
   },
   "chatTools.viewAntumiRecords": {
-    "zh": "查看 Antumi 记录",
-    "en": "View Antumi records"
+    "zh": "查看 Rant 记录",
+    "en": "View Rant records"
   },
   "chatTools.readAntumiRecords": {
-    "zh": "读取 Antumi 记录",
-    "en": "Read Antumi records"
+    "zh": "读取 Rant 记录",
+    "en": "Read Rant records"
   },
   "chatTools.readFiles": {
     "zh": "读取 {count} 个文件",
@@ -1961,8 +1961,8 @@ export const MESSAGES = {
     "en": "Conversation"
   },
   "BrowserPanel.theBrowserRunsInTheAntumiAppCore": {
-    "zh": "浏览器在 Antumi 应用里运行，core 还没有连上它。",
-    "en": "The browser runs in the Antumi app. Core has not connected to it yet."
+    "zh": "浏览器在 Rant 应用里运行，core 还没有连上它。",
+    "en": "The browser runs in the Rant app. Core has not connected to it yet."
   },
   "BrowserPanel.isConnectingToTheBrowser": {
     "zh": "{value1} 正在连接浏览器…",
@@ -2248,8 +2248,8 @@ export const MESSAGES = {
     "en": "Delete"
   },
   "ChatCommandSettings.connectToAntumiCoreToView": {
-    "zh": "连接到 Antumi core 后才能查看。",
-    "en": "Connect to Antumi core to view."
+    "zh": "连接到 Rant core 后才能查看。",
+    "en": "Connect to Rant core to view."
   },
   "ChatCommandSettings.noCommandsYetTypeInTheComposerTo": {
     "zh": "还没有命令。在聊天输入框里输入 / 就能选用这里的命令。",
@@ -3292,8 +3292,8 @@ export const MESSAGES = {
     "en": "Why Agent is asking: {value1}"
   },
   "ChatRequestCards.runInATabInAntumiSTerminal": {
-    "zh": "在 Antumi 的终端面板里开一个标签运行，你能看到输出，随时可以停掉。{value1}",
-    "en": "Run in a tab in Antumi's terminal panel. You can see output and stop it anytime.{value1}"
+    "zh": "在 Rant 的终端面板里开一个标签运行，你能看到输出，随时可以停掉。{value1}",
+    "en": "Run in a tab in Rant's terminal panel. You can see output and stop it anytime.{value1}"
   },
   "ChatRequestCards.directory": {
     "zh": "目录：{value1}",
@@ -3680,8 +3680,8 @@ export const MESSAGES = {
     "en": "Only {value1} was found on this computer. Install another external agent and scan again in Settings → External agents to enable handoffs."
   },
   "ConversationActions.deleteThisConversationAndItsChatHistoryProject": {
-    "zh": "删除这条会话及其聊天记录？项目目录或 Antumi 托管目录都会保留，不会改动其中的文件。",
-    "en": "Delete this conversation and its chat history? Project and Antumi-managed directories and their files will be kept."
+    "zh": "删除这条会话及其聊天记录？项目目录或 Rant 托管目录都会保留，不会改动其中的文件。",
+    "en": "Delete this conversation and its chat history? Project and Rant-managed directories and their files will be kept."
   },
   "ConversationActions.actionsForConversation": {
     "zh": "会话「{value1}」的操作",
@@ -4505,8 +4505,8 @@ export const MESSAGES = {
     "en": "Count"
   },
   "DailyBars.dailyTrends": {
-    "zh": "Antumi 里的工作",
-    "en": "Work in Antumi"
+    "zh": "Rant 里的工作",
+    "en": "Work in Rant"
   },
   "DailyBars.tasksconversationsquickRequests": {
     "zh": "{value1}任务{value2}对话{value3}轻量请求",
@@ -6279,8 +6279,8 @@ export const MESSAGES = {
     "en": "CLI not found"
   },
   "InstalledAgentsSettings.appDetectedInstallItsCliToUseIt": {
-    "zh": "已检测到 {value1} App，安装 CLI 后即可在 Antumi 中使用。",
-    "en": "{value1} app detected. Install its CLI to use it in Antumi."
+    "zh": "已检测到 {value1} App，安装 CLI 后即可在 Rant 中使用。",
+    "en": "{value1} app detected. Install its CLI to use it in Rant."
   },
   "InstalledAgentsSettings.install": {
     "zh": "安装：",
@@ -6379,16 +6379,16 @@ export const MESSAGES = {
     "en": "Available to install"
   },
   "InstalledAgentsSettings.foundOnThisComputerButCannotRunIn": {
-    "zh": "在这台电脑上找到了，但还不能在 Antumi 里运行；命令能响应版本，不代表已登录或支持聊天。",
-    "en": "Found on this computer but cannot run in Antumi yet. A version response does not confirm sign-in or chat support."
+    "zh": "在这台电脑上找到了，但还不能在 Rant 里运行；命令能响应版本，不代表已登录或支持聊天。",
+    "en": "Found on this computer but cannot run in Rant yet. A version response does not confirm sign-in or chat support."
   },
   "InstalledAgentsSettings.antumiSearchesTheseDirectoriesForCommands": {
-    "zh": "Antumi 在这些目录里找命令（{value1} 个）",
-    "en": "Antumi searches these directories for commands ({value1})"
+    "zh": "Rant 在这些目录里找命令（{value1} 个）",
+    "en": "Rant searches these directories for commands ({value1})"
   },
   "InstalledAgentsSettings.pathUsedByCoreAndAgentsPlusCommon": {
-    "zh": "core 和外部智能体启动时用的 PATH，另外也会查常见目录里的 App。CLI 装在别处时，把它的目录加进 PATH 后重启 Antumi。",
-    "en": "PATH used by core and external agents, plus common app directories. If your CLI is elsewhere, add its directory to PATH and restart Antumi."
+    "zh": "core 和外部智能体启动时用的 PATH，另外也会查常见目录里的 App。CLI 装在别处时，把它的目录加进 PATH 后重启 Rant。",
+    "en": "PATH used by core and external agents, plus common app directories. If your CLI is elsewhere, add its directory to PATH and restart Rant."
   },
   "KnowledgeBaseSettings.chooseObsidianVault": {
     "zh": "选择 Obsidian 知识库",
@@ -6495,7 +6495,7 @@ export const MESSAGES = {
     "en": "Fill"
   },
   "McpSettingsSection.useLowercaseLettersNumbersStartingWithALetter": {
-    "zh": "只能用小写字母、数字和 - _，以字母或数字开头；antumi 留给 Antumi 自己",
+    "zh": "只能用小写字母、数字和 - _，以字母或数字开头；antumi 留给 Rant 自己",
     "en": "Use lowercase letters, numbers, - _, starting with a letter or number; antumi is reserved"
   },
   "McpSettingsSection.agentToolNamesIncludeThisNameEG": {
@@ -6551,8 +6551,8 @@ export const MESSAGES = {
     "en": "Add {what}"
   },
   "McpSettingsSection.valuesAreStoredOnlyInAntumiSLocal": {
-    "zh": "值只存在本机 Antumi 的凭据文件里，之后这里只显示键名；Agent 的配置、命令行和 Antumi 的日志里都不会出现。",
-    "en": "Values are stored only in Antumi's local credentials file. Only key names are shown afterward; values never appear in Agent config, command lines, or Antumi logs."
+    "zh": "值只存在本机 Rant 的凭据文件里，之后这里只显示键名；Agent 的配置、命令行和 Rant 的日志里都不会出现。",
+    "en": "Values are stored only in Rant's local credentials file. Only key names are shown afterward; values never appear in Agent config, command lines, or Rant logs."
   },
   "McpSettingsSection.shareWithAgents": {
     "zh": "交给哪些 Agent",
@@ -6611,16 +6611,16 @@ export const MESSAGES = {
     "en": "No MCP servers in any Agent's user configuration."
   },
   "McpSettingsSection.aServerWithThisNameAlreadyExistsIn": {
-    "zh": "同名的服务器已经在 Antumi 里了，勾选后改个名字",
-    "en": "A server with this name already exists in Antumi. Select it and rename it"
+    "zh": "同名的服务器已经在 Rant 里了，勾选后改个名字",
+    "en": "A server with this name already exists in Rant. Select it and rename it"
   },
   "McpSettingsSection.import": {
     "zh": "导入 {value1}",
     "en": "Import {value1}"
   },
   "McpSettingsSection.nameForInAntumi": {
-    "zh": "{value1} 在 Antumi 里的名字",
-    "en": "Name for {value1} in Antumi"
+    "zh": "{value1} 在 Rant 里的名字",
+    "en": "Name for {value1} in Rant"
   },
   "McpSettingsSection.notSharedBackToItsOriginalAgentIt": {
     "zh": "不会再交给它原来所在的 Agent：那里已经有了，交两次会启动两份。",
@@ -7147,7 +7147,7 @@ export const MESSAGES = {
     "zh": "安装插件",
     "en": "Install plugin"
   },
-  "PluginSettings.notAgentPlugins": {"zh": "这里是 Antumi 的插件，用来从 GitHub、Jira 等导入任务。Agent 自己的插件不在这里，照常生效，在 Agent 里管理（Claude Code 用 /plugin）；它们的全局技能见「技能 → 本机技能」。", "en": "These are Antumi's plugins, which import tasks from GitHub, Jira and the like. An agent's own plugins are not here and work as ever; manage them in the agent (/plugin in Claude Code). Their global skills are under Skills → On this machine."},
+  "PluginSettings.notAgentPlugins": {"zh": "这里是 Rant 的插件，用来从 GitHub、Jira 等导入任务。Agent 自己的插件不在这里，照常生效，在 Agent 里管理（Claude Code 用 /plugin）；它们的全局技能见「技能 → 本机技能」。", "en": "These are Rant's plugins, which import tasks from GitHub, Jira and the like. An agent's own plugins are not here and work as ever; manage them in the agent (/plugin in Claude Code). Their global skills are under Skills → On this machine."},
   "PluginSettings.loadingPlugins": {
     "zh": "正在读取插件…",
     "en": "Loading plugins…"
@@ -7309,8 +7309,8 @@ export const MESSAGES = {
     "en": "Finding listening ports…"
   },
   "PortsPanel.noListeningPortsFoundStartADevelopmentService": {
-    "zh": "没有发现监听端口。可在 Antumi 终端中启动开发服务。",
-    "en": "No listening ports found. Start a development service in Antumi's terminal."
+    "zh": "没有发现监听端口。可在 Rant 终端中启动开发服务。",
+    "en": "No listening ports found. Start a development service in Rant's terminal."
   },
   "PortsPanel.listeningPortsGroups": {
     "zh": "{value1} 个监听端口 · {value2} 个分组",
@@ -7381,8 +7381,8 @@ export const MESSAGES = {
     "en": "· On failure, keep running and send output to Agent to fix"
   },
   "ProjectConfigDialog.commandsRunInYourLoginShellAtThe": {
-    "zh": "命令由你的登录 shell 在 worktree 根目录运行，可用 $ANTUMI_ROOT_PATH（项目）和 $ANTUMI_WORKTREE_PATH。文件保存在项目里，建议提交到 Git，同项目的人用 Antumi 也会生效；都清空则删除这个文件。",
-    "en": "Commands run in your login shell at the worktree root. $ANTUMI_ROOT_PATH (project) and $ANTUMI_WORKTREE_PATH are available. Configuration is saved in the project; commit it to share with teammates using Antumi. Clearing all fields deletes this file."
+    "zh": "命令由你的登录 shell 在 worktree 根目录运行，可用 $ANTUMI_ROOT_PATH（项目）和 $ANTUMI_WORKTREE_PATH。文件保存在项目里，建议提交到 Git，同项目的人用 Rant 也会生效；都清空则删除这个文件。",
+    "en": "Commands run in your login shell at the worktree root. $ANTUMI_ROOT_PATH (project) and $ANTUMI_WORKTREE_PATH are available. Configuration is saved in the project; commit it to share with teammates using Rant. Clearing all fields deletes this file."
   },
   "ProjectPicker.noProject": {
     "zh": "无项目",
@@ -7489,8 +7489,8 @@ export const MESSAGES = {
     "en": "Allow and continue"
   },
   "RequestPopup.openInAntumi": {
-    "zh": "在 Antumi 中打开",
-    "en": "Open in Antumi"
+    "zh": "在 Rant 中打开",
+    "en": "Open in Rant"
   },
   "RequestPopup.collapseShowAgainForNewRequests": {
     "zh": "收起，有新的请求再弹出",
@@ -7961,8 +7961,8 @@ export const MESSAGES = {
     "en": "Colored prompt"
   },
   "SettingsPage.forZshWithoutACustomPromptUseColors": {
-    "zh": "zsh 未自定义提示符时，换成带颜色和 git 分支的提示符，命令失败时 % 变红。只影响 Antumi 新开的终端，不改 ~/.zshrc。",
-    "en": "For zsh without a custom prompt, use colors and Git branch information, with a red % after command failures. Affects new Antumi terminals only; does not edit ~/.zshrc."
+    "zh": "zsh 未自定义提示符时，换成带颜色和 git 分支的提示符，命令失败时 % 变红。只影响 Rant 新开的终端，不改 ~/.zshrc。",
+    "en": "For zsh without a custom prompt, use colors and Git branch information, with a red % after command failures. Affects new Rant terminals only; does not edit ~/.zshrc."
   },
   "SettingsPage.systemNotifications": {
     "zh": "系统通知",
@@ -8076,8 +8076,8 @@ export const MESSAGES = {
     "en": "Checking…"
   },
   "SettingsPage.notConnectedTheBrowserRunsInTheAntumi": {
-    "zh": "没有连上：浏览器在 Antumi 应用里运行",
-    "en": "Not connected: the browser runs in the Antumi app"
+    "zh": "没有连上：浏览器在 Rant 应用里运行",
+    "en": "Not connected: the browser runs in the Rant app"
   },
   "SettingsPage.starting": {
     "zh": "正在启动",
@@ -8196,8 +8196,8 @@ export const MESSAGES = {
     "en": "Use the Claude in Chrome extension to open, click, and fill pages in your signed-in Chrome. Requires the extension; applies at next start."
   },
   "SettingsPage.letAgentsReadYourAntumiRecords": {
-    "zh": "让 Agent 读你在 Antumi 里的记录",
-    "en": "Let Agents read your Antumi records"
+    "zh": "让 Agent 读你在 Rant 里的记录",
+    "en": "Let Agents read your Rant records"
   },
   "SettingsPage.agentsCanListAndReadYourConversationsTasks": {
     "zh": "Agent 可只读地列出和读取你的会话、任务和群聊（含其他 Agent 的），比如让定时任务总结本周工作。关闭后立即生效，正在运行的 Agent 也读不到。",
@@ -8425,7 +8425,7 @@ export const MESSAGES = {
   },
   "SettingsPage.runDescription": {"zh": "同时运行的 Agent 数量，以及 Agent 工作时是否保持电脑唤醒。", "en": "How many agents run at once, and whether the computer stays awake while they work."},
   "SettingsPage.runAndPermissions": {"zh": "运行与权限", "en": "Run & permissions"},
-  "SettingsPage.runAndPermissionsDescription": {"zh": "并发上限、保持电脑唤醒、预约运行权限，以及浏览器和记录访问。", "en": "Concurrency limits, keeping the computer awake, scheduled run permissions, and access to your browser and Antumi records."},
+  "SettingsPage.runAndPermissionsDescription": {"zh": "并发上限、保持电脑唤醒、预约运行权限，以及浏览器和记录访问。", "en": "Concurrency limits, keeping the computer awake, scheduled run permissions, and access to your browser and Rant records."},
   "SettingsPage.perAgentLimits": {"zh": "各 Agent 的上限", "en": "Per-agent limits"},
   "SettingsPage.adjust": {"zh": "调整", "en": "Adjust"},
   "SettingsPage.permissions": {"zh": "权限", "en": "Permissions"},
@@ -8621,8 +8621,8 @@ export const MESSAGES = {
     "en": "Debug"
   },
   "SettingsPage.rawDataExchangedBetweenAntumiAndAgents": {
-    "zh": "Antumi 与 Agent 之间的原始数据。",
-    "en": "Raw data exchanged between Antumi and Agents."
+    "zh": "Rant 与 Agent 之间的原始数据。",
+    "en": "Raw data exchanged between Rant and Agents."
   },
   "SettingsPage.logs": {
     "zh": "日志",
@@ -9485,12 +9485,12 @@ export const MESSAGES = {
     "en": "{value1}New team"
   },
   "StatusBar.connectingToAntumiCoreReconnectsAutomaticallyAfterDisconnection": {
-    "zh": "正在连接 Antumi core，断开后会自动重连",
-    "en": "Connecting to Antumi core; reconnects automatically after disconnection"
+    "zh": "正在连接 Rant core，断开后会自动重连",
+    "en": "Connecting to Rant core; reconnects automatically after disconnection"
   },
   "StatusBar.noRunningAntumiCoreFoundStartPnpmDev": {
-    "zh": "没有找到正在运行的 Antumi core，先启动 pnpm dev:core",
-    "en": "No running Antumi core found. Start pnpm dev:core first"
+    "zh": "没有找到正在运行的 Rant core，先启动 pnpm dev:core",
+    "en": "No running Rant core found. Start pnpm dev:core first"
   },
   "StatusBar.help": {
     "zh": "帮助",
@@ -9565,8 +9565,8 @@ export const MESSAGES = {
     "en": "Keep awake: {value1}"
   },
   "StatusBar.manageAntumiWorktrees": {
-    "zh": "管理 Antumi 建的 worktree",
-    "en": "Manage Antumi worktrees"
+    "zh": "管理 Rant 建的 worktree",
+    "en": "Manage Rant worktrees"
   },
   "StatusBar.worktrees": {
     "zh": "{count} 个 worktree{value2}",
@@ -10845,8 +10845,8 @@ export const MESSAGES = {
     "en": "Clean selected ({value1})"
   },
   "WorktreeManager.noAntumiWorktrees": {
-    "zh": "没有 Antumi 建的 worktree。",
-    "en": "No Antumi worktrees."
+    "zh": "没有 Rant 建的 worktree。",
+    "en": "No Rant worktrees."
   },
   "chatSurface.uncommittedProjectChangesMayIncludeYourOwnClick": {
     "zh": "项目里还没提交的改动，也可能有你自己的；点开检查器看",
@@ -10924,8 +10924,8 @@ export const MESSAGES = {
     "en": "Send a message to continue"
   },
   "coreStore.notConnectedToAntumiCore": {
-    "zh": "尚未连接到 Antumi core",
-    "en": "Not connected to Antumi core"
+    "zh": "尚未连接到 Rant core",
+    "en": "Not connected to Rant core"
   },
   "dashboardModel.unchanged": {
     "zh": "持平",
@@ -11428,8 +11428,8 @@ export const MESSAGES = {
     "en": "Agent command (claude or codex) not found. Install it and ensure it is on PATH"
   },
   "labels.thisWindowsCommandRequiresCmdAntumiStartsAgents": {
-    "zh": "Windows 上这个命令只能经由 cmd 运行，Antumi 不经过 shell 启动 Agent；请改用 npm 或 pnpm 安装，或安装原生 .exe 版本",
-    "en": "This Windows command requires cmd. Antumi starts Agents without a shell; install through npm or pnpm, or use a native .exe"
+    "zh": "Windows 上这个命令只能经由 cmd 运行，Rant 不经过 shell 启动 Agent；请改用 npm 或 pnpm 安装，或安装原生 .exe 版本",
+    "en": "This Windows command requires cmd. Rant starts Agents without a shell; install through npm or pnpm, or use a native .exe"
   },
   "labels.taskIsStartingPleaseWait": {
     "zh": "任务正在启动，请稍候",
@@ -11568,12 +11568,12 @@ export const MESSAGES = {
     "en": "Browser is not running"
   },
   "labels.theBrowserRunsInTheAntumiAppOpen": {
-    "zh": "浏览器在 Antumi 应用里运行，先打开 Antumi 应用",
-    "en": "The browser runs in the Antumi app. Open Antumi first"
+    "zh": "浏览器在 Rant 应用里运行，先打开 Rant 应用",
+    "en": "The browser runs in the Rant app. Open Rant first"
   },
   "labels.antumiAppAndCoreVersionsDifferUpdateThem": {
-    "zh": "Antumi 应用和 core 版本不一致，请一起升级",
-    "en": "Antumi app and core versions differ. Update them together"
+    "zh": "Rant 应用和 core 版本不一致，请一起升级",
+    "en": "Rant app and core versions differ. Update them together"
   },
   "labels.tabHasBeenClosed": {
     "zh": "标签页已经关闭",
@@ -11612,8 +11612,8 @@ export const MESSAGES = {
     "en": "The agent has not confirmed it stopped. Try again."
   },
   "labels.runningDaemonIsTooOldForChatRestart": {
-    "zh": "Antumi 后台（daemon）是旧版本，重启后才能用：等正在跑的 Agent 和终端结束，退出 Antumi，结束 Antumi 的后台进程再重新打开。从源码运行时重启 pnpm dev:daemon。",
-    "en": "Antumi's backend (daemon) is an older version and needs a restart: once running agents and terminals are done, quit Antumi, end its backend process and open it again. From source, restart pnpm dev:daemon."
+    "zh": "Rant 后台（daemon）是旧版本，重启后才能用：等正在跑的 Agent 和终端结束，退出 Rant，结束 Rant 的后台进程再重新打开。从源码运行时重启 pnpm dev:daemon。",
+    "en": "Rant's backend (daemon) is an older version and needs a restart: once running agents and terminals are done, quit Rant, end its backend process and open it again. From source, restart pnpm dev:daemon."
   },
   "labels.earlierChatHistoryNotFound": {
     "zh": "找不到更早的聊天记录",
@@ -11724,8 +11724,8 @@ export const MESSAGES = {
     "en": "This conversation belongs to a task. Continue from the task"
   },
   "labels.conversationsWithoutAProjectRunInAntumiS": {
-    "zh": "没选项目的会话在 Antumi 的临时目录里运行，不能再添加项目",
-    "en": "Conversations without a project run in Antumi's temporary directory; projects cannot be added later"
+    "zh": "没选项目的会话在 Rant 的临时目录里运行，不能再添加项目",
+    "en": "Conversations without a project run in Rant's temporary directory; projects cannot be added later"
   },
   "labels.thisCoreDoesNotSupportChat": {
     "zh": "这个 core 不支持聊天界面",
@@ -12040,8 +12040,8 @@ export const MESSAGES = {
     "en": "Terracotta"
   },
   "palettes.antumiDefaultNeutralGraysWithTerracotta": {
-    "zh": "Antumi 的默认，中性灰阶配赤陶色",
-    "en": "Antumi default: neutral grays with terracotta"
+    "zh": "Rant 的默认，中性灰阶配赤陶色",
+    "en": "Rant default: neutral grays with terracotta"
   },
   "palettes.indigo": {
     "zh": "靛蓝",
@@ -12721,8 +12721,8 @@ export const MESSAGES = {
     "en": "New version {version}"
   },
   "AppUpdate.available": {
-    "zh": "Antumi {version} 可以更新了",
-    "en": "Antumi {version} is available"
+    "zh": "Rant {version} 可以更新了",
+    "en": "Rant {version} is available"
   },
   "AppUpdate.current": {
     "zh": "当前版本 {version}",
@@ -12758,15 +12758,15 @@ export const MESSAGES = {
   },
   "AppUpdate.installing": {
     "zh": "正在安装，完成后自动重启…",
-    "en": "Installing; Antumi restarts when done…"
+    "en": "Installing; Rant restarts when done…"
   },
   "AppUpdate.restartNote": {
-    "zh": "只重启 Antumi 的窗口，正在运行的 Agent 和终端不受影响。",
-    "en": "Only the Antumi window restarts; running agents and terminals carry on."
+    "zh": "只重启 Rant 的窗口，正在运行的 Agent 和终端不受影响。",
+    "en": "Only the Rant window restarts; running agents and terminals carry on."
   },
   "AppUpdate.manualMac": {
-    "zh": "下载后打开 dmg，把 Antumi 拖进「应用程序」替换旧版本。打开时被拦的话，到 系统设置 → 隐私与安全性 点「仍要打开」。",
-    "en": "Open the dmg and drag Antumi into Applications to replace the old version. If macOS blocks it, go to System Settings → Privacy & Security and click Open Anyway."
+    "zh": "下载后打开 dmg，把 Rant 拖进「应用程序」替换旧版本。打开时被拦的话，到 系统设置 → 隐私与安全性 点「仍要打开」。",
+    "en": "Open the dmg and drag Rant into Applications to replace the old version. If macOS blocks it, go to System Settings → Privacy & Security and click Open Anyway."
   },
   "AppUpdate.manualWindows": {
     "zh": "下载后运行安装程序，它会替换旧版本。",
@@ -12802,7 +12802,7 @@ export const MESSAGES = {
   },
   "AppUpdate.errorBadInstaller": {
     "zh": "安装包内容不对",
-    "en": "the installer is not the expected Antumi build"
+    "en": "the installer is not the expected Rant build"
   },
   "AppUpdate.updates": {
     "zh": "更新",
@@ -12865,12 +12865,12 @@ export const MESSAGES = {
     "en": "Looks for a new version on GitHub every 6 hours."
   },
   "AppUpdate.restartNoteWindows": {
-    "zh": "安装时 Antumi 会关闭，装好后自动重新打开。所有 Agent 和终端都停下后才能安装。",
-    "en": "Antumi closes while it installs and reopens when done. It installs only once no agent or terminal is running."
+    "zh": "安装时 Rant 会关闭，装好后自动重新打开。所有 Agent 和终端都停下后才能安装。",
+    "en": "Rant closes while it installs and reopens when done. It installs only once no agent or terminal is running."
   },
   "AppUpdate.errorBackendUnresponsive": {
-    "zh": "Antumi 后台没有按时退出，安装程序没有运行；稍后重试",
-    "en": "the Antumi backend did not stop in time, so the installer did not run; try again shortly"
+    "zh": "Rant 后台没有按时退出，安装程序没有运行；稍后重试",
+    "en": "the Rant backend did not stop in time, so the installer did not run; try again shortly"
   },
   "AppUpdate.blockerTerminal": {
     "zh": "终端：{title}",
@@ -12907,15 +12907,15 @@ export const MESSAGES = {
   "ModelProviderSettings.customHint": { "zh": "自己填地址、Key 和模型", "en": "Your own address, key and models" },
   "ModelProviderSettings.verified": { "zh": "已验证", "en": "Verified" },
   "ModelProviderSettings.unverified": { "zh": "未验证", "en": "Unverified" },
-  "ModelProviderSettings.unverifiedHint": { "zh": "「未验证」的预设按各家文档填好，还没在 Antumi 里用真 Key 实测过。", "en": "Unverified presets follow each vendor's docs and have not been tried with a real key in Antumi yet." },
-  "ModelProviderSettings.keyHint": { "zh": "只存在本机的 Antumi 里，不进 Agent 的配置、命令行和日志。", "en": "Kept only in Antumi on this machine, never in an agent's configuration, command line or logs." },
+  "ModelProviderSettings.unverifiedHint": { "zh": "「未验证」的预设按各家文档填好，还没在 Rant 里用真 Key 实测过。", "en": "Unverified presets follow each vendor's docs and have not been tried with a real key in Rant yet." },
+  "ModelProviderSettings.keyHint": { "zh": "只存在本机的 Rant 里，不进 Agent 的配置、命令行和日志。", "en": "Kept only in Rant on this machine, never in an agent's configuration, command line or logs." },
   "ModelProviderSettings.smallJobs": { "zh": "标题、翻译、提交说明", "en": "Titles, translations and commit messages" },
   "ModelProviderSettings.smallJobsProvider": { "zh": "用服务商的小模型", "en": "On the provider's small model" },
   "ModelProviderSettings.smallJobsAccount": { "zh": "用 Agent 自己的账号", "en": "On the agent's own account" },
   "ModelProviderSettings.smallJobsOff": { "zh": "不做", "en": "Not done" },
-  "ModelProviderSettings.smallJobsHint": { "zh": "这些是 Antumi 自己发的小请求，不经过 Agent。服务商背后是订阅账号时，建议不让它们走服务商。Agent 自己的辅助请求不受这一项控制，比如 OpenCode 每个新会话会自己发一个请求生成标题。", "en": "Antumi sends these small requests itself, not through the agent. Keep them off a provider that fronts subscription accounts. An agent's own side requests are not covered: OpenCode, for one, asks for a title in each new conversation." },
+  "ModelProviderSettings.smallJobsHint": { "zh": "这些是 Rant 自己发的小请求，不经过 Agent。服务商背后是订阅账号时，建议不让它们走服务商。Agent 自己的辅助请求不受这一项控制，比如 OpenCode 每个新会话会自己发一个请求生成标题。", "en": "Rant sends these small requests itself, not through the agent. Keep them off a provider that fronts subscription accounts. An agent's own side requests are not covered: OpenCode, for one, asks for a title in each new conversation." },
   "ModelProviderSettings.headers": { "zh": "额外请求头", "en": "Extra request headers" },
-  "ModelProviderSettings.headersHint": { "zh": "每行一个「名称: 值」，Agent 和 Antumi 发往这个服务商的请求都会带上。不能改 Authorization、x-api-key 这类放 Key 的头；不要在这里放密钥。", "en": "One “Name: value” a line, sent on every request agents and Antumi make to this provider. Headers that carry the key, such as Authorization or x-api-key, cannot be set; keep secrets out of here." },
+  "ModelProviderSettings.headersHint": { "zh": "每行一个「名称: 值」，Agent 和 Rant 发往这个服务商的请求都会带上。不能改 Authorization、x-api-key 这类放 Key 的头；不要在这里放密钥。", "en": "One “Name: value” a line, sent on every request agents and Rant make to this provider. Headers that carry the key, such as Authorization or x-api-key, cannot be set; keep secrets out of here." },
   "ModelProviderSettings.headersInvalid": { "zh": "第 {value1} 行不对：要写成「名称: 值」，不能是放 Key 的头，名称不能重复，最多 20 个。", "en": "Line {value1} is wrong: write “Name: value”, not a header that carries the key, each name once, at most 20." },
   "ModelProviderSettings.keyAgain": { "zh": "换了接口地址，要重新填 API Key。", "en": "The address changed: enter the API key again." },
   "ModelProviderSettings.getKey": { "zh": "去控制台获取 ↗", "en": "Get one in the console ↗" },
@@ -12932,7 +12932,7 @@ export const MESSAGES = {
   "ModelProviderSettings.pasteHint": { "zh": "每行一个模型 ID", "en": "One model ID a line" },
   "ModelProviderSettings.pasteAdd": { "zh": "添加", "en": "Add" },
   "ModelProviderSettings.rowsInvalid": { "zh": "标红的格子要改：模型 ID 不能为空或重复；上下文、最大输出要填正整数，或 200k、1M 这样的写法；思考档位最多 10 个。", "en": "Fix the cells marked red: each model needs an ID of its own; context and output take a whole number or a form such as 200k or 1M; at most 10 efforts." },
-  "ModelProviderSettings.modelsFollowPreset": { "zh": "这是预设的列表，Antumi 更新预设时会跟着更新；改了就以你的为准。", "en": "This is the preset's list, updated with Antumi's presets; once edited, yours stands." },
+  "ModelProviderSettings.modelsFollowPreset": { "zh": "这是预设的列表，Rant 更新预设时会跟着更新；改了就以你的为准。", "en": "This is the preset's list, updated with Rant's presets; once edited, yours stands." },
   "ModelProviderSettings.restorePresetModels": { "zh": "恢复预设的模型列表", "en": "Restore the preset's models" },
   "ModelProviderSettings.fetchModels": { "zh": "从接口获取模型", "en": "Fetch models from the endpoints" },
   "ModelProviderSettings.fetchingModels": { "zh": "正在获取模型列表……", "en": "Fetching the model list…" },
@@ -12977,9 +12977,9 @@ export const MESSAGES = {
   "CcSwitchImport.title": {"zh": "从 CC Switch 导入", "en": "Import from CC Switch"},
   "CcSwitchImport.entryHint": {"zh": "CC Switch 里已有多个 API 服务商？可一次读取并选择导入。", "en": "Already have API providers in CC Switch? Read the list and choose which to import."},
   "CcSwitchImport.back": {"zh": "返回服务商", "en": "Back to providers"},
-  "CcSwitchImport.hint": {"zh": "读取 Claude Code 和 Codex 的 API 服务商（包括未启用项）。导入是一次性复制，之后可在 Antumi 独立选择服务商。Key 直接存入 Antumi，不显示在预览里；不会修改 CC Switch 或覆盖现有服务商。官方订阅和 OAuth 托管项继续用「沿用本机配置」。", "en": "Read Claude Code and Codex API providers, including inactive entries. Import makes a one-time copy, so providers can then be selected independently in Antumi. Keys are stored directly in Antumi and are never shown in the preview. CC Switch and existing providers are left unchanged. Keep official subscriptions and managed OAuth entries on “Use local configuration”."},
+  "CcSwitchImport.hint": {"zh": "读取 Claude Code 和 Codex 的 API 服务商（包括未启用项）。导入是一次性复制，之后可在 Rant 独立选择服务商。Key 直接存入 Rant，不显示在预览里；不会修改 CC Switch 或覆盖现有服务商。官方订阅和 OAuth 托管项继续用「沿用本机配置」。", "en": "Read Claude Code and Codex API providers, including inactive entries. Import makes a one-time copy, so providers can then be selected independently in Rant. Keys are stored directly in Rant and are never shown in the preview. CC Switch and existing providers are left unchanged. Keep official subscriptions and managed OAuth entries on “Use local configuration”."},
   "CcSwitchImport.directory": {"zh": "CC Switch 数据目录（留空使用默认位置）", "en": "CC Switch data directory (leave blank for the default)"},
-  "CcSwitchImport.locationHint": {"zh": "读取的是运行 Antumi 后端的电脑。默认目录为用户主目录下的 .cc-switch；改过数据位置时可填写实际目录。", "en": "Reads from the computer running the Antumi backend. The default is .cc-switch in its user home; enter the actual directory if you moved CC Switch data."},
+  "CcSwitchImport.locationHint": {"zh": "读取的是运行 Rant 后端的电脑。默认目录为用户主目录下的 .cc-switch；改过数据位置时可填写实际目录。", "en": "Reads from the computer running the Rant backend. The default is .cc-switch in its user home; enter the actual directory if you moved CC Switch data."},
   "CcSwitchImport.read": {"zh": "读取服务商", "en": "Read providers"},
   "CcSwitchImport.reading": {"zh": "正在读取 CC Switch…", "en": "Reading CC Switch…"},
   "CcSwitchImport.importing": {"zh": "正在导入服务商…", "en": "Importing providers…"},
@@ -12994,8 +12994,8 @@ export const MESSAGES = {
   "CcSwitchImport.issue.managed-account": {"zh": "官方账号或 OAuth 托管配置，请继续沿用本机配置。", "en": "Official account or managed OAuth configuration. Keep using local configuration."},
   "CcSwitchImport.issue.missing-key": {"zh": "没有可读取的 API Key，无法导入。", "en": "No readable API key; cannot import."},
   "CcSwitchImport.issue.missing-endpoint": {"zh": "没有保存 API 地址，无法导入。", "en": "No saved API endpoint; cannot import."},
-  "CcSwitchImport.issue.invalid-config": {"zh": "配置不完整或包含 Antumi 不支持的字段，无法导入。", "en": "The configuration is incomplete or incompatible with Antumi; cannot import."},
-  "CcSwitchImport.issue.duplicate": {"zh": "Antumi 已有相同的服务商，已跳过。", "en": "The same provider already exists in Antumi; skipped."},
+  "CcSwitchImport.issue.invalid-config": {"zh": "配置不完整或包含 Rant 不支持的字段，无法导入。", "en": "The configuration is incomplete or incompatible with Rant; cannot import."},
+  "CcSwitchImport.issue.duplicate": {"zh": "Rant 已有相同的服务商，已跳过。", "en": "The same provider already exists in Rant; skipped."},
   "CcSwitchImport.issue.models-unavailable": {"zh": "未能获取模型列表，本项未导入；可补充 CC Switch 中的模型配置后重新读取。", "en": "Could not list models. This entry was not imported; add its model configuration in CC Switch and read it again."},
   "CcSwitchImport.issue.save-failed": {"zh": "未能保存本项，其他已成功导入的服务商不受影响。", "en": "Could not save this entry. Successfully imported providers are unaffected."},
   "ModelProviderSettings.intro": { "zh": "默认沿用 Agent 的本机配置（含 CC Switch 已配置的 Claude Code / Codex），无需重复填写 Key。选择这里添加的服务商后，该会话优先使用所选服务商，不修改 Agent 的原有配置。", "en": "By default, use the agent’s local configuration, including Claude Code or Codex set up with CC Switch, without entering the key again. Selecting a provider added here overrides the connection for that conversation without changing the agent’s configuration." },
@@ -13072,8 +13072,8 @@ export const MESSAGES = {
   "GitHandoff.handOff": {"zh": "交给智能体处理", "en": "Hand to an agent"},
   "GitHandoff.handOffHint": {"zh": "新开一个会话，带上分支、冲突的文件和代码，你看过后发送。", "en": "Opens a new conversation with the branch and the conflicting files and code, for you to read over and send."},
   "GitHandoff.handOffFailureHint": {"zh": "新开一个会话，带上分支和 Git 的输出，你看过后发送。", "en": "Opens a new conversation with the branch and git's output, for you to read over and send."},
-  "GitHandoff.failureIntro": {"zh": "我在 Antumi 的 Git 页面执行 git {operation} 时失败了，请帮我处理。", "en": "git {operation} failed on Antumi's Git page. Please sort it out."},
-  "GitHandoff.conflictIntro": {"zh": "我在 Antumi 的 Git 页面执行 git {operation} 时出现了冲突，请帮我解决。", "en": "git {operation} stopped on conflicts on Antumi's Git page. Please resolve them."},
+  "GitHandoff.failureIntro": {"zh": "我在 Rant 的 Git 页面执行 git {operation} 时失败了，请帮我处理。", "en": "git {operation} failed on Rant's Git page. Please sort it out."},
+  "GitHandoff.conflictIntro": {"zh": "我在 Rant 的 Git 页面执行 git {operation} 时出现了冲突，请帮我解决。", "en": "git {operation} stopped on conflicts on Rant's Git page. Please resolve them."},
   "GitHandoff.directory": {"zh": "仓库目录", "en": "Repository"},
   "GitHandoff.branch": {"zh": "当前分支", "en": "Current branch"},
   "GitHandoff.operation": {"zh": "执行的操作", "en": "Operation"},
@@ -13275,8 +13275,8 @@ export const MESSAGES = {
     "en": "Import sessions"
   },
   "SettingsPage.sessionImportDescription": {
-    "zh": "导入本机外部 Agent 和 Cursor 桌面的会话，在 Antumi 里接着聊",
-    "en": "Import local Agent and Cursor desktop sessions and continue them in Antumi"
+    "zh": "导入本机外部 Agent 和 Cursor 桌面的会话，在 Rant 里接着聊",
+    "en": "Import local Agent and Cursor desktop sessions and continue them in Rant"
   },
   "SessionImportSettings.note": {
     "zh": "仅列出近 30 天有活动且未归档的会话。导入后保留之前的对话。发消息时优先恢复原会话；标有「历史移交」的会话会把历史交给新的 Agent 会话。外部会话有更新时可再次导入，补齐新的内容；导入后也可以切换 Agent。",
@@ -13339,8 +13339,8 @@ export const MESSAGES = {
     "en": "Reading sessions…"
   },
   "SessionImportSettings.none": {
-    "zh": "没有找到在 Antumi 之外跑过的会话",
-    "en": "No sessions run outside Antumi were found"
+    "zh": "没有找到在 Rant 之外跑过的会话",
+    "en": "No sessions run outside Rant were found"
   },
   "SessionImportSettings.noneMatch": {
     "zh": "没有符合条件的会话",
@@ -13408,7 +13408,7 @@ export const MESSAGES = {
   "UsageTables.requests": {"zh": "请求", "en": "Requests"},
   "UsageTables.allModels": {"zh": "显示全部 {count} 个模型", "en": "Show all {count} models"},
   "UsageTables.fewerModels": {"zh": "收起", "en": "Show fewer"},
-  "DashboardKpis.tokensTheAgentsReadAndWrote": {"zh": "各 Agent 日志里记下的读写 token，含 Antumi 之外的使用", "en": "Tokens read and written as the agents' own logs record them, including use outside Antumi"},
+  "DashboardKpis.tokensTheAgentsReadAndWrote": {"zh": "各 Agent 日志里记下的读写 token，含 Rant 之外的使用", "en": "Tokens read and written as the agents' own logs record them, including use outside Rant"},
   "DashboardKpis.pricedRequests": {"zh": "已计价 {share} 的请求", "en": "{share} of requests priced"},
   "DashboardKpis.cacheHit": {"zh": "缓存命中", "en": "Cache hits"},
   "DashboardKpis.shareOfInputReadFromTheCache": {"zh": "输入 token 里从缓存读取的比例", "en": "Share of input tokens read from the cache"},
@@ -13451,7 +13451,7 @@ export const MESSAGES = {
   "UsageAnalytics.expiringReset": {"zh": "重置卡临期自动使用", "en": "Use expiring reset credits"},
   "UsageAnalytics.expiringHint": {"zh": "剩余 24 小时内、可清除的额度已有消耗时，优先使用最早到期卡。", "en": "Within 24 hours of expiry, spend the earliest credit when its eligible windows have usage."},
   "UsageAnalytics.invalidPolicy": {"zh": "请填写 HH:mm 时间和有效的 IANA 时区。", "en": "Enter HH:mm times and a valid IANA time zone."},
-  "UsageAnalytics.warmupNote": {"zh": "预热会消耗少量额度，仅在 Antumi core 运行时执行；所有主动操作默认关闭。", "en": "Warmup uses a small amount of quota and runs while Antumi core is running. All active operations default to off."},
+  "UsageAnalytics.warmupNote": {"zh": "预热会消耗少量额度，仅在 Rant core 运行时执行；所有主动操作默认关闭。", "en": "Warmup uses a small amount of quota and runs while Rant core is running. All active operations default to off."},
   "UsageAnalytics.recentActions": {"zh": "最近执行记录", "en": "Recent actions"},
   "UsageAnalytics.action.warmup": {"zh": "预热", "en": "Warmup"},
   "UsageAnalytics.action.week": {"zh": "周额度重置", "en": "Weekly quota reset"},
@@ -13629,7 +13629,7 @@ export const MESSAGES = {
   "AgentChannels.title": {"zh": "聊天平台", "en": "Chat platforms"},
   "AgentChannels.hint": {"zh": "同事在聊天平台上 @ 它提问。", "en": "Colleagues mention it on a chat platform to ask."},
   "AgentChannels.hintDetail": {"zh": "它只读你选的项目来回答，碰不到这台电脑上别的东西。", "en": "It answers only from the projects you pick and reaches nothing else on this computer."},
-  "AgentChannels.daemonOutdated": {"zh": "这台电脑上的 Antumi 后台是旧版本，聊天平台上的提问都会失败。没有 Agent 和终端在运行时，它会自动换成新版。想马上换：退出 Antumi，在活动监视器或任务管理器里结束 PID 为 {pid} 的进程，再重新打开；正在运行的 Agent 和终端会被中断。", "en": "Antumi's backend on this computer is an older version, so every question from a chat platform fails. It is replaced by itself once no agent or terminal runs. To replace it now, quit Antumi, end the process with PID {pid} in Activity Monitor or Task Manager, and open Antumi again; running agents and terminals are interrupted."},
+  "AgentChannels.daemonOutdated": {"zh": "这台电脑上的 Rant 后台是旧版本，聊天平台上的提问都会失败。没有 Agent 和终端在运行时，它会自动换成新版。想马上换：退出 Rant，在活动监视器或任务管理器里结束 PID 为 {pid} 的进程，再重新打开；正在运行的 Agent 和终端会被中断。", "en": "Rant's backend on this computer is an older version, so every question from a chat platform fails. It is replaced by itself once no agent or terminal runs. To replace it now, quit Rant, end the process with PID {pid} in Activity Monitor or Task Manager, and open Rant again; running agents and terminals are interrupted."},
   "AgentChannels.saveFirst": {"zh": "先保存智能体，再添加聊天平台。", "en": "Save the agent first, then add a chat platform."},
   "AgentChannels.quotaHint": {"zh": "没有选模型服务商时，同事的提问会用掉 {agent} 当前账号的额度，用上面的每天次数来限制。", "en": "With no model provider picked, colleagues' questions spend {agent}'s current account. The daily limits above cap it."},
   "AgentChannels.add": {"zh": "添加 {platform}", "en": "Add {platform}"},
@@ -13665,7 +13665,7 @@ export const MESSAGES = {
   "AgentChannels.projectsPicked": {"zh": "已选 {count} 个", "en": "{count} picked"},
   "AgentChannels.filterProjects": {"zh": "筛选项目", "en": "Filter projects"},
   "AgentChannels.noMatch": {"zh": "没有匹配的项目。", "en": "No project matches."},
-  "AgentChannels.noProjects": {"zh": "最近没有用过项目。先在 Antumi 里用那个项目开一次会话。", "en": "No recent projects. Start a conversation in that project first."},
+  "AgentChannels.noProjects": {"zh": "最近没有用过项目。先在 Rant 里用那个项目开一次会话。", "en": "No recent projects. Start a conversation in that project first."},
   "AgentChannels.step4": {"zh": "谁可以问", "en": "Who may ask"},
   "AgentChannels.users": {"zh": "成员 ID（每行一个）", "en": "Member IDs (one per line)"},
   "AgentChannels.places": {"zh": "频道或群 ID（每行一个）", "en": "Channel or group IDs (one per line)"},
@@ -13733,7 +13733,7 @@ export const MESSAGES = {
   "AgentProfiles.audience": {"zh": "这个智能体给谁用", "en": "Who this agent is for"},
   "AgentProfiles.audienceUser": {"zh": "我自己用", "en": "For me"},
   "AgentProfiles.audienceChannels": {"zh": "接到聊天平台", "en": "On a chat platform"},
-  "AgentProfiles.audienceUserHint": {"zh": "在 Antumi 里和它聊天、委派给它、放进团队。", "en": "Chat with it in Antumi, delegate to it, put it in a team."},
+  "AgentProfiles.audienceUserHint": {"zh": "在 Rant 里和它聊天、委派给它、放进团队。", "en": "Chat with it in Rant, delegate to it, put it in a team."},
   "AgentProfiles.audienceChannelsHint": {"zh": "同事在 Slack、飞书、Lark 或钉钉上 @ 它提问。", "en": "Colleagues mention it on Slack, Feishu, Lark or DingTalk to ask."},
   "AgentProfiles.audienceChannelsDetail": {"zh": "渠道运行只读指定项目，不使用本地技能、MCP 或委派能力。可同时开启本地使用。", "en": "Channel runs read only selected projects and never use local skills, MCP servers or delegation. Local use can be enabled too."},
   "AgentProfiles.audienceLocked": {"zh": "关闭聊天平台入口前，请先移除下面的接入。", "en": "Remove connected channels below before disabling the chat platform entry."},
@@ -13758,7 +13758,7 @@ export const MESSAGES = {
   "ArchivedConversationSettings.archivedAt": {"zh": "归档时间", "en": "Archived"},
   "ArchivedConversationSettings.deleteSelected": {"zh": "删除所选（{count}）", "en": "Delete selected ({count})"},
   "ArchivedConversationSettings.deleting": {"zh": "正在删除…", "en": "Deleting…"},
-  "ConversationActions.deleteConversations": {"zh": "删除这 {count} 条会话及其聊天记录？项目目录或 Antumi 托管目录都会保留，不会改动其中的文件。", "en": "Delete these {count} {count, plural, one {conversation} other {conversations}} and their chat history? Project and Antumi-managed directories and their files will be kept."},
+  "ConversationActions.deleteConversations": {"zh": "删除这 {count} 条会话及其聊天记录？项目目录或 Rant 托管目录都会保留，不会改动其中的文件。", "en": "Delete these {count} {count, plural, one {conversation} other {conversations}} and their chat history? Project and Rant-managed directories and their files will be kept."},
   "ConversationActions.alsoCleanTheirWorktrees": {"zh": "同时清理它们的 {count} 个 worktree", "en": "Also clean their {count} {count, plural, one {worktree} other {worktrees}}"},
   "desktopBridge.putDroppedFailed": {"zh": "没能把文件放到服务器上。", "en": "Could not put the file on the server."},
   "ServerFolder.title": {"zh": "选择服务器上的文件夹", "en": "Choose a folder on the server"},
@@ -13774,9 +13774,9 @@ export const MESSAGES = {
   "ServerFolder.choose": {"zh": "选择此文件夹", "en": "Choose this folder"},
   "ServerFolder.chooseFile": {"zh": "选择", "en": "Choose"},
   "BackendLocation.title": {"zh": "后端位置", "en": "Backend location"},
-  "BackendLocation.description": {"zh": "Antumi 的后端在哪里运行，任务、会话和 Agent 都跟着它：本机，或另一台 Linux（WSL 2 里的发行版、通过 SSH 连接的服务器）。", "en": "Where Antumi's backend runs, and with it your tasks, conversations and Agents: on this machine, or on another Linux machine (a WSL 2 distro, a server over SSH)."},
+  "BackendLocation.description": {"zh": "Rant 的后端在哪里运行，任务、会话和 Agent 都跟着它：本机，或另一台 Linux（WSL 2 里的发行版、通过 SSH 连接的服务器）。", "en": "Where Rant's backend runs, and with it your tasks, conversations and Agents: on this machine, or on another Linux machine (a WSL 2 distro, a server over SSH)."},
   "BackendLocation.choose": {"zh": "运行位置", "en": "Run on"},
-  "BackendLocation.chooseDescription": {"zh": "选 WSL 发行版时，用的是发行版里的项目、git 和 Agent，发行版里要装好要用的 Agent；没有 Node 24 时 Antumi 会自己装一份。切换后 Antumi 会重启。", "en": "With a WSL distro, Antumi uses the projects, git and Agents inside it, so the distro needs the Agents you use; Antumi sets up Node 24 there if it has none. Switching restarts Antumi."},
+  "BackendLocation.chooseDescription": {"zh": "选 WSL 发行版时，用的是发行版里的项目、git 和 Agent，发行版里要装好要用的 Agent；没有 Node 24 时 Rant 会自己装一份。切换后 Rant 会重启。", "en": "With a WSL distro, Rant uses the projects, git and Agents inside it, so the distro needs the Agents you use; Rant sets up Node 24 there if it has none. Switching restarts Rant."},
   "BackendLocation.local": {"zh": "本机", "en": "This machine"},
   "BackendLocation.localDescription": {"zh": "这台电脑上的项目和 Agent", "en": "Projects and Agents on this computer"},
   "BackendLocation.wsl": {"zh": "WSL 里的 {distro}", "en": "{distro} in WSL"},
@@ -13791,43 +13791,43 @@ export const MESSAGES = {
   "BackendLocation.rechecking": {"zh": "正在检测…", "en": "Checking…"},
   "BackendLocation.confirmLocal": {"zh": "把后端换到本机？", "en": "Move the backend to this machine?"},
   "BackendLocation.confirmWsl": {"zh": "把后端换到 WSL 里的「{distro}」？", "en": "Move the backend to {distro} in WSL?"},
-  "BackendLocation.confirmBody": {"zh": "Antumi 会立即重启。那边有自己的一份任务、会话和设置，和现在看到的互不相通；切回来时，这边的都还在。", "en": "Antumi restarts right away. That place has its own tasks, conversations and settings, separate from the ones you see now; switching back brings these back."},
+  "BackendLocation.confirmBody": {"zh": "Rant 会立即重启。那边有自己的一份任务、会话和设置，和现在看到的互不相通；切回来时，这边的都还在。", "en": "Rant restarts right away. That place has its own tasks, conversations and settings, separate from the ones you see now; switching back brings these back."},
   "BackendLocation.confirmAction": {"zh": "切换并重启", "en": "Switch and restart"},
   "BackendLocation.restarting": {"zh": "正在重启…", "en": "Restarting…"},
   "BackendLocation.switchFailed": {"zh": "没能保存这个选择，请再试一次。", "en": "Could not save the choice. Try again."},
   "BackendLocation.notYet": {"zh": "后端在 WSL 里时暂时没有：手机在局域网里直连，以及保持电脑唤醒。", "en": "Not yet available with the backend in WSL: phones connecting directly over the local network, and keeping the computer awake."},
-  "BackendLocation.restart": {"zh": "重启 Antumi 再试", "en": "Restart Antumi and retry"},
-  "BackendLocation.newerBackend": {"zh": "服务器上的后端是 {version}，比这个应用新，是另一台电脑上更新过的 Antumi 装的。把这台电脑上的 Antumi 也更新到 {version}。", "en": "The backend on the server is {version}, newer than this app: Antumi on another computer installed it after updating. Update Antumi on this computer to {version} too."},
+  "BackendLocation.restart": {"zh": "重启 Rant 再试", "en": "Restart Rant and retry"},
+  "BackendLocation.newerBackend": {"zh": "服务器上的后端是 {version}，比这个应用新，是另一台电脑上更新过的 Rant 装的。把这台电脑上的 Rant 也更新到 {version}。", "en": "The backend on the server is {version}, newer than this app: Rant on another computer installed it after updating. Update Rant on this computer to {version} too."},
   "BackendLocation.notice": {"zh": "「{distro}」里的后端没能启动，现在显示的是本机的任务和会话。", "en": "The backend in {distro} did not start; this machine's tasks and conversations are shown instead."},
   "BackendLocation.dismiss": {"zh": "关闭提示", "en": "Dismiss"},
   "BackendLocation.problemWslUnavailable": {"zh": "这台电脑没有装 WSL。", "en": "WSL is not installed on this computer."},
   "BackendLocation.problemWslUnavailableFix": {"zh": "在管理员 PowerShell 里运行下面的命令，重启电脑后再回来选发行版。", "en": "Run this in an administrator PowerShell, restart the computer, then come back to choose a distro."},
   "BackendLocation.problemWslUnknown": {"zh": "wsl.exe 没有回答，不知道「{distro}」的情况。", "en": "wsl.exe did not answer, so nothing is known about {distro}."},
-  "BackendLocation.problemWslUnknownFix": {"zh": "WSL 可能还在启动，也可能出了错。过一会儿重启 Antumi 再试。wsl.exe 的输出：", "en": "WSL may still be starting, or something went wrong. Restart Antumi in a moment to try again. wsl.exe said:"},
+  "BackendLocation.problemWslUnknownFix": {"zh": "WSL 可能还在启动，也可能出了错。过一会儿重启 Rant 再试。wsl.exe 的输出：", "en": "WSL may still be starting, or something went wrong. Restart Rant in a moment to try again. wsl.exe said:"},
   "BackendLocation.problemDistroMissing": {"zh": "找不到发行版「{distro}」。", "en": "The distro {distro} is not there."},
   "BackendLocation.problemDistroMissingFix": {"zh": "它可能已经卸载或改了名。选另一个发行版，或改回本机。", "en": "It may have been removed or renamed. Choose another distro, or this machine."},
   "BackendLocation.problemWsl1": {"zh": "「{distro}」是 WSL 1 的发行版。", "en": "{distro} runs on WSL 1."},
-  "BackendLocation.problemWsl1Fix": {"zh": "后端只能在 WSL 2 里运行。在 PowerShell 里运行下面的命令把它转成 WSL 2（要几分钟），再重启 Antumi。", "en": "The backend runs only in WSL 2. Convert the distro with this command in PowerShell (it takes a few minutes), then restart Antumi."},
+  "BackendLocation.problemWsl1Fix": {"zh": "后端只能在 WSL 2 里运行。在 PowerShell 里运行下面的命令把它转成 WSL 2（要几分钟），再重启 Rant。", "en": "The backend runs only in WSL 2. Convert the distro with this command in PowerShell (it takes a few minutes), then restart Rant."},
   "BackendLocation.problemArch": {"zh": "「{distro}」是 {arch} 的发行版，目前只支持 x64。", "en": "{distro} is an {arch} distro; only x64 is supported for now."},
   "BackendLocation.problemLogin": {"zh": "「{distro}」的登录 shell 没有回应。", "en": "The login shell of {distro} did not answer."},
-  "BackendLocation.problemLoginFix": {"zh": "Antumi 要从登录 shell 取 PATH。在终端里打开这个发行版，看能不能正常进入、没有卡住或报错，再重启 Antumi。", "en": "Antumi reads the PATH from the login shell. Open the distro in a terminal and check that it starts without hanging or errors, then restart Antumi."},
+  "BackendLocation.problemLoginFix": {"zh": "Rant 要从登录 shell 取 PATH。在终端里打开这个发行版，看能不能正常进入、没有卡住或报错，再重启 Rant。", "en": "Rant reads the PATH from the login shell. Open the distro in a terminal and check that it starts without hanging or errors, then restart Rant."},
   "BackendLocation.problemNodeMissing": {"zh": "「{distro}」里找不到 Node。", "en": "Node was not found in {distro}."},
   "BackendLocation.problemNodeOld": {"zh": "「{distro}」里的 Node 是 {version}，需要 24 以上。", "en": "Node in {distro} is {version}; 24 or later is needed."},
   "BackendLocation.problemNodeFound": {"zh": "找到的是 {path}。", "en": "Found at {path}."},
-  "BackendLocation.problemNodeFix": {"zh": "后端用发行版里的 Node，要 24 以上，而且要是登录 shell 的 PATH 上默认的那个：装了新版但没设成默认，Antumi 也找不到。装好后重启 Antumi。", "en": "The backend uses the distro's own Node, 24 or later, and it must be the default one on the login shell's PATH: a newer Node that is installed but not the default is not found. Restart Antumi once it is in place."},
+  "BackendLocation.problemNodeFix": {"zh": "后端用发行版里的 Node，要 24 以上，而且要是登录 shell 的 PATH 上默认的那个：装了新版但没设成默认，Rant 也找不到。装好后重启 Rant。", "en": "The backend uses the distro's own Node, 24 or later, and it must be the default one on the login shell's PATH: a newer Node that is installed but not the default is not found. Restart Rant once it is in place."},
   "BackendLocation.problemNodeNvm": {"zh": "用 nvm 的：", "en": "With nvm:"},
   "BackendLocation.problemNodeApt": {"zh": "没有 nvm（Ubuntu、Debian）：", "en": "Without nvm (Ubuntu, Debian):"},
   "BackendLocation.problemNodeDownload": {"zh": "没能在「{distro}」里装好 Node 24。", "en": "Could not set up Node 24 in {distro}."},
   "BackendLocation.problemNodeDownloadSsh": {"zh": "没能在「{host}」上装好 Node 24。", "en": "Could not set up Node 24 on {host}."},
-  "BackendLocation.problemNodeDownloadFix": {"zh": "那里没有 Node 24 时，Antumi 会自己装一份：从 nodejs.org 或国内镜像下载，下不了就从这台电脑传过去。这次没有成功，原因在下面。也可以自己装好 Node 24 再重启 Antumi。", "en": "Where there is no Node 24, Antumi sets one up itself: downloaded from nodejs.org or a mirror in China, or sent from this computer when that fails. This time it did not work; the reason is below. You can also install Node 24 yourself and restart Antumi."},
+  "BackendLocation.problemNodeDownloadFix": {"zh": "那里没有 Node 24 时，Rant 会自己装一份：从 nodejs.org 或国内镜像下载，下不了就从这台电脑传过去。这次没有成功，原因在下面。也可以自己装好 Node 24 再重启 Rant。", "en": "Where there is no Node 24, Rant sets one up itself: downloaded from nodejs.org or a mirror in China, or sent from this computer when that fails. This time it did not work; the reason is below. You can also install Node 24 yourself and restart Rant."},
   "BackendLocation.problemInstall": {"zh": "没能把后端装进「{distro}」。", "en": "Could not install the backend in {distro}."},
   "BackendLocation.problemPty": {"zh": "「{distro}」的系统库太旧。", "en": "The system libraries in {distro} are too old."},
   "BackendLocation.problemPtyFix": {"zh": "后端的终端组件按 Ubuntu 20.04 编译，需要同样新或更新的系统库。换一个新些的发行版，或升级这个。", "en": "The backend's terminal component is built for Ubuntu 20.04 and later system libraries. Use a newer distro, or upgrade this one."},
   "BackendLocation.problemPtyLoad": {"zh": "「{distro}」里的后端没能加载终端组件。", "en": "The backend in {distro} could not load its terminal component."},
-  "BackendLocation.problemPtyLoadFix": {"zh": "多半是 Antumi 安装包的问题，与这台机器无关。更新 Antumi 后再试；还不行，请把下面的报错通过「反馈」发给我们。", "en": "This is most likely a problem with Antumi's package, not this machine. Update Antumi and try again; if it persists, send us the error below through Feedback."},
+  "BackendLocation.problemPtyLoadFix": {"zh": "多半是 Rant 安装包的问题，与这台机器无关。更新 Rant 后再试；还不行，请把下面的报错通过「反馈」发给我们。", "en": "This is most likely a problem with Rant's package, not this machine. Update Rant and try again; if it persists, send us the error below through Feedback."},
   "BackendLocation.problemStart": {"zh": "「{distro}」里的后端没能启动。", "en": "The backend in {distro} did not start."},
   "BackendLocation.problemStartFix": {"zh": "完整日志在发行版里的 {log}。", "en": "The full log is in {log} inside the distro."},
-  "BackendLocation.chooseDescriptionSsh": {"zh": "选远程服务器时，用的是服务器上的项目、git 和 Agent：服务器要是 Linux，装好要用的 Agent，并且 ssh 能不输密码登录；没有 Node 24 时 Antumi 会自己装一份。切换后 Antumi 会重启。", "en": "With a remote server, Antumi uses the projects, git and Agents on it: the server must run Linux with the Agents you use, and ssh must log in without a password prompt; Antumi sets up Node 24 there if it has none. Switching restarts Antumi."},
+  "BackendLocation.chooseDescriptionSsh": {"zh": "选远程服务器时，用的是服务器上的项目、git 和 Agent：服务器要是 Linux，装好要用的 Agent，并且 ssh 能不输密码登录；没有 Node 24 时 Rant 会自己装一份。切换后 Rant 会重启。", "en": "With a remote server, Rant uses the projects, git and Agents on it: the server must run Linux with the Agents you use, and ssh must log in without a password prompt; Rant sets up Node 24 there if it has none. Switching restarts Rant."},
   "BackendLocation.ssh": {"zh": "服务器 {host}", "en": "{host} over SSH"},
   "BackendLocation.sshOption": {"zh": "远程服务器（SSH）…", "en": "Remote server (SSH)…"},
   "BackendLocation.sshOptionDescription": {"zh": "在一台 Linux 服务器上运行，用 ssh 连接", "en": "Run on a Linux server, reached with ssh"},
@@ -13840,22 +13840,22 @@ export const MESSAGES = {
   "BackendLocation.noticeSsh": {"zh": "服务器「{host}」上的后端没能启动，现在显示的是本机的任务和会话。", "en": "The backend on {host} did not start; this machine's tasks and conversations are shown instead."},
   "BackendLocation.notYetSsh": {"zh": "后端在服务器上时暂时没有：手机在局域网里直连、保持唤醒。", "en": "Not yet available with the backend on a server: phones connecting over the local network, and keeping the computer awake."},
   "BackendLocation.problemSshUnavailable": {"zh": "这台电脑上找不到 ssh。", "en": "No ssh client was found on this computer."},
-  "BackendLocation.problemSshUnavailableFix": {"zh": "Antumi 用系统自带的 OpenSSH 客户端。Windows 上在「设置 → 系统 → 可选功能」里添加「OpenSSH 客户端」，再重启 Antumi。", "en": "Antumi uses the system's own OpenSSH client. On Windows, add OpenSSH Client under Settings → System → Optional features, then restart Antumi."},
+  "BackendLocation.problemSshUnavailableFix": {"zh": "Rant 用系统自带的 OpenSSH 客户端。Windows 上在「设置 → 系统 → 可选功能」里添加「OpenSSH 客户端」，再重启 Rant。", "en": "Rant uses the system's own OpenSSH client. On Windows, add OpenSSH Client under Settings → System → Optional features, then restart Rant."},
   "BackendLocation.problemSshHostKey": {"zh": "还没有确认过「{host}」的主机密钥，或者它变了。", "en": "The host key of {host} has not been accepted yet, or it changed."},
-  "BackendLocation.problemSshHostKeyFix": {"zh": "在终端里用下面的命令连一次，核对并接受主机密钥，再重启 Antumi。ssh 的输出：", "en": "Connect once from a terminal with the command below, check and accept the host key, then restart Antumi. ssh said:"},
+  "BackendLocation.problemSshHostKeyFix": {"zh": "在终端里用下面的命令连一次，核对并接受主机密钥，再重启 Rant。ssh 的输出：", "en": "Connect once from a terminal with the command below, check and accept the host key, then restart Rant. ssh said:"},
   "BackendLocation.problemSshAuth": {"zh": "登录「{host}」要输入密码或口令。", "en": "Logging in to {host} asks for a password or passphrase."},
-  "BackendLocation.problemSshAuthFix": {"zh": "Antumi 只能用不需要输入的方式登录：把密钥加进 ssh-agent（ssh-add），或在 ~/.ssh/config 里给它配好密钥。在终端里 ssh 能不问密码直接登录后，重启 Antumi。ssh 的输出：", "en": "Antumi can only log in without being asked anything: add your key to ssh-agent (ssh-add), or set the key for this host in ~/.ssh/config. Once ssh logs in from a terminal without asking, restart Antumi. ssh said:"},
+  "BackendLocation.problemSshAuthFix": {"zh": "Rant 只能用不需要输入的方式登录：把密钥加进 ssh-agent（ssh-add），或在 ~/.ssh/config 里给它配好密钥。在终端里 ssh 能不问密码直接登录后，重启 Rant。ssh 的输出：", "en": "Rant can only log in without being asked anything: add your key to ssh-agent (ssh-add), or set the key for this host in ~/.ssh/config. Once ssh logs in from a terminal without asking, restart Rant. ssh said:"},
   "BackendLocation.problemSshUnreachable": {"zh": "连不上「{host}」。", "en": "Could not connect to {host}."},
-  "BackendLocation.problemSshUnreachableFix": {"zh": "检查地址、网络和 ~/.ssh/config，过一会儿重启 Antumi 再试。ssh 的输出：", "en": "Check the address, the network and ~/.ssh/config, then restart Antumi in a moment. ssh said:"},
+  "BackendLocation.problemSshUnreachableFix": {"zh": "检查地址、网络和 ~/.ssh/config，过一会儿重启 Rant 再试。ssh 的输出：", "en": "Check the address, the network and ~/.ssh/config, then restart Rant in a moment. ssh said:"},
   "BackendLocation.problemOs": {"zh": "「{host}」运行的是 {os}，后端只能运行在 Linux 上。", "en": "{host} runs {os}; the backend runs on Linux only."},
   "BackendLocation.problemArchSsh": {"zh": "「{host}」是 {arch}，后端只有 x86_64 和 aarch64 的。", "en": "{host} is {arch}; the backend is built for x86_64 and aarch64 only."},
   "BackendLocation.problemLinger": {"zh": "「{host}」会在 ssh 断开时结束你的所有进程。", "en": "{host} ends all your processes when ssh disconnects."},
-  "BackendLocation.problemLingerFix": {"zh": "这台服务器的 systemd 开着 KillUserProcesses，后端和 Agent 会随连接一起被结束。在服务器上运行下面的命令让你的进程留下来，再重启 Antumi。", "en": "systemd on this server has KillUserProcesses on, so the backend and Agents would end with the connection. Run the command below on the server to keep your processes, then restart Antumi."},
+  "BackendLocation.problemLingerFix": {"zh": "这台服务器的 systemd 开着 KillUserProcesses，后端和 Agent 会随连接一起被结束。在服务器上运行下面的命令让你的进程留下来，再重启 Rant。", "en": "systemd on this server has KillUserProcesses on, so the backend and Agents would end with the connection. Run the command below on the server to keep your processes, then restart Rant."},
   "BackendLocation.problemLoginSsh": {"zh": "「{host}」的登录 shell 没有回应。", "en": "The login shell on {host} did not answer."},
-  "BackendLocation.problemLoginSshFix": {"zh": "Antumi 要从登录 shell 取 PATH。在终端里 ssh 上去，看能不能正常进入、没有卡住或报错，再重启 Antumi。", "en": "Antumi reads the PATH from the login shell. ssh in from a terminal and check that it starts without hanging or errors, then restart Antumi."},
+  "BackendLocation.problemLoginSshFix": {"zh": "Rant 要从登录 shell 取 PATH。在终端里 ssh 上去，看能不能正常进入、没有卡住或报错，再重启 Rant。", "en": "Rant reads the PATH from the login shell. ssh in from a terminal and check that it starts without hanging or errors, then restart Rant."},
   "BackendLocation.problemNodeMissingSsh": {"zh": "「{host}」上找不到 Node。", "en": "Node was not found on {host}."},
   "BackendLocation.problemNodeOldSsh": {"zh": "「{host}」上的 Node 是 {version}，需要 24 以上。", "en": "Node on {host} is {version}; 24 or later is needed."},
-  "BackendLocation.problemNodeFixSsh": {"zh": "后端用服务器上的 Node，要 24 以上，而且要是登录 shell 的 PATH 上默认的那个：装了新版但没设成默认，Antumi 也找不到。装好后重启 Antumi。", "en": "The backend uses the server's own Node, 24 or later, and it must be the default one on the login shell's PATH: a newer Node that is installed but not the default is not found. Restart Antumi once it is in place."},
+  "BackendLocation.problemNodeFixSsh": {"zh": "后端用服务器上的 Node，要 24 以上，而且要是登录 shell 的 PATH 上默认的那个：装了新版但没设成默认，Rant 也找不到。装好后重启 Rant。", "en": "The backend uses the server's own Node, 24 or later, and it must be the default one on the login shell's PATH: a newer Node that is installed but not the default is not found. Restart Rant once it is in place."},
   "BackendLocation.problemInstallSsh": {"zh": "没能把后端装到「{host}」上。", "en": "Could not install the backend on {host}."},
   "BackendLocation.problemPtySsh": {"zh": "「{host}」的系统库太旧。", "en": "The system libraries on {host} are too old."},
   "BackendLocation.problemPtySshFix": {"zh": "后端的终端组件按 Ubuntu 20.04 编译，需要同样新或更新的 glibc 和 C++ 系统库。", "en": "The backend's terminal component is built for Ubuntu 20.04: it needs the same or newer glibc and C++ system libraries."},
@@ -13880,16 +13880,16 @@ export const MESSAGES = {
   "Updates.badge": {"zh": "{count} 项可用更新", "en": "{count} {count, plural, one {update} other {updates}} available"},
   "labels.invalidProxyUrl": {"zh": "代理地址格式无效，请输入如 http://127.0.0.1:7897 的有效地址", "en": "Invalid proxy address. Enter a valid URL such as http://127.0.0.1:7897."},
   "labels.unsupportedProxyProtocol": {"zh": "不支持此代理协议，请使用 HTTP、HTTPS 或 SOCKS5 地址", "en": "Unsupported proxy protocol. Use an HTTP, HTTPS, or SOCKS5 address."},
-  "labels.agentProxyUnavailable": {"zh": "当前连接的 Antumi Core 不支持本地 CLI 代理管理", "en": "The connected Antumi Core does not support local CLI proxy management."},
+  "labels.agentProxyUnavailable": {"zh": "当前连接的 Rant Core 不支持本地 CLI 代理管理", "en": "The connected Rant Core does not support local CLI proxy management."},
   "AgentProxy.title": {"zh": "代理", "en": "Proxy"},
   "AgentProxy.description": {"zh": "管理本地 CLI 智能体的全局代理与平台级策略，新启动的 CLI 进程立即生效。", "en": "Manage global proxy settings and per-CLI policies for local Agent CLIs. Changes apply immediately to newly started CLI processes."},
-  "AgentProxy.disconnected": {"zh": "未连接到 Antumi Core", "en": "Not connected to Antumi Core"},
+  "AgentProxy.disconnected": {"zh": "未连接到 Rant Core", "en": "Not connected to Rant Core"},
   "AgentProxy.loading": {"zh": "正在读取代理配置…", "en": "Loading proxy settings…"},
   "AgentProxy.loadingHint": {"zh": "连接就绪后即可查看系统代理并调整各 CLI 代理策略。", "en": "System proxy detection and per-CLI policies will appear once settings load."},
   "AgentProxy.onServer": {"zh": "当前连接的是远程或 WSL 后端：系统代理检测与代理地址均针对后端所在主机生效，不会把本机地址注入远程环境。", "en": "Connected to a remote or WSL backend: system proxy detection and proxy addresses apply on that backend host, not this desktop."},
   "AgentProxy.globalTitle": {"zh": "全局代理", "en": "Global proxy"},
   "AgentProxy.mode": {"zh": "代理模式", "en": "Proxy mode"},
-  "AgentProxy.modeDescription": {"zh": "决定各本地 CLI 默认使用的代理来源。已运行的会话需重启或新建会话后生效，无需重启 Antumi。", "en": "Chooses the default proxy source for local CLIs. Running sessions pick up changes when restarted; Antumi itself does not need a restart."},
+  "AgentProxy.modeDescription": {"zh": "决定各本地 CLI 默认使用的代理来源。已运行的会话需重启或新建会话后生效，无需重启 Rant。", "en": "Chooses the default proxy source for local CLIs. Running sessions pick up changes when restarted; Rant itself does not need a restart."},
   "AgentProxy.modeNone": {"zh": "不使用代理", "en": "No proxy"},
   "AgentProxy.modeSystem": {"zh": "跟随系统代理", "en": "Follow system"},
   "AgentProxy.modeManual": {"zh": "手动配置代理", "en": "Manual"},
@@ -13902,7 +13902,7 @@ export const MESSAGES = {
   "AgentProxy.systemSourceLinux": {"zh": "来源：Linux GNOME 系统代理", "en": "Source: Linux GNOME system proxy"},
   "AgentProxy.systemRefresh": {"zh": "刷新检测", "en": "Refresh"},
   "AgentProxy.systemRefreshing": {"zh": "正在检测…", "en": "Checking…"},
-  "AgentProxy.envDetectedNote": {"zh": "检测到当前环境已设置代理变量（{summary}）：「跟随全局」会优先保留它们，「使用代理」会按 Antumi 全局配置覆盖。", "en": "Inherited proxy environment variables detected ({summary}): Follow global preserves them, while Use proxy enforces Antumi’s global setting."},
+  "AgentProxy.envDetectedNote": {"zh": "检测到当前环境已设置代理变量（{summary}）：「跟随全局」会优先保留它们，「使用代理」会按 Rant 全局配置覆盖。", "en": "Inherited proxy environment variables detected ({summary}): Follow global preserves them, while Use proxy enforces Rant’s global setting."},
   "AgentProxy.address": {"zh": "代理地址", "en": "Proxy address"},
   "AgentProxy.addressDescription": {"zh": "支持 HTTP、HTTPS 与 SOCKS5 地址（如 http://127.0.0.1:7897）；具体协议兼容性以各 CLI 实际支持能力为准。", "en": "Supports HTTP, HTTPS, and SOCKS5 addresses (for example http://127.0.0.1:7897). Actual protocol support depends on each CLI."},
   "AgentProxy.advanced": {"zh": "高级设置", "en": "Advanced settings"},
@@ -13948,7 +13948,7 @@ export const MESSAGES = {
   "AgentProxy.notInstalledGroup": {"zh": "未安装的 CLI（{count}）", "en": "Not installed CLIs ({count})"},
   "AgentProxy.notInstalledBadge": {"zh": "未安装", "en": "Not installed"},
   "AgentProxy.helpSummary": {"zh": "代理优先级、作用范围与 TUN 限制说明", "en": "How proxy priority, scope, and TUN limits work"},
-  "AgentProxy.helpPriority": {"zh": "「跟随全局」优先保留你显式设置的代理环境变量，否则按 Antumi 全局代理运行；「使用代理」强制使用 Antumi 全局解析出的代理；「不使用代理」会移除目标 CLI 子进程继承的代理环境变量。", "en": "Follow global preserves explicit proxy environment variables before applying Antumi’s global setting. Use proxy always applies Antumi’s global proxy. No proxy strips inherited proxy variables from the CLI subprocess."},
-  "AgentProxy.helpScope": {"zh": "代理策略覆盖本地 CLI 的账号登录终端、ACP 与普通会话、模型列表获取、额度查询及 CLI 安装升级，不修改操作系统全局环境变量，也不影响 Antumi 自身无关请求。", "en": "Policies cover local CLI sign-in terminals, ACP and chat sessions, model catalog probes, quota queries, and CLI install/upgrade without modifying OS environment variables or unrelated Antumi requests."},
+  "AgentProxy.helpPriority": {"zh": "「跟随全局」优先保留你显式设置的代理环境变量，否则按 Rant 全局代理运行；「使用代理」强制使用 Rant 全局解析出的代理；「不使用代理」会移除目标 CLI 子进程继承的代理环境变量。", "en": "Follow global preserves explicit proxy environment variables before applying Rant’s global setting. Use proxy always applies Rant’s global proxy. No proxy strips inherited proxy variables from the CLI subprocess."},
+  "AgentProxy.helpScope": {"zh": "代理策略覆盖本地 CLI 的账号登录终端、ACP 与普通会话、模型列表获取、额度查询及 CLI 安装升级，不修改操作系统全局环境变量，也不影响 Rant 自身无关请求。", "en": "Policies cover local CLI sign-in terminals, ACP and chat sessions, model catalog probes, quota queries, and CLI install/upgrade without modifying OS environment variables or unrelated Rant requests."},
   "AgentProxy.helpTun": {"zh": "注意：「不使用代理」仅清理代理环境变量，无法绕过系统级 TUN、虚拟网卡或透明代理；各 CLI 对 HTTP、HTTPS、SOCKS5 的实际支持能力以其自身实现为准。", "en": "Note: No proxy only clears proxy environment variables and cannot bypass OS-level TUN or transparent proxies. HTTP, HTTPS, and SOCKS5 support depends on each CLI’s own implementation."},
 } as const

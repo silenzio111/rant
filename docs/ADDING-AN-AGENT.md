@@ -2,13 +2,13 @@
 
 [English](ADDING-AN-AGENT.en.md)
 
-这份文档写给想让 Antumi 支持某个新 Agent（编程 CLI）的贡献者，按步骤走一遍。接入 Agent 要改 Antumi 的源码，和任务来源插件不同：来源插件不用改源码，见 [任务来源插件](PLUGINS.md)。
+这份文档写给想让 Rant 支持某个新 Agent（编程 CLI）的贡献者，按步骤走一遍。接入 Agent 要改 Rant 的源码，和任务来源插件不同：来源插件不用改源码，见 [任务来源插件](PLUGINS.md)。
 
 动手前先在 GitHub 开一个 Issue（设置 → 外部智能体底部的「提 Issue」会预填好模板），写清楚想接哪个 Agent、它的 CLI 怎么被程序驱动，避免和别人重复，也方便先对齐做法。实现细节和各注册表的完整说明在 [技术架构 → 新增 Agent](ARCHITECTURE.md#新增-agent)。
 
 ## 开始之前
 
-**确认 CLI 能被程序驱动。** Antumi 不模拟终端操作，只通过结构化协议和 Agent 对话。常见三种：
+**确认 CLI 能被程序驱动。** Rant 不模拟终端操作，只通过结构化协议和 Agent 对话。常见三种：
 
 | CLI 提供的接口 | 例子 | 能否接入 |
 |---|---|---|
@@ -41,10 +41,10 @@ descriptor 是纯数据，core、桌面端和手机端共用。
 2. 新建 `packages/protocol/src/agents/<id>.ts`，导出一个 `AgentDescriptor`。从 `kimi.ts` 复制改起最快。主要字段：
    - `label`、`cli`：显示名和用户自己在终端里运行的命令。
    - `setup`：凭据来源，`'account'`（自己登录）、`'provider'`（模型服务商）或 `'first-use'`。
-   - `modes`：Antumi 的权限模式（`ask`、`acceptEdits`、`plan`、`auto`、`readOnly`、`bypass`）里它有哪些，以及在它的用户眼里叫什么。没有的模式不写。
+   - `modes`：Rant 的权限模式（`ask`、`acceptEdits`、`plan`、`auto`、`readOnly`、`bypass`）里它有哪些，以及在它的用户眼里叫什么。没有的模式不写。
    - `startModes`、`defaultStartMode`：新会话可选的起始模式和默认模式。
    - `discussionMode`：群聊成员和排查问题时用的只读模式；`readOnlyMode`：团队里只读成员用的模式（不能是规划模式）。
-   - `capabilities`：能否无人值守（定时、例程）、能否全部放行、是否加载 Antumi 的技能和用户的 MCP 服务器等。拿不准的先写 `false`。
+   - `capabilities`：能否无人值守（定时、例程）、能否全部放行、是否加载 Rant 的技能和用户的 MCP 服务器等。拿不准的先写 `false`。
    - `environment`：作用说明、安装命令、登录提示。`usageWhere`：去哪里看用量。
    - `translations.en`：界面是中英双语，`modes`、`environment`、`usageWhere` 的英文写在这里。
 3. 登记进 `packages/protocol/src/agents/index.ts` 的 `AGENT_DESCRIPTORS`。
@@ -59,7 +59,7 @@ descriptor 是纯数据，core、桌面端和手机端共用。
 export const myDialect: AcpDialect = {
   name: 'My Agent',
   idPrefix: 'myagent',              // 写进请求 id 和日志，定下后不要改
-  modes: { ask: 'default', plan: 'plan' }  // Antumi 的模式 → 它的模式 id
+  modes: { ask: 'default', plan: 'plan' }  // Rant 的模式 → 它的模式 id
 }
 ```
 
@@ -106,7 +106,7 @@ export const myDialect: AcpDialect = {
 
 **没有账号也能测。** 很多 CLI 支持用 API Key 加自定义的 OpenAI 兼容地址。起一个本地的模拟模型服务，按关键词回复固定内容（比如要求运行某条命令、提一个问题），就能在没有真实账号、不联网的情况下跑完整轮对话。[CodeBuddy](CODEBUDDY.md#参考与验证) 和 [CodeArts](CODEARTS.md#参考与验证) 就是这样测的。
 
-**录制 fixture。** 让真实 CLI 和 Antumi 的 driver 对话，把双方的消息按行存进 `agents/<id>/fixtures/*.jsonl`：
+**录制 fixture。** 让真实 CLI 和 Rant 的 driver 对话，把双方的消息按行存进 `agents/<id>/fixtures/*.jsonl`：
 
 ```json
 {"dir":"out","at":1,"frame":{"jsonrpc":"2.0","id":"myagent-init","method":"initialize","params":{}}}
@@ -150,6 +150,6 @@ pnpm typecheck && pnpm test && pnpm build
 
 ## 常见问题
 
-- **它的模式和 Antumi 的对不上。** 只映射语义相同的模式；对应不上的不写。`bypass` 只有 `capabilities.bypass` 为真时才能有，`auto` 同理（`autoMode`）。
-- **协议里有 Antumi 解析不了的字段。** 先在 `acp/acp-schema.ts` 里放宽解析，并补一条测试，不要在 dialect 里绕过去。
+- **它的模式和 Rant 的对不上。** 只映射语义相同的模式；对应不上的不写。`bypass` 只有 `capabilities.bypass` 为真时才能有，`auto` 同理（`autoMode`）。
+- **协议里有 Rant 解析不了的字段。** 先在 `acp/acp-schema.ts` 里放宽解析，并补一条测试，不要在 dialect 里绕过去。
 - **它不说 ACP，但有本地 HTTP 服务。** 可以像 CodeArts 那样写一个桥，但工作量较大，先在 Issue 里讨论。

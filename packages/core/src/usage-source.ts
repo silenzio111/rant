@@ -55,7 +55,7 @@ export async function fetchUsageJson(url: string, headers: Record<string, string
   } catch (error) {
     throw new UsageFetchError('request-failed', error instanceof Error ? error.message : String(error))
   }
-  // Access tokens expire between agent runs; the agent's own CLI refreshes them, Antumi never writes credentials.
+  // Access tokens expire between agent runs; the agent's own CLI refreshes them, Rant never writes credentials.
   if (response.status === 401 || response.status === 403) {
     throw new UsageFetchError('auth-expired', `${url} answered ${response.status}`)
   }

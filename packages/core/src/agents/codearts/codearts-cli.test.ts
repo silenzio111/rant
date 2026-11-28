@@ -59,7 +59,7 @@ describe('CodeArts CLI', () => {
     expect(codeartsSignedIn({ HW_ACCESS_KEY: 'ak', HW_SECRET_KEY: 'sk' })).toBe(true)
   })
 
-  it('offers its official install scripts and starts Antumi’s bridge with its agents and skills in the config', () => {
+  it('offers its official install scripts and starts Rant’s bridge with its agents and skills in the config', () => {
     expect(codeartsInstallation('win32')).toMatchObject({ shell: 'powershell', command: expect.stringMatching(/install\.ps1 \| iex$/) })
     expect(codeartsInstallation('darwin')).toMatchObject({ shell: 'bash', command: expect.stringContaining('install.sh') })
     expect(codeartsInstallation('aix')).toBeNull()
@@ -70,7 +70,7 @@ describe('CodeArts CLI', () => {
 })
 
 describe('CodeArts skill folders', () => {
-  it('puts the project\'s first, then the user\'s, then Antumi\'s library, each once', () => {
+  it('puts the project\'s first, then the user\'s, then Rant\'s library, each once', () => {
     const library = path.join('/skills', '.agents', 'skills')
     expect(codeartsSkillDirs('/work', '/home/me', [library, path.join('/work', '.codeartsdoer', 'skills')])).toEqual([
       path.join('/work', '.codeartsdoer', 'skills'), path.join('/home/me', '.codeartsdoer', 'skills'), library

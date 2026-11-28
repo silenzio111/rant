@@ -9,8 +9,8 @@ describe('guidePage', () => {
   })
 
   it('finds a heading in both bundled guides', () => {
-    expect(guideFor('zh-CN').title).toBe('Antumi 使用指南')
-    expect(guideFor('en').title).toBe('Antumi user guide')
+    expect(guideFor('zh-CN').title).toBe('Rant 使用指南')
+    expect(guideFor('en').title).toBe('Rant user guide')
   })
 
   it('bundles every screenshot the guides show', () => {

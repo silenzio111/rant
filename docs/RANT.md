@@ -16,7 +16,17 @@ Rant 用 Tauri 承载 React 界面，后台沿用 Antumi 的 Node.js core、daem
 
 ## 与 Antumi 的功能差异
 
-以本机 Antumi 仓库的 `e61f3126` 为基准。Rant 保留全部 384 个 core RPC 定义及处理入口和 54 种通知，新增导入会话同步接口 `sessionImports.sync`。桌面端只支持 macOS。
+以本机 Antumi 仓库的 `e61f3126` 为基准。Rant 保留全部 386 个 core RPC 定义及处理入口和 54 种通知，新增导入会话同步接口 `sessionImports.sync`。RPC 处理入口在 `rpc/` 中按域拆分，core 的事件经 `core-events.ts` 分发；行为与基准一致。桌面端只支持 macOS。
+
+### 名称与兼容
+
+应用名、窗口标题、菜单和界面文案使用 Rant。Antumi 自己的服务保留原名：手机端仍是 Antumi 手机端，中转仍是 Antumi 中转，交流群和上游项目也照旧；Rant 继续兼容它们。协议、数据目录（`~/.antumi` 的路径工具和 `ANTUMI_HOME`）以及 `@antumi/*` 包名属于内部标识，不改动，以免破坏与上游和已有数据的兼容。
+
+### 跟进上游
+
+Rant 以 `e61f3126` 为基准，core 的 `rpc/`、`bootstrap/` 拆分与上游的 `rpc-handlers.ts`、`main.ts` 结构不同。跟进上游时先 fetch `upstream/main`，在 Rant 分支上 rebase 或合并，再重放本地改动；不要把 Rant 的提交推回上游。协议版本、daemon 线路和 `pnpm-lock.yaml` 以本仓库为准。
+
+`packages/desktop/src/main` 里的 Electron 入口是遗留代码，但其中的浏览器宿主、更新、SSH 和登录 PATH 模块仍被 Tauri 壳引用。直接删除会断开 Tauri 构建；先把这些共享模块移到独立位置，再清理 Electron 专属入口。
 
 ### 尚未达到 Antumi 的功能范围
 
@@ -92,7 +102,7 @@ DMG 路径以当前版本为例：
 
 2026 年 11 月 27 日曾从同一源码分别构建 Electron 和 Tauri；Tauri 的隔离测试 home 成功连接 core 和 daemon，`usage.scan` 返回 0 个文件，`usage.history` 返回 7 天。两份当时打包的 `core.mjs` SHA-256 相同：`91042d0a6386b9365245a821bc68b0a35ccad9f992f3e62d56d18e55bd8d8498`。该对比为历史记录，当前构建只保留 Tauri。
 
-类型检查通过。全量测试为 5033 通过、15 跳过、1 失败：`environment-check.test.ts` 检测到本机已安装的 `agy-cli`，与测试预期不符。本轮未改该模块。
+类型检查通过。2026 年 11 月 28 日全量测试为 5042 通过、15 跳过、0 失败；`environment-check.test.ts` 现在把用户主目录隔离到临时目录，本机安装的 `agy-cli` 不再影响结果。
 
 更名后在本机成功构建 `Rant.app` 和 DMG。Rant Smoke 在隔离目录完成真实 Codex 会话，验证了单次命令审批、三次流式界面变化和重开恢复。验收记录位于 `work/tauri/runs/tauri-K0pU3k/result.json`。
 

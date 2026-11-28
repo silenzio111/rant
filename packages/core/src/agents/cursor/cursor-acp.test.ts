@@ -198,7 +198,7 @@ describe('Cursor ACP', () => {
     expect(due(driver)).toMatchObject([{ method: 'session/new', params: { cwd: '/work/repo', mcpServers: [{ name: 'antumi', command: 'node', args: OPTIONS.mcp?.args, env: [] }] } }])
   })
 
-  it('opens the session with the user\'s MCP servers beside Antumi\'s', () => {
+  it('opens the session with the user\'s MCP servers beside Rant\'s', () => {
     const driver = new CursorAcp('stage', { ...OPTIONS, userMcp: [{ name: 'github', type: 'stdio', command: 'node', args: ['mcp.mjs', '--run', 'github'] }, { name: 'docs', type: 'http', url: 'https://mcp.example.com/mcp' }] })
     due(driver)
     receive(driver, { id: 'cursor-init', result: { protocolVersion: 1 } })

@@ -18,7 +18,7 @@ import { antumiMode, isZCodeMode, ZCODE_MODES, type ZCodePermissionMode } from '
 import { CommandAck, DeltaOp, Frame, PermissionRequest, Row, SessionRead, RowChange, RowDelta, SessionState, Snapshot, StateUpdated, StorageState, SubagentRow, TextRow, ToolRow, TopicFrame, TurnHeaderRow, UserInputRequest, UserInputRow, WireFrame, type SessionConfig, type SessionSettings } from './zcode-schema'
 import { WireAssembler } from './zcode-wire'
 
-// Antumi's id among ZCode's clients, and the connection its subscriptions belong to.
+// Rant's id among ZCode's clients, and the connection its subscriptions belong to.
 const CLIENT_ID = 'antumi'
 const CONNECTION_ID = 'antumi'
 const ID = {
@@ -33,7 +33,7 @@ const HIDDEN_TOOLS: ReadonlySet<string> = new Set(['AskUserQuestion', 'ExitPlanM
 const PLAN_SAVED = '计划已保存到任务里，等它依赖的任务完成后再执行。现在不要实现，也不要再修改计划，回复一句确认即可。'
 const REVISE_PLAN = '继续规划：请完善这个计划后再给我。'
 const DECLINED = '用户拒绝了这次调用。'
-const READ_ONLY_DENIAL = '此阶段只读，Antumi 已拒绝这次修改'
+const READ_ONLY_DENIAL = '此阶段只读，Rant 已拒绝这次修改'
 // The tools that change files: what a read-only stage refuses without asking. Commands still ask,
 // as ZCode decides which are risky.
 const EDIT_TOOLS: ReadonlySet<string> = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit'])
@@ -615,8 +615,8 @@ export class ZCodeAppServer implements ChatDriver {
         this.owed.set(id, { id: rawId, result: { additionalDirectories: this.directories(), nativeSearchEnhancementsEnabled: false, toolSearchMode: 'off', memoryEnabled: false, askUserQuestionAutoResolutionEnabled: false } })
         return
       default:
-        // Its desktop's own services (account headers, the browser it drives): not Antumi's to give.
-        this.owed.set(id, { id: rawId, error: { code: -32601, message: `Antumi does not handle ${method}` } })
+        // Its desktop's own services (account headers, the browser it drives): not Rant's to give.
+        this.owed.set(id, { id: rawId, error: { code: -32601, message: `Rant does not handle ${method}` } })
     }
   }
 
@@ -627,14 +627,14 @@ export class ZCodeAppServer implements ChatDriver {
     const toolItemId = `tool:${request.toolCallId}`
     const itemId = `a:${request.requestId}`
     const allow = request.options.find((option) => option.kind === 'allow_once')
-    // Antumi's own tools that ask nothing of the user go through as they would for any agent.
+    // Rant's own tools that ask nothing of the user go through as they would for any agent.
     const readTool = request.toolName.startsWith(`mcp__${RESERVED_MCP_SERVER_NAME}__`) && antumiReadTools(this.options.todos !== false).includes(request.toolName.slice(`mcp__${RESERVED_MCP_SERVER_NAME}__`.length))
     const fenced = referencePathIn([...(this.options.references ?? []), ...(this.options.knowledgeBase && !this.options.knowledgeBase.write ? [this.options.knowledgeBase.path] : [])], [str(input.file_path), str(input.path)].filter((each): each is string => each !== null))
     const readOnly = (this.options.planOnly || this.readOnlyChosen) && EDIT_TOOLS.has(request.toolName)
     const title = describeClaudeTool(request.toolName, input) || request.toolName
     if (readTool && allow?.response) { this.owed.set(String(rawId), { id: rawId, result: allow.response }); return }
     if (fenced || readOnly) {
-      const reason = fenced ? `参考项目只读，Antumi 已拒绝修改 ${fenced}` : READ_ONLY_DENIAL
+      const reason = fenced ? `参考项目只读，Rant 已拒绝修改 ${fenced}` : READ_ONLY_DENIAL
       this.items.put({ id: itemId, kind: 'approval', requestId: request.requestId, tool: request.toolName, title, detail: reason, toolItemId, decisions: ['allow', 'deny'], resolution: 'denied' }, at)
       this.denied.add(toolItemId)
       this.owed.set(String(rawId), { id: rawId, result: refusal(reason) })

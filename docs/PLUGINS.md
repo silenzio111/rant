@@ -10,13 +10,13 @@
 
 安装文件放在 `ANTUMI_HOME/plugins/<id>/<version>/`（默认 `~/.antumi/plugins/`）。`active.json` 原子记录启用状态、当前版本、安装来源和来源 ID 归属。版本目录不覆盖；重新开发需要增加版本号。手动更新使用原安装来源，GitHub 更新按可选标签前缀检查最新正式 Release；不兼容版本拒绝安装。界面可以切换到保留的旧版。
 
-安装和更新先检查包、Antumi 版本、协议握手和已有设置。切换前暂停该来源，取消登录与请求、等待正在提交的数据完成，再校验设置和原子替换指针；失败继续使用旧版。首版不支持数据迁移，更新必须兼容已有配置及凭据格式，不允许增删来源 ID。
+安装和更新先检查包、Rant 版本、协议握手和已有设置。切换前暂停该来源，取消登录与请求、等待正在提交的数据完成，再校验设置和原子替换指针；失败继续使用旧版。首版不支持数据迁移，更新必须兼容已有配置及凭据格式，不允许增删来源 ID。
 
 登录和筛选条件仍在「集成」的对应来源页面设置。停用会移除来源入口并停止同步；卸载删除插件程序，但保留来源设置、凭据和导入任务。来源 ID 的归属也保留，防止其他插件接管凭据。
 
 ## 独立维护的推荐插件
 
-六个插件统一在 `flyhero/antumi-plugins` 仓库维护，目录为 `plugins/github`、`plugins/jira`、`plugins/linear`、`plugins/zentao`、`plugins/meegle`、`plugins/tapd`。仓库按插件身份组织，名称不限定任务来源能力；当前 SDK 仍只提供来源接口，不预设尚未实现的贡献点。插件 ID 为 `antumi.<来源>`，来源 ID 为 `github`、`jira`、`linear`、`zentao`、`meegle`、`tapd`。Antumi 主仓库仅在 `packages/core/src/plugins-recommended.json` 中维护推荐名称、说明、仓库地址、标签前缀与旧仓库列表，不保存或打包这些插件的 ZIP、源码与依赖。
+六个插件统一在 `flyhero/antumi-plugins` 仓库维护，目录为 `plugins/github`、`plugins/jira`、`plugins/linear`、`plugins/zentao`、`plugins/meegle`、`plugins/tapd`。仓库按插件身份组织，名称不限定任务来源能力；当前 SDK 仍只提供来源接口，不预设尚未实现的贡献点。插件 ID 为 `antumi.<来源>`，来源 ID 为 `github`、`jira`、`linear`、`zentao`、`meegle`、`tapd`。Rant 主仓库仅在 `packages/core/src/plugins-recommended.json` 中维护推荐名称、说明、仓库地址、标签前缀与旧仓库列表，不保存或打包这些插件的 ZIP、源码与依赖。
 
 推荐列表由 core 提供。客户端只能用推荐 ID 请求安装，core 从列表解析仓库，下载后校验包内 ID、版本兼容性、文件结构和握手。安装来源记录为 GitHub，后续「检查并更新」按 `github-v`、`jira-v`、`linear-v`、`zentao-v`、`meegle-v`、`tapd-v` 前缀分别查找最高正式版本，跳过草稿与预发布。当前安装器读取公开 Release，仓库尚未发布 ZIP 时安装会提示重试，不改变现有数据。
 
@@ -30,15 +30,15 @@ Jira 的站点、JQL、凭据及已导入任务继续保留。升级不会自动
 
 ## 开发一个任务来源插件
 
-插件在自己的仓库开发、测试和发布，通过安装包接入 Antumi。推荐列表是可选的分发入口；第三方插件可以直接用本地目录、ZIP 或 GitHub 仓库地址安装。
+插件在自己的仓库开发、测试和发布，通过安装包接入 Rant。推荐列表是可选的分发入口；第三方插件可以直接用本地目录、ZIP 或 GitHub 仓库地址安装。
 
 这一节讲任务来源接口，适用于任务、Bug、需求、Issue 等事项。`type` 表示事项类型，一个来源可以返回多种类型。自带页面见[插件页面](#插件页面)；右侧边栏和 Agent 接入目前没有可用的 SDK 接口。
 
 ### 1. 从模板跑通第一个插件
 
-准备 Node 24、npm，以及 Antumi 主仓库约定的 pnpm 12。下面的命令在 macOS/Linux 终端执行，Windows 可以复制相同目录和文件后运行对应的 npm 命令。
+准备 Node 24、npm，以及 Rant 主仓库约定的 pnpm 12。下面的命令在 macOS/Linux 终端执行，Windows 可以复制相同目录和文件后运行对应的 npm 命令。
 
-SDK 尚未发布到 npm 时，可从主仓库生成一个独立的 SDK 包。它包含运行时代码和类型声明，插件仓库之后只需保留这个包，无需依赖本地 Antumi 源码：
+SDK 尚未发布到 npm 时，可从主仓库生成一个独立的 SDK 包。它包含运行时代码和类型声明，插件仓库之后只需保留这个包，无需依赖本地 Rant 源码：
 
 ```sh
 git clone https://github.com/flyhero/antumi.git
@@ -59,7 +59,7 @@ npm run check
 
 SDK 已发布到 npm 后，也可以安装你验证过的 `@antumi/plugin-sdk` 版本。首次安装生成的 `package-lock.json` 一起提交，之后独立仓库和 CI 使用 `npm ci`。使用本地 SDK 包时，`vendor/*.tgz` 也需要提交；`node_modules/`、`dist/`、Token 和 `.env` 文件不提交。
 
-模板无需真实平台账号，先返回一条 `EX-1` 演示事项。执行检查后，在 Antumi 的「设置 → 插件 → 从其他位置安装」选择 `dist/plugin/` 或生成的 ZIP，即可验证安装、登录、收件箱和详情拉取。
+模板无需真实平台账号，先返回一条 `EX-1` 演示事项。执行检查后，在 Rant 的「设置 → 插件 → 从其他位置安装」选择 `dist/plugin/` 或生成的 ZIP，即可验证安装、登录、收件箱和详情拉取。
 
 ### 2. 设置自己的标识与配置字段
 
@@ -68,13 +68,13 @@ SDK 已发布到 npm 后，也可以安装你验证过的 `@antumi/plugin-sdk` �
 | 文件 | 修改内容 |
 |---|---|
 | `package.json` | 包名，例如 `antumi-plugin-acme`，以及插件版本 |
-| `manifest.json` | 插件 ID，例如 `acme.tracker`；来源 ID，例如 `acme-tracker`；显示名称、设置字段、环境变量白名单和已验证的 Antumi 版本范围 |
+| `manifest.json` | 插件 ID，例如 `acme.tracker`；来源 ID，例如 `acme-tracker`；显示名称、设置字段、环境变量白名单和已验证的 Rant 版本范围 |
 | `src/source.ts` | `source.id` 与 manifest 中的来源 ID 保持一致，实现平台 API 调用 |
 | `src/source.test.ts` | 替换演示数据，验证你自己的登录、筛选、分页、状态映射与详情 |
 
 插件 ID 使用自己的命名空间；来源 ID 以小写字母开头，只含小写字母、数字和连字符，最多 32 字符。发布后这些 ID 会关联用户的配置、凭据及已导入任务，应保持稳定。`package.json` 与 manifest 中的版本必须相同。
 
-设置字段只在 manifest 声明，由 Antumi 渲染。自建平台可以声明一个地址字段：
+设置字段只在 manifest 声明，由 Rant 渲染。自建平台可以声明一个地址字段：
 
 ```json
 {
@@ -104,7 +104,7 @@ import { source } from './source.js'
 runSourcePlugin({ manifest, sources: [source] })
 ```
 
-业务对象实现 SDK 的 `SourcePlugin`。设置、凭据存储、登录界面、同步和导入由 Antumi 管理；插件负责与目标平台通信：
+业务对象实现 SDK 的 `SourcePlugin`。设置、凭据存储、登录界面、同步和导入由 Rant 管理；插件负责与目标平台通信：
 
 | 方法 | 要做的事 |
 |---|---|
@@ -158,7 +158,7 @@ dist/
 
 ZIP 根目录直接放 `manifest.json` 与入口，SDK 和运行时依赖已打进 `main.mjs`。用户不需要安装 Node 或执行 npm。选择本地目录安装时选 `dist/plugin/`，不要选含 ZIP 的整个 `dist/`。
 
-需要额外检查安装包时，可回到 Antumi 主仓库执行：
+需要额外检查安装包时，可回到 Rant 主仓库执行：
 
 ```sh
 pnpm exec tsx scripts/verify-source-plugin.ts ../antumi-plugin-acme/dist/antumi-plugin-acme-0.1.0.zip
@@ -172,11 +172,11 @@ pnpm exec tsx scripts/verify-source-plugin.ts ../antumi-plugin-acme/dist/antumi-
 
 用户在「设置 → 插件 → 从其他位置安装」选择 `GitHub Release`，填写 `owner/repository` 并确认信任即可安装。默认读取最新正式 Release；测试版需要填写 Release 标签，多个 ZIP 则填写目标 ZIP 的附件名。后续「检查并更新」仍从同一仓库下载。
 
-每次更新同步增加 package 和 manifest 的版本，保持来源 ID、凭据格式和已有设置兼容。安装包不覆盖同一版本，Antumi 会保留旧版供切换。
+每次更新同步增加 package 和 manifest 的版本，保持来源 ID、凭据格式和已有设置兼容。安装包不覆盖同一版本，Rant 会保留旧版供切换。
 
 ### 6. 申请加入推荐列表
 
-发布带插件 ZIP 的正式 Release 后，可以向 Antumi 提交 PR，更新 `packages/core/src/plugins-recommended.json`：
+发布带插件 ZIP 的正式 Release 后，可以向 Rant 提交 PR，更新 `packages/core/src/plugins-recommended.json`：
 
 ```json
 {
@@ -188,7 +188,7 @@ pnpm exec tsx scripts/verify-source-plugin.ts ../antumi-plugin-acme/dist/antumi-
 }
 ```
 
-推荐条目的 `id` 必须与安装包 manifest 一致。PR 中说明已验证的 Antumi 和平台 API 版本、登录方式、数据访问范围及安装验证结果；推荐列表只保留元信息，插件仍由你的仓库独立发布。
+推荐条目的 `id` 必须与安装包 manifest 一致。PR 中说明已验证的 Rant 和平台 API 版本、登录方式、数据访问范围及安装验证结果；推荐列表只保留元信息，插件仍由你的仓库独立发布。
 
 ### 可以参考的完整实现
 
@@ -201,7 +201,7 @@ pnpm exec tsx scripts/verify-source-plugin.ts ../antumi-plugin-acme/dist/antumi-
 
 ## 插件页面
 
-插件可以自带页面：安装并启用后，侧栏多一个入口，点开后页面占满主区域。页面的界面由插件自己画，Antumi 只负责显示它、把它的调用转给插件的后台。一个插件可以只有页面、没有任务来源。需要 core 声明 `plugin-pages`；连到不支持的旧 core 时侧栏不显示入口。
+插件可以自带页面：安装并启用后，侧栏多一个入口，点开后页面占满主区域。页面的界面由插件自己画，Rant 只负责显示它、把它的调用转给插件的后台。一个插件可以只有页面、没有任务来源。需要 core 声明 `plugin-pages`；连到不支持的旧 core 时侧栏不显示入口。
 
 ```
 页面（隔离 iframe，插件自己的 HTML/JS/CSS）
@@ -245,7 +245,7 @@ runPlugin({
 
 ### 页面
 
-页面用 SDK 的浏览器端入口和 Antumi 通信：
+页面用 SDK 的浏览器端入口和 Rant 通信：
 
 ```ts
 import { connect } from '@antumi/plugin-sdk/page'
@@ -281,7 +281,7 @@ connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'
 
 ### 离开和回来（SDK 0.4.0）
 
-离开插件页面时，Antumi 不卸载它，只是藏起来，页面里的脚本照常运行；10 分钟内回来，页面原样还在，不重新加载。超过 10 分钟，或者同时藏着的页面超过 3 个时，最久没看的那个会被卸载，下次打开重新加载，靠 `state` 恢复。
+离开插件页面时，Rant 不卸载它，只是藏起来，页面里的脚本照常运行；10 分钟内回来，页面原样还在，不重新加载。超过 10 分钟，或者同时藏着的页面超过 3 个时，最久没看的那个会被卸载，下次打开重新加载，靠 `state` 恢复。
 
 页面藏着的时候：
 
@@ -297,7 +297,7 @@ connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'
 
 `request` 参数为 `{ action: 'request', site: 'forum', path: '/posts', method: 'POST', headers: { 'x-csrf-token': '...' }, body: '...' }`，返回 `{ connected, response: { status, headers, body } }`。默认请求登录源；使用声明的附属源时另传 `origin`。只允许声明的 HTTPS 源及相对路径、GET/POST 和受限请求头，不跟随重定向，不返回 Set-Cookie。正文最多 4 MiB；要发二进制（比如上传图片时自己组好的 multipart 表单），把字节用 base64 编码放进 `body`，并传 `bodyEncoding: 'base64'`，宿主解码后再发出（SDK 0.4.0，core 握手声明 `browser-binary`；旧 core 上 SDK 直接报错，不会把编码后的文字当正文发出去）。每次请求默认 12 秒；长轮询可用 `timeoutMs` 调整到最多 40 秒。响应最多 4 MiB，仍受页面一次调用 60 秒的限制。宿主不会自动重试写入。
 
-Cookie 由 desktop main 的 Chromium 会话保管，按 Antumi 数据目录、插件与站点隔离；core 校验声明和请求权限，保持无 Electron 依赖。普通浏览器标签和其他插件不会共享账号。`connected` 仅说明 Cookie 存在，插件须读取站点自己的当前用户接口来确认是否登录。页面状态、错误、日志中都不能存放凭据。打开登录页时只向发起调用的客户端通知显示标签；这个能力不开放给手机 RPC。应用关闭时不可用。
+Cookie 由 desktop main 的 Chromium 会话保管，按 Rant 数据目录、插件与站点隔离；core 校验声明和请求权限，保持无 Electron 依赖。普通浏览器标签和其他插件不会共享账号。`connected` 仅说明 Cookie 存在，插件须读取站点自己的当前用户接口来确认是否登录。页面状态、错误、日志中都不能存放凭据。打开登录页时只向发起调用的客户端通知显示标签；这个能力不开放给手机 RPC。应用关闭时不可用。
 
 本地验证运行 `pnpm test:plugin-sessions`（需要 Electron 和 OpenSSL）：独立临时目录、本地 HTTPS 站点，检查真实 Chromium 的 Cookie、隔离、POST、重定向和退出清理，不访问真实社区。
 
@@ -312,7 +312,7 @@ Cookie 由 desktop main 的 Chromium 会话保管，按 Antumi 数据目录、�
 
 页面文件由渲染进程从 core 取回（core 可能在另一台机器上），交给 Electron main 放在内存里，用 `antumi-plugin:` scheme 提供给 iframe；页面被卸载、窗口关闭或刷新时清掉。手机端不显示插件页面。
 
-带页面的插件装上后不要把 Antumi 降级到不支持页面的版本：旧版 core 读不了只有页面的插件记录，会启动失败。降级前先卸载这类插件。旧版 Antumi 安装带页面的插件会报清单格式错误。
+带页面的插件装上后不要把 Rant 降级到不支持页面的版本：旧版 core 读不了只有页面的插件记录，会启动失败。降级前先卸载这类插件。旧版 Rant 安装带页面的插件会报清单格式错误。
 
 ## Manifest
 
@@ -369,8 +369,8 @@ SDK 的 `fetch` 可以返回 `images: [{ name, bytes: Uint8Array }]`。SDK 转�
 
 ### 评论同步
 
-SDK 0.1.3 支持来源声明 `commentSync: 1`，通过 `fetch.commentState` 建立基线、`comments` 分页补拉新增评论。旧插件不受影响。SDK 0.1.4 起评论可用 `images` 列出其中的图片编号，再实现 `image` 按编号返回图片内容，Antumi 把评论交给 Agent 时才来取。详见 SDK README 和 [来源评论同步](SOURCE-COMMENTS.md)。
+SDK 0.1.3 支持来源声明 `commentSync: 1`，通过 `fetch.commentState` 建立基线、`comments` 分页补拉新增评论。旧插件不受影响。SDK 0.1.4 起评论可用 `images` 列出其中的图片编号，再实现 `image` 按编号返回图片内容，Rant 把评论交给 Agent 时才来取。详见 SDK README 和 [来源评论同步](SOURCE-COMMENTS.md)。
 
 ### 回写
 
-SDK 0.5.0 支持来源声明 `writeback: 1`，实现 `transitions`、`transition`、`comment`，把状态和评论写回事项；平台不能发评论时再声明 `writebackComment: false`。SDK 0.6.0 起可再声明 `writebackRules`，让设置页按平台给出每个阶段可选的状态。SDK 0.7.0 起 `transitions` 的返回值可带归属事实（当前账号、处理人、类型、所在项目），来源可声明 `writebackTypes`，Antumi 据此只回写归用户的事项、按事项类型套用规则（[来源事项自动化闭环](SOURCE-AUTOMATION.md)）。旧宿主忽略这些字段。详见 SDK README 和 [来源回写](SOURCE-WRITEBACK.md)。
+SDK 0.5.0 支持来源声明 `writeback: 1`，实现 `transitions`、`transition`、`comment`，把状态和评论写回事项；平台不能发评论时再声明 `writebackComment: false`。SDK 0.6.0 起可再声明 `writebackRules`，让设置页按平台给出每个阶段可选的状态。SDK 0.7.0 起 `transitions` 的返回值可带归属事实（当前账号、处理人、类型、所在项目），来源可声明 `writebackTypes`，Rant 据此只回写归用户的事项、按事项类型套用规则（[来源事项自动化闭环](SOURCE-AUTOMATION.md)）。旧宿主忽略这些字段。详见 SDK README 和 [来源回写](SOURCE-WRITEBACK.md)。

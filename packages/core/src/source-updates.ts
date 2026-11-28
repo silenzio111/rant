@@ -29,7 +29,7 @@ export class SourceUpdates {
   private stopped = false
   private activeTargets = new Set<string>()
   constructor(private readonly store: SourceUpdateStore, private readonly sources: Pick<SourceService, 'updateConnection'>, private readonly hooks: Hooks, private readonly now: () => number = Date.now) {}
-  // Comments Antumi posted itself (docs/SOURCE-WRITEBACK.md): never new, never sent to an agent.
+  // Comments Rant posted itself (docs/SOURCE-WRITEBACK.md): never new, never sent to an agent.
   private own: (source: TaskSource) => ReadonlySet<string> = () => new Set()
   setOwnComments(own: (source: TaskSource) => ReadonlySet<string>): void { this.own = own }
 

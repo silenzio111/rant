@@ -28,7 +28,7 @@ describe('channel question details', () => {
 
   it('explains a failure core named in the owner\'s language instead of its diagnostic', () => {
     const html = renderToStaticMarkup(createElement(ChannelRequestDetailContent, { request: { ...request, error: 'the running daemon predates chat mode; restart it', errorReason: 'daemon-outdated' }, detail: null, error: null }))
-    expect(html).toContain('Antumi 后台（daemon）是旧版本')
+    expect(html).toContain('Rant 后台（daemon）是旧版本')
     expect(html).not.toContain('predates chat mode')
   })
 

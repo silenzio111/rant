@@ -27,8 +27,8 @@ export const codex: AgentAdapter = {
   permissionModes: Object.keys(CODEX_MODES),
   // A thread is Codex's own, wherever the conversation's folder moved.
   session: { preassignedId: false, folderBound: false, nativeFork: 'any' },
-  // Codex asks only before a tool it reads as acting on the outside world, which Antumi's own are
-  // not marked as, so Antumi asks in the chat.
+  // Codex asks only before a tool it reads as acting on the outside world, which Rant's own are
+  // not marked as, so Rant asks in the chat.
   mcpApproval: 'antumi',
   signedIn: hasCodexCredentials,
   // The ChatGPT app runs Codex from a CLI inside its bundle, which puts no codex on the PATH.

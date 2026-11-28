@@ -6,7 +6,7 @@ import type { ChatStageOptions } from '../../chat-driver'
 import { AcpDriver } from '../acp/acp-driver'
 import { codeartsDialect } from './codearts-dialect'
 
-// Recordings of Antumi's AcpDriver speaking to the bridge over CodeArts 26.11.11's own server
+// Recordings of Rant's AcpDriver speaking to the bridge over CodeArts 26.11.11's own server
 // (fixtures/codearts-recordings.md).
 const Frame = z.looseObject({ id: z.union([z.string(), z.number()]).optional(), method: z.string().optional(), params: z.unknown().optional(), result: z.unknown().optional(), error: z.unknown().optional() })
 const Record = z.object({ dir: z.enum(['in', 'out']), at: z.number(), frame: Frame })
@@ -20,7 +20,7 @@ const replayed = (name: string, extra: Partial<ChatStageOptions> = {}) => {
 }
 
 describe('CodeArts through its bridge', () => {
-  it('replays a session: a reply, a command run in its sandbox, and Antumi’s MCP tool under its own name', () => {
+  it('replays a session: a reply, a command run in its sandbox, and Rant’s MCP tool under its own name', () => {
     const driver = replayed('codearts-session.jsonl')
     expect(driver.failure()).toBeNull()
     expect(items(driver, 'user').map((item) => item.text)).toEqual(['say hi', 'RUN-CMD printf antumi-codearts-smoke', 'RUN-MCP please'])
@@ -34,7 +34,7 @@ describe('CodeArts through its bridge', () => {
     expect(items(driver, 'state').at(-1)).toMatchObject({ model: 'huaweicloud-maas/glm-5.3', context: { used: 120, window: 128000 } })
   })
 
-  it('offers Antumi’s agents as its modes; the automatic one leaves a reference project and risky commands alone without asking', () => {
+  it('offers Rant’s agents as its modes; the automatic one leaves a reference project and risky commands alone without asking', () => {
     const driver = replayed('codearts-modes.jsonl', { allowBypass: true })
     expect(driver.failure()).toBeNull()
     expect(items(driver, 'state').at(-1)).toMatchObject({ permissionMode: 'readOnly', permissionModes: ['ask', 'acceptEdits', 'bypass', 'plan', 'readOnly'] })
@@ -60,7 +60,7 @@ describe('CodeArts through its bridge', () => {
 
   it('goes on after a refused command without running it', () => {
     const driver = replayed('codearts-deny.jsonl')
-    // Antumi refuses by cancelling the request, which the bridge answers CodeArts as a rejection.
+    // Rant refuses by cancelling the request, which the bridge answers CodeArts as a rejection.
     expect(items(driver, 'approval')).toMatchObject([{ resolution: 'cancelled' }])
     expect(items(driver, 'tool')[0]?.output).toContain('用户拒绝')
     expect(items(driver, 'turn').map((turn) => turn.state)).toEqual(['completed', 'completed'])

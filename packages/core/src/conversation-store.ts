@@ -36,7 +36,7 @@ export type ChatOptions = z.infer<typeof ChatOptions>
 const CleanedWorktree = z.object({ dir: z.string(), repo: z.string(), branch: z.string().nullable(), head: z.string() })
 export type CleanedWorktree = z.infer<typeof CleanedWorktree>
 
-// A session an agent ran outside Antumi, as it was imported: through its record of this time, from
+// A session an agent ran outside Rant, as it was imported: through its record of this time, from
 // its file as it stood at the other.
 const SessionImport = z.object({ agent: AgentKind, sessionId: z.string(), conversationId: z.string(), importedThrough: z.number(), sourceModifiedAt: z.number() })
 export type SessionImport = z.infer<typeof SessionImport>

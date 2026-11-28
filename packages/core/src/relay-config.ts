@@ -100,18 +100,18 @@ export function relayServerScript(config: RelayConfig): string {
     ...shaping(config.bandwidth),
     '',
     '[Peer]',
-    '# Antumi computer',
+    '# Rant computer',
     `PublicKey = ${config.keys.computer.publicKey}`,
     `AllowedIPs = ${RELAY_COMPUTER_ADDRESS}/32`,
     '',
     '[Peer]',
-    '# Antumi phone',
+    '# Rant phone',
     `PublicKey = ${config.keys.phone.publicKey}`,
     `AllowedIPs = ${RELAY_PHONE_ADDRESS}/32`
   ].join('\n')
   return [
     `bash <<'ANTUMI_RELAY'`,
-    '# Antumi phone relay: WireGuard between this computer and the phone. Safe to run again.',
+    '# Rant phone relay: WireGuard between this computer and the phone. Safe to run again.',
     'set -e',
     'if ! command -v wg >/dev/null 2>&1; then',
     '  if command -v apt-get >/dev/null 2>&1; then apt-get update && apt-get install -y wireguard-tools iptables',

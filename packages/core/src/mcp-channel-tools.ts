@@ -4,7 +4,7 @@ import { connectRpc, coreUrl } from '@antumi/protocol'
 import { readCoreEndpoint } from '@antumi/protocol/node'
 import { CHANNEL_TOOLS } from './channel-tools'
 
-// Antumi's MCP server as an agent locked down for a chat platform's asker is given it: the tools
+// Rant's MCP server as an agent locked down for a chat platform's asker is given it: the tools
 // of the registry and nothing else. Every call is run by core, over a connection that says at its
 // first word what it is for and is from then on held to that one conversation's tools: a fault
 // here cannot reach anything else of core (docs/CHANNELS.md).
@@ -52,7 +52,7 @@ export function channelMcpHandler(call: (tool: string, args: unknown) => Promise
 export async function serveChannelMcp(home: string | undefined, conversationId: string, onList?: () => Promise<void>): Promise<void> {
   const handle = channelMcpHandler(async (tool, args) => {
     const endpoint = await readCoreEndpoint(home)
-    if (!endpoint) return { text: 'Antumi core 没有运行', isError: true }
+    if (!endpoint) return { text: 'Rant core 没有运行', isError: true }
     const rpc = await connectRpc(coreUrl(endpoint), { kind: 'channel-tools', conversationId })
     try {
       return await rpc.call('channelTools.call', { conversationId, tool, arguments: args })

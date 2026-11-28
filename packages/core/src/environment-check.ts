@@ -20,7 +20,7 @@ const WINDOWS_EXTENSIONS = ['.exe', '.cmd', '.bat', '.ps1']
 type Discoverable = { id: string; name: string; commands: readonly string[]; applications: Partial<Record<NodeJS.Platform, readonly string[]>> }
 
 // Add a product here when its executable or application bundle can be identified reliably.
-// Integration into Antumi's chat is separate from discovery: an agent Antumi runs is found through
+// Integration into Rant's chat is separate from discovery: an agent Rant runs is found through
 // its adapter's discovery instead.
 const OTHER_AGENTS: readonly Discoverable[] = [
   { id: 'windsurf', name: 'Windsurf', commands: [], applications: { darwin: ['Windsurf.app'] } },

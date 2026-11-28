@@ -2,10 +2,10 @@ import type { AgentDescriptor } from './agent-descriptor'
 
 const INSTALL = 'sh -c "$(curl -L https://cnnorth4-cloudide-marketplace.obs.cn-north-4.myhuaweicloud.com/codearts/cli_tui/install_script/install.sh)"'
 
-// Huawei Cloud's CodeArts Agent (码道), run through Antumi's bridge to its local server. Its modes
+// Huawei Cloud's CodeArts Agent (码道), run through Rant's bridge to its local server. Its modes
 // are its primary agents: ask is its own Build, which edits without asking and runs commands in
-// its sandbox, asking before those it finds risky; the others are agents Antumi adds at launch,
-// held to their rules by a permission plugin Antumi loads with them. Plan and read-only take its
+// its sandbox, asking before those it finds risky; the others are agents Rant adds at launch,
+// held to their rules by a permission plugin Rant loads with them. Plan and read-only take its
 // edit and command tools away, as it cannot be made to ask for them. Outside its TUI it runs only
 // with an access key in its environment.
 export const codearts: AgentDescriptor = {
@@ -18,9 +18,9 @@ export const codearts: AgentDescriptor = {
       bypass: { label: 'Allow everything', description: 'No approval prompts; commands still run as CodeArts’s run mode says' }
     },
     environment: {
-      role: 'Runs its local server (`codearts serve`) through Antumi’s bridge in chat. Other Agents can be used without it.',
+      role: 'Runs its local server (`codearts serve`) through Rant’s bridge in chat. Other Agents can be used without it.',
       install: INSTALL,
-      signIn: 'Create an access key (AK/SK) in Huawei Cloud and set CODEARTS_CLI_AK and CODEARTS_CLI_SK where Antumi sees them (on macOS with launchctl setenv), then restart Antumi'
+      signIn: 'Create an access key (AK/SK) in Huawei Cloud and set CODEARTS_CLI_AK and CODEARTS_CLI_SK where Rant sees them (on macOS with launchctl setenv), then restart Rant'
     },
     usageWhere: 'Check your plan in the CodeArts console on Huawei Cloud'
   } },
@@ -41,9 +41,9 @@ export const codearts: AgentDescriptor = {
   readOnlyMode: 'readOnly',
   capabilities: { unattended: true, bypass: true, autoMode: false, pathMentions: false, optionsWhileBusy: false, skills: true, userMcp: true, modelProviders: [], accounts: false },
   environment: {
-    role: '聊天界面经 Antumi 的桥运行它的本地服务（`codearts serve`）；没装也可以使用其他 Agent。',
+    role: '聊天界面经 Rant 的桥运行它的本地服务（`codearts serve`）；没装也可以使用其他 Agent。',
     install: INSTALL,
-    signIn: '在华为云创建访问密钥（AK/SK），把 CODEARTS_CLI_AK 和 CODEARTS_CLI_SK 设为 Antumi 能读到的环境变量（macOS 用 launchctl setenv），然后重启 Antumi'
+    signIn: '在华为云创建访问密钥（AK/SK），把 CODEARTS_CLI_AK 和 CODEARTS_CLI_SK 设为 Rant 能读到的环境变量（macOS 用 launchctl setenv），然后重启 Rant'
   },
   usageWhere: '在华为云码道控制台查看套餐用量'
 }

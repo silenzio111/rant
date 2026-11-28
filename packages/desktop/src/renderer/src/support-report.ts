@@ -9,8 +9,8 @@ export function githubIntegrationIssueUrl(kind: 'source' | 'agent', locale: stri
     ? source ? '来源接入请求：' : 'Agent 接入请求：'
     : source ? 'Task source integration request: ' : 'Agent integration request: '
   const body = zh
-    ? `## ${source ? '任务来源' : 'Agent'}名称\n\n## 官方网站或项目地址\n\n## 使用场景\n<!-- 你希望在 Antumi 中如何使用它？ -->\n\n## 相关文档\n<!-- 如有 API、CLI 或协议文档，请附上链接。 -->\n`
-    : `## ${source ? 'Task source' : 'Agent'} name\n\n## Official website or repository\n\n## Use case\n<!-- How would you like to use it in Antumi? -->\n\n## Documentation\n<!-- Link API, CLI or protocol documentation, if available. -->\n`
+    ? `## ${source ? '任务来源' : 'Agent'}名称\n\n## 官方网站或项目地址\n\n## 使用场景\n<!-- 你希望在 Rant 中如何使用它？ -->\n\n## 相关文档\n<!-- 如有 API、CLI 或协议文档，请附上链接。 -->\n`
+    : `## ${source ? 'Task source' : 'Agent'} name\n\n## Official website or repository\n\n## Use case\n<!-- How would you like to use it in Rant? -->\n\n## Documentation\n<!-- Link API, CLI or protocol documentation, if available. -->\n`
   return `${PROJECT_GITHUB_URL}/issues/new?${new URLSearchParams({ title, body })}`
 }
 
@@ -27,7 +27,7 @@ export function supportError(text: string): string {
 }
 
 export function supportReport(error: string, version: string | null, platform: string, locale: string): string {
-  return [`Antumi: ${version ?? 'unknown'}`, `OS: ${platform}`, `Language: ${locale}`, ...(error ? ['', supportError(error)] : [])].join('\n')
+  return [`Rant: ${version ?? 'unknown'}`, `OS: ${platform}`, `Language: ${locale}`, ...(error ? ['', supportError(error)] : [])].join('\n')
 }
 
 // Keep the encoded URL short enough for browsers and GitHub, including non-ASCII errors.
@@ -36,7 +36,7 @@ export function githubIssueUrl(report: string, error: string, locale: string): s
   const summary = Array.from(supportError(error).split('\n')[0]?.trim() ?? '').slice(0, 100).join('')
   const chars = Array.from(supportError(report))
   const urlFor = (length: number) => {
-    const truncated = length < chars.length ? (zh ? '\n\n（错误信息已截短，可从 Antumi 复制完整问题信息后补充。）' : '\n\n(Error shortened. Copy the full problem details from Antumi to add them here.)') : ''
+    const truncated = length < chars.length ? (zh ? '\n\n（错误信息已截短，可从 Rant 复制完整问题信息后补充。）' : '\n\n(Error shortened. Copy the full problem details from Rant to add them here.)') : ''
     // This field's id belongs to bug_report.yml; GitHub passes it through the chooser too.
     const params = new URLSearchParams({ environment: chars.slice(0, length).join('') + truncated })
     if (error) {

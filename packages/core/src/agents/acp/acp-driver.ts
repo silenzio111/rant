@@ -42,7 +42,7 @@ const Questions = z.looseObject({ title: z.string().optional(), toolCallId: z.st
 const Plan = z.looseObject({ toolCallId: z.string(), plan: z.string(), name: z.string().optional(), overview: z.string().optional() })
 const Prompt = z.looseObject({ sessionId: z.string(), prompt: z.array(Content) })
 // What a turn used, where the agent says (ACP's PromptResponse.usage): input apart from what the
-// cache served, so Antumi adds it back, and reasoning apart from the reply.
+// cache served, so Rant adds it back, and reasoning apart from the reply.
 const TurnTokens = z.looseObject({
   inputTokens: z.number().int().nonnegative(), outputTokens: z.number().int().nonnegative(),
   thoughtTokens: z.number().int().nonnegative().nullish(), cachedReadTokens: z.number().int().nonnegative().nullish(), cachedWriteTokens: z.number().int().nonnegative().nullish()
@@ -180,7 +180,7 @@ export class AcpDriver implements ChatDriver {
   private toolName(update: Pick<z.infer<typeof Update>, 'kind' | 'rawInput' | 'name' | 'title' | 'toolCallId'>, old: string | undefined): string {
     return this.dialect.toolName?.(update.rawInput, update.name, update.title, update.toolCallId) ?? (update.kind === 'execute' ? 'commandExecution' : update.kind === 'edit' ? 'fileChange' : old ?? update.kind ?? 'tool')
   }
-  // The agent's own requests Antumi answers by asking the user.
+  // The agent's own requests Rant answers by asking the user.
   private asked(method: string | undefined): boolean {
     const requests = this.dialect.requests
     return method === 'session/request_permission' || (method !== undefined && (method === requests?.question || method === requests?.plan?.method))
@@ -877,7 +877,7 @@ export class AcpDriver implements ChatDriver {
       this.owed.set(id, result(frame.id, {})); return
     }
     if (!this.asked(frame.method)) {
-      this.owed.set(id, { jsonrpc: '2.0', id: frame.id, error: { code: -32601, message: 'Antumi does not handle this request' } })
+      this.owed.set(id, { jsonrpc: '2.0', id: frame.id, error: { code: -32601, message: 'Rant does not handle this request' } })
       return
     }
     const scope = z.looseObject({ sessionId: z.string().optional() }).safeParse(frame.params).data?.sessionId
@@ -896,7 +896,7 @@ export class AcpDriver implements ChatDriver {
           this.items.put({ id: itemId, kind: 'question', requestId: id, questions: [{ id: 'question', header: '', question: prompt.text, options: request.data.options.filter((option) => option.kind === 'allow_once').map((option) => ({ id: option.optionId, label: option.name, description: null })), multiSelect: false }], answers: null, resolution: null }, at)
           return
         }
-        // A subagent's call reaches Antumi only as this request, never with its result: a card made
+        // A subagent's call reaches Rant only as this request, never with its result: a card made
         // from it would run until the turn ends. Its approval stands alone, as Claude's does.
         const announced = tool.toolCallId !== undefined && this.items.get(`tool:${tool.toolCallId}`)?.kind === 'tool'
         if (announced) this.tool({ ...tool, sessionUpdate: 'tool_call' }, null, at)
@@ -915,7 +915,7 @@ export class AcpDriver implements ChatDriver {
         if (fenced) {
           const reject = request.data.options.find((option) => option.kind === 'reject_once')
           this.owed.set(id, result(frame.id, { outcome: reject ? { outcome: 'selected', optionId: reject.optionId } : { outcome: 'cancelled' } }))
-          this.items.put({ id: itemId, kind: 'approval', requestId: id, tool: name, title: tool.title ?? fenced, detail: `参考项目只读，Antumi 已拒绝修改 ${fenced}`, toolItemId: tool.toolCallId ? `tool:${tool.toolCallId}` : null, decisions: ['allow', 'deny'], resolution: 'denied' }, at)
+          this.items.put({ id: itemId, kind: 'approval', requestId: id, tool: name, title: tool.title ?? fenced, detail: `参考项目只读，Rant 已拒绝修改 ${fenced}`, toolItemId: tool.toolCallId ? `tool:${tool.toolCallId}` : null, decisions: ['allow', 'deny'], resolution: 'denied' }, at)
           return
         }
         this.pending.set(id, { rawId: frame.id, itemId, kind: 'permission', options: request.data.options, ...(prompt?.kind === 'plan' ? { planRunMode: prompt.runMode } : {}) })
@@ -948,7 +948,7 @@ export class AcpDriver implements ChatDriver {
         return
       }
     }
-    this.owed.set(id, { jsonrpc: '2.0', id: frame.id, error: { code: this.asked(frame.method) ? -32602 : -32601, message: 'Antumi does not handle this request or its parameters' } })
+    this.owed.set(id, { jsonrpc: '2.0', id: frame.id, error: { code: this.asked(frame.method) ? -32602 : -32601, message: 'Rant does not handle this request or its parameters' } })
   }
 
   private cancelPending(at: number): void {

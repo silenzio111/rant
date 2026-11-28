@@ -48,7 +48,7 @@ describe('Antigravity usage', () => {
     expect(parseAntigravityQuota({ groups: 'nope' })).toEqual([])
   })
 
-  it('names Antumi the way the server names its client', () => {
+  it('names Rant the way the server names its client', () => {
     expect(antigravityUserAgent('darwin', 'x64')).toBe('antigravity/acp/1.4.1 (aidev_client; os_type=darwin; arch=amd64; host_path=antumi/1; proxy_client=antigravity/sdk)')
   })
 

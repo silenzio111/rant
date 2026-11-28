@@ -36,7 +36,7 @@ function tools(answers: { taskId?: string | null; run?: AgentPullRequestRun; lin
 }
 
 describe('pull request MCP tools', () => {
-  it('asks the user through Antumi, not through the agent: neither tool reads as reaching the outside world', () => {
+  it('asks the user through Rant, not through the agent: neither tool reads as reaching the outside world', () => {
     const { status, create } = tools()
     expect(status.spec).toMatchObject({ name: PULL_REQUEST_TOOLS.status, annotations: { readOnlyHint: true, openWorldHint: false } })
     expect(create.spec).toMatchObject({ name: PULL_REQUEST_TOOLS.create, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false } })

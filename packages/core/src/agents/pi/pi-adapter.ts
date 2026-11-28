@@ -33,12 +33,12 @@ export const pi: AgentAdapter = {
   session: { preassignedId: false, folderBound: true, nativeFork: 'latest' },
   // It loads its extensions and starts its MCP servers before it answers.
   startTimeoutMs: 60_000,
-  // Pi asks nothing, Antumi's terminal tools included, so Antumi asks in the chat.
+  // Pi asks nothing, Rant's terminal tools included, so Rant asks in the chat.
   mcpApproval: 'antumi',
   catalog: piCatalog,
   detect: detectPi,
   installation: piInstallation,
-  // Antumi's MCP server and modes come with its extension, which this start writes. The server
+  // Rant's MCP server and modes come with its extension, which this start writes. The server
   // reports once Pi has listed its tools, which the first message waits for.
   launch: {
     mcp: (server, stage) => mcpServerReporting(server, readyFile(stage), stage.planOnly, true),
@@ -53,7 +53,7 @@ export const pi: AgentAdapter = {
       return { command, args: ['--extension', await writePiExtension(stage)] }
     },
     ready: async (stage) => {
-      if (!await mcpReadyWithin(readyFile(stage), MCP_WAIT_MS)) throw new Rejection('pi-mcp-unavailable', 'Pi 未能加载 Antumi MCP，请检查 Pi 版本（需要 0.99 以上）后重试')
+      if (!await mcpReadyWithin(readyFile(stage), MCP_WAIT_MS)) throw new Rejection('pi-mcp-unavailable', 'Pi 未能加载 Rant MCP，请检查 Pi 版本（需要 0.99 以上）后重试')
     }
   },
   optionsFromState: true,

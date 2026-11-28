@@ -7,7 +7,7 @@ export type AgentCommand = { command: string; args: string[]; env?: Record<strin
 // env is added to what the agent starts the server with.
 export type McpServer = { command: string; args: string[]; env?: Record<string, string> }
 
-// One of the user's MCP servers as an agent is given it: started through Antumi's launcher, which
+// One of the user's MCP servers as an agent is given it: started through Rant's launcher, which
 // adds what is secret, or reached at its address where nothing is.
 export type AgentMcpServer = { name: string } & ({ type: 'stdio'; command: string; args: string[]; env?: Record<string, string> } | { type: 'http'; url: string })
 
@@ -15,10 +15,10 @@ export type AgentMcpServer = { name: string } & ({ type: 'stdio'; command: strin
 // and the user's bookmarks.
 export const BROWSER_READ_TOOLS: readonly string[] = [...(['snapshot', 'screenshot', 'scroll', 'wait', 'console', 'tabs', 'downloads'] as const).map(browserToolName), BROWSER_BOOKMARKS_TOOL]
 
-// Antumi's tools that ask nothing of the user: showing a file the agent wrote, reading the
+// Rant's tools that ask nothing of the user: showing a file the agent wrote, reading the
 // browser's page, reading or stopping a terminal the conversation opened itself, the user's
 // history (there only where the user allows it), the to-dos where they come along, the issue
-// summary a task's agent drafts for Antumi to post, and the issue's task an investigation opens
+// summary a task's agent drafts for Rant to post, and the issue's task an investigation opens
 // where the user allows it (core refuses it anywhere else). Running a
 // command in a terminal, or acting on a page, is left out.
 export function antumiReadTools(todos: boolean): string[] {

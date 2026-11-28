@@ -140,7 +140,7 @@ export class RoutineService {
   }
 
   // Which agent an 'auto' routine's run spends now: the one best spent now (rankAgents), quota
-  // about to go unused ahead of quota that keeps. Only an agent whose quota Antumi reads: one paid
+  // about to go unused ahead of quota that keeps. Only an agent whose quota Rant reads: one paid
   // by whatever provider it is set up with (OpenCode) is picked by name, never by chance.
   pickAgent(routine: Routine): AgentKind {
     if (routine.target.agent !== 'auto') return routine.target.agent

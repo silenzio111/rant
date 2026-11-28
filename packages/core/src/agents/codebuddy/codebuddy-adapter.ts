@@ -24,7 +24,7 @@ export const codebuddy: AgentAdapter = {
   // It offers no fork over ACP.
   session: { preassignedId: false, folderBound: true, nativeFork: 'none' },
   startTimeoutMs: 60_000,
-  // Auto and Bypass approve MCP calls themselves; Antumi keeps its terminal approval policy.
+  // Auto and Bypass approve MCP calls themselves; Rant keeps its terminal approval policy.
   mcpApproval: 'antumi',
   catalog: codebuddyCatalog,
   detect: detectCodebuddy,

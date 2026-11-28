@@ -15,7 +15,7 @@ export type ProviderLaunch = {
   apiKey: string
 }
 
-// Marks a process as running on a provider, so Antumi's MCP launcher keeps the key from the
+// Marks a process as running on a provider, so Rant's MCP launcher keeps the key from the
 // user's servers. The provider's id, nothing secret.
 export const PROVIDER_MARK_ENV = 'ANTUMI_MODEL_PROVIDER'
 // The key, for an agent whose config names the variable to read it from.

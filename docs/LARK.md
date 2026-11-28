@@ -4,10 +4,10 @@
 
 让智能体使用 Lark（含飞书）的文档、知识库和多维表格。分两种用法，安全模型完全不同：
 
-| | 谁在用 | 用什么身份 | Antumi 要做的 |
+| | 谁在用 | 用什么身份 | Rant 要做的 |
 |---|---|---|---|
 | A. 自己用的智能体 | 主人本人 | 主人自己（`lark-cli` 登录），或应用 | 推荐技能 + 使用说明，不写新功能 |
-| B. 接到聊天平台的智能体 | 在飞书里 @ 机器人的同事 | 机器人（应用身份，tenant_access_token） | 转接飞书官方 MCP，主人勾选开放的工具，Antumi 附上凭据 |
+| B. 接到聊天平台的智能体 | 在飞书里 @ 机器人的同事 | 机器人（应用身份，tenant_access_token） | 转接飞书官方 MCP，主人勾选开放的工具，Rant 附上凭据 |
 
 主人自己的身份（他登录的 `lark-cli`）只在主人同意之后、在他开始执行的任务里用，见 CHANNELS.md「主人在聊天平台上同意」。
 
@@ -17,7 +17,7 @@
 
 Lark 官方的 `lark-cli`（npm `@larksuite/cli`，MIT）覆盖文档、知识库、多维表格等，仓库 `larksuite/cli` 的 `skills/` 带有 `lark-doc`、`lark-wiki`、`lark-base`、`lark-shared`（认证与身份，其他技能都依赖它）等 Agent 技能。`larksuite/meegle-cli`（MIT）同理，带 `skills/meegle`。
 
-Antumi 的技能库已经能装这两个仓库（`git clone` 后先扫 `skills/`，见 ARCHITECTURE.md 的技能一节），所以只做两件事：
+Rant 的技能库已经能装这两个仓库（`git clone` 后先扫 `skills/`，见 ARCHITECTURE.md 的技能一节），所以只做两件事：
 
 1. `packages/core/src/skills-recommended.ts` 加两条推荐：
    - `https://github.com/larksuite/cli`，`skills: ['lark-shared', 'lark-doc', 'lark-wiki', 'lark-base']`，说明里写「需要先安装 lark-cli 并登录」。
@@ -32,18 +32,18 @@ Antumi 的技能库已经能装这两个仓库（`git clone` 后先扫 `skills/`
 
 要知道的：
 
-- Antumi 不替用户装 CLI、不代管它的登录，也不改 `~/.claude`、`~/.agents` 等目录。
+- Rant 不替用户装 CLI、不代管它的登录，也不改 `~/.claude`、`~/.agents` 等目录。
 - 这台电脑上所有能执行命令的 Agent 共用这份授权，包括「全部放行」的会话。只查资料就只申请读权限。
-- Codex、Antigravity 收不到 Antumi 交的技能，靠各自的全局技能目录（ARCHITECTURE.md「本机技能」）。
+- Codex、Antigravity 收不到 Rant 交的技能，靠各自的全局技能目录（ARCHITECTURE.md「本机技能」）。
 - 应用身份查本人资源时 lark-cli 会返回空的成功而不是报错（`lark-shared` 技能原文），查不到时先确认身份。
 
 ## B. 聊天平台上的智能体：以机器人身份用飞书 MCP
 
 ### 原则
 
-- **机器人的权限由主人决定**：它在飞书开放平台开了哪些权限、哪些文档和知识库分享给了它、哪些人能 @ 它（接入的 `allowedUsers` / `allowedPlaces`），都是主人的选择。Antumi 不另设资料白名单，也不替主人判断它该读写哪些东西。
+- **机器人的权限由主人决定**：它在飞书开放平台开了哪些权限、哪些文档和知识库分享给了它、哪些人能 @ 它（接入的 `allowedUsers` / `allowedPlaces`），都是主人的选择。Rant 不另设资料白名单，也不替主人判断它该读写哪些东西。
 - **开放哪些工具由主人勾选**，默认一个都不开；打开时把风险讲清楚（见「风险说明」）。
-- Antumi 只守三件事，都不是限制机器人的权限：
+- Rant 只守三件事，都不是限制机器人的权限：
   1. **凭据不交给智能体**：App Secret 和 tenant_access_token 只在网关里，调用时由网关附上。智能体能用机器人的权限，拿不到凭据本身，没法把它带走或贴出去。
   2. **只用机器人的身份**：从不带主人或提问人的用户令牌。主人本机登录的 `lark-cli`、`meegle-cli` 是主人的身份，不是机器人的，聊天平台上的会话碰不到（它们本来就没有命令行，见 CHANNELS.md「外部会话」）。
   3. **每次调用都记录**：谁问的、调了哪个工具、目标是哪份资料，记进提问记录，和项目读取一样。
@@ -74,7 +74,7 @@ lx 的需求最急的是「把方案写成飞书文档并返回链接」，所�
 
 ```
 同事 @ 机器人 ─► 网关 ─► core 入站检查（已有）─► 锁死的智能体
-                                                    │ lark_* 工具（Antumi 的 channel MCP 列出主人勾选的那些）
+                                                    │ lark_* 工具（Rant 的 channel MCP 列出主人勾选的那些）
                                                     ▼
                          core：开关、当前提问在跑、提问人和所在的群仍在授权范围、组织未变
                                                     │ IPC mcp 请求
@@ -91,7 +91,7 @@ lx 的需求最急的是「把方案写成飞书文档并返回链接」，所�
 ### 协议（`protocol/src/channel.ts`、`channel-platforms.ts`）
 
 - `ChannelFields` 加 `platformTools: z.array(z.string().max(100)).max(50).optional()`：主人勾选开放的平台工具，用平台的原名（如 `create-doc`）。没有或为空就是不开。名字不带 Lark：Slack、钉钉以后的同类能力沿用。保存时没带这个字段的旧客户端保留已有值。
-- 平台描述加可选的 `tools?: { mcp: string; scopes: string[]; catalog: { name: string; write: boolean; label: string; translations? }[] }`：远程 MCP 的地址、开这些工具要在开放平台额外开通的权限、可勾选的工具（`write` 用来在界面上分组和提示）。只有 `feishu`、`lark` 有。目录写在描述里而不是每次现取：桌面端离线也能显示，飞书新增的工具要随 Antumi 更新才出现。
+- 平台描述加可选的 `tools?: { mcp: string; scopes: string[]; catalog: { name: string; write: boolean; label: string; translations? }[] }`：远程 MCP 的地址、开这些工具要在开放平台额外开通的权限、可勾选的工具（`write` 用来在界面上分组和提示）。只有 `feishu`、`lark` 有。目录写在描述里而不是每次现取：桌面端离线也能显示，飞书新增的工具要随 Rant 更新才出现。
 - `CORE_FEATURES` 加 `channel-platform-tools`。不改 `PROTOCOL_VERSION`。
 
 ### 工具怎么到智能体手里
@@ -130,7 +130,7 @@ ChannelGatewayToCore += { type: 'mcpTools', channelId, tools: { name, descriptio
 > 智能体会照它读到的内容行事：文档或消息里的一句话，也可能让它去读或改别的资料。
 > 回答发在聊天里，在场的人都能看到它读出来的内容。
 > 机器人建的文档属于应用，不在提问人的个人空间里。
-> Antumi 不会把机器人的密钥交给智能体，每次调用都记在提问记录里。
+> Rant 不会把机器人的密钥交给智能体，每次调用都记在提问记录里。
 
 ### 测试
 
@@ -219,4 +219,4 @@ CHANGELOG（`### 新功能`）：
 | opensquilla | 机器人 + 白名单 | 非主人看不到敏感工具；授权卡片只本人能点，「总是允许」只有管理员；刻意不给机器人申请文档权限，文档走飞书 MCP / CLI |
 | lobehub | 主人 | 应用身份只读文档（文档要分享给应用） |
 
-飞书官方的 `lark-cli` 和 OpenClaw 插件都建议不要把接了它们的机器人拉进群。OWASP「过度代理」（LLM06:2025）和 Meta 的「二选一」原则都主张最小权限、高影响操作要人批准。本文的取舍：权限范围交给主人（Claude Tag 的做法），Antumi 只保证凭据不交给智能体、不用主人身份、每次调用有记录。
+飞书官方的 `lark-cli` 和 OpenClaw 插件都建议不要把接了它们的机器人拉进群。OWASP「过度代理」（LLM06:2025）和 Meta 的「二选一」原则都主张最小权限、高影响操作要人批准。本文的取舍：权限范围交给主人（Claude Tag 的做法），Rant 只保证凭据不交给智能体、不用主人身份、每次调用有记录。

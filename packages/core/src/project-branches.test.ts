@@ -116,7 +116,7 @@ describe('project branches', () => {
       'refs/heads/left': { kind: 'conversation', conversationId: conversations[4]!.id, title: 'conversation 2a7b', archived: false, managed: true },
       'refs/heads/release': { kind: 'other' }
     })
-    // A conversation working in a checkout of the user's own: not one Antumi would clean.
+    // A conversation working in a checkout of the user's own: not one Rant would clean.
     const own = '/home/u/menu-service-2'
     expect(branchHolders({ 'refs/heads/x': own }, '/home/u/menu-service', [at('aa000000-0000-4000-8000-000000000000', own, 1)], ['/home/u/.antumi/worktrees'])['refs/heads/x'])
       .toMatchObject({ kind: 'conversation', managed: false })

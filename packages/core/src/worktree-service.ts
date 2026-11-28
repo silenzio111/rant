@@ -26,7 +26,7 @@ export type WorktreeTasks = {
   forgetWorktree(taskId: string, worktreePath: string): void
 }
 
-// The conversations outside any task, whose projects may be worktrees Antumi laid out for them;
+// The conversations outside any task, whose projects may be worktrees Rant laid out for them;
 // a delegated member's among them, whose worktree is the call's while that is open. Letting go of
 // a call's worktree tells the call, which then knows not to look for it.
 export type WorktreeConversations = {
@@ -58,7 +58,7 @@ async function entries(dir: string): Promise<string[]> {
   return readdir(dir).catch(() => [])
 }
 
-// Antumi lays worktrees out as <root>/<task>/<project>, planning checkouts as
+// Rant lays worktrees out as <root>/<task>/<project>, planning checkouts as
 // <root>/<task>/.planning/<project>; a task folder that is itself a worktree is the older layout.
 async function folders(root: string): Promise<Folder[]> {
   const found: Folder[] = []
@@ -153,7 +153,7 @@ export class WorktreeService {
     const tasks = new Map(this.tasks.list().map((task) => [task.id, task]))
     const results: WorktreeCleanResult[] = []
     for (const requested of paths) {
-      // Only a worktree Antumi laid out, as the list found it, is ever removed.
+      // Only a worktree Rant laid out, as the list found it, is ever removed.
       const worktree = current.get(path.normalize(requested)) ?? byReal.get(await realpath(requested).catch(() => path.normalize(requested)))
       if (!worktree) {
         results.push({ path: requested, removed: false, reason: 'worktree-not-found' })
@@ -193,7 +193,7 @@ export class WorktreeService {
     if (worktree.agentCall) await this.conversations.worktreeRemoved?.(worktree.agentCall.id).catch(() => {})
     if (kept) this.conversations.worktreeCleaned?.(kept)
     this.sizes.delete(worktree.path)
-    // Folders Antumi made for it go when nothing else is left in them.
+    // Folders Rant made for it go when nothing else is left in them.
     for (let dir = path.dirname(worktree.path); dir.startsWith(this.root + path.sep); dir = path.dirname(dir)) {
       if (await rmdir(dir).then(() => false, () => true)) break
     }
@@ -206,7 +206,7 @@ export class WorktreeService {
     return head ? { dir: await realpath(worktree.path).catch(() => worktree.path), repo, branch: worktree.branch, head } : null
   }
 
-  // The worktrees to clean of Antumi's own accord: no task's, planning checkout's or delegation's, but
+  // The worktrees to clean of Rant's own accord: no task's, planning checkout's or delegation's, but
   // an archived conversation's put away before `before`, or one left by a deleted task or
   // conversation untouched since then; and only if it provably holds nothing, ignored files included.
   async idle(before: number): Promise<string[]> {

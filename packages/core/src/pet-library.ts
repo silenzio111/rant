@@ -185,7 +185,7 @@ export class PetLibrary {
     const failed = (error: unknown) => signal.aborted && !(signal.reason instanceof Error && signal.reason.name === 'TimeoutError') ? error : networkFailure(url, error)
     let response: Response
     try {
-      response = await (this.options.fetch ?? fetch)(url, { signal, headers: { 'User-Agent': 'Antumi' } })
+      response = await (this.options.fetch ?? fetch)(url, { signal, headers: { 'User-Agent': 'Rant' } })
     } catch (error) {
       throw failed(error)
     }

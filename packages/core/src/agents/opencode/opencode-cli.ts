@@ -17,7 +17,7 @@ async function output(command: string, args: string[], cwd?: string, timeout = 1
   return result.stdout
 }
 
-// Antumi speaks to OpenCode 2: its config (agents, permissions, skills) and its ACP differ from 1's.
+// Rant speaks to OpenCode 2: its config (agents, permissions, skills) and its ACP differ from 1's.
 export function opencodeCompatible(version: string | null): boolean {
   const major = version ? Number(version.split('.')[0]) : NaN
   return major >= 2
@@ -43,7 +43,7 @@ export async function detectOpenCode(pathEnv: string, platform: NodeJS.Platform)
 export async function requireOpenCode(): Promise<string> {
   const command = await findOnPath('opencode', process.env.PATH ?? '', process.platform)
   if (!command) throw new Rejection('opencode-cli-missing', '未找到 OpenCode，请安装后重新检测')
-  if (!opencodeCompatible(await opencodeVersion(command))) throw new Rejection('opencode-upgrade-required', '请升级 OpenCode，Antumi 需要 2.0 以上版本')
+  if (!opencodeCompatible(await opencodeVersion(command))) throw new Rejection('opencode-upgrade-required', '请升级 OpenCode，Rant 需要 2.0 以上版本')
   return command
 }
 

@@ -69,7 +69,7 @@ describe('task changes', () => {
     expect(changes.files.map((file) => file.path)).toEqual(['task.txt'])
   })
 
-  it('counts from the start Antumi recorded, which need not be anywhere near the repo\'s HEAD', async () => {
+  it('counts from the start Rant recorded, which need not be anywhere near the repo\'s HEAD', async () => {
     git(repo, 'branch', 'upstream')
     const upstream = worktree('upstream-wt', 'upstream')
     git(upstream, 'commit', '-q', '--allow-empty', '-m', 'upstream moved on')

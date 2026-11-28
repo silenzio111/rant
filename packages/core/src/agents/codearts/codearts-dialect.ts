@@ -7,7 +7,7 @@ const MCP_PREFIX = `${RESERVED_MCP_SERVER_NAME}_`
 const BUILT_IN_BY_KIND: ReadonlySet<string> = new Set(['bash', 'edit', 'write', 'patch', 'apply_patch', 'read', 'list', 'grep', 'glob', 'webfetch'])
 const TOOL_ID = /^[A-Za-z][\w-]*$/
 
-// CodeArts as Antumi's bridge to its local server tells it (codearts-bridge.ts), in the ACP its own
+// CodeArts as Rant's bridge to its local server tells it (codearts-bridge.ts), in the ACP its own
 // disabled ACP server spoke: its modes are its primary agents, a tool call is titled with the tool's
 // name, and a permission request with the permission's. It takes no additional directories, so the
 // start names them.
@@ -15,7 +15,7 @@ export const codeartsDialect: AcpDialect = {
   name: 'CodeArts',
   idPrefix: 'codearts',
   modes: { ask: 'build', acceptEdits: CODEARTS_AGENTS.auto, plan: CODEARTS_AGENTS.plan, readOnly: CODEARTS_AGENTS.readOnly, bypass: CODEARTS_AGENTS.bypass },
-  // An MCP tool is <server>_<tool>; Antumi knows its own as antumi.<tool>, as Codex and Cursor name
+  // An MCP tool is <server>_<tool>; Rant knows its own as antumi.<tool>, as Codex and Cursor name
   // them. Its built-in tools are left to their kind; any other keeps its own name. A finished call
   // is titled with what it did instead, which leaves the name it had.
   toolName: (_rawInput, _name, title) => {

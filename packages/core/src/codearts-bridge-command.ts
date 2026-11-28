@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import type { AgentCommand } from './agent-command'
 
-// How a stage starts the CodeArts bridge (codearts-bridge-main.ts), as mcp-command starts Antumi's
+// How a stage starts the CodeArts bridge (codearts-bridge-main.ts), as mcp-command starts Rant's
 // MCP server: from source through the workspace's tsx, packaged as the codearts-bridge.mjs bundled
 // beside core.mjs, run by the Electron binary as plain Node.
 export function codeartsBridgeCommand(): AgentCommand {

@@ -1,6 +1,6 @@
 # 远程服务器（SSH）
 
-Rant 的 macOS 安装包可在构建时附带远程后台归档，启用「设置 → 后台位置」中的 SSH 连接。构建参数见 [Rant 桌面端说明](RANT.md#构建与启动)。本文其余部分记录 Antumi 的实现。
+Rant 的 macOS 安装包可在构建时附带远程后台归档，启用「设置 → 后台位置」中的 SSH 连接。构建参数见 [Rant 桌面端说明](RANT.md#构建与启动)。本文其余部分记录 Rant 的实现。
 
 > 状态：第一阶段已实现（分支 `feat/remote-ssh`），对着容器里的 sshd 验证过，见「验证」。还没有在真实的远程服务器、x64 服务器和 Windows 客户端上用过，见「待验证」。
 
@@ -8,7 +8,7 @@ Rant 的 macOS 安装包可在构建时附带远程后台归档，启用「设�
 
 ## 做法：和 WSL 同一个形状，把 `wsl.exe` 换成 `ssh`
 
-core 和 daemon 在服务器上以那台机器的用户运行，桌面端是它们的客户端。git、PTY、Agent、Antumi 的 MCP 服务、登录状态、用量和历史会话都在服务器上，和在本机时一样。
+core 和 daemon 在服务器上以那台机器的用户运行，桌面端是它们的客户端。git、PTY、Agent、Rant 的 MCP 服务、登录状态、用量和历史会话都在服务器上，和在本机时一样。
 
 ```
 本机                                       服务器（Linux）
@@ -137,7 +137,7 @@ core 只认服务器上的路径，本机的文件对它没有意义。WSL 能�
 
 已验证（2026-11-23，macOS arm64 → Debian 12 arm64 容器，Node 24）：
 
-- 主机密钥没见过时报「还没有确认过主机密钥」；config 里给交互登录配的 `RemoteCommand` 和 `LocalForward` 不影响 Antumi 的连接。
+- 主机密钥没见过时报「还没有确认过主机密钥」；config 里给交互登录配的 `RemoteCommand` 和 `LocalForward` 不影响 Rant 的连接。
 - 后端包（3.4MB）装上、daemon 和 core 启动、经转发程序调 `system.hello` 和 `system.environment`，共约 2 秒。
 - core 和 daemon 各自是一个会话的首进程，父进程是 1；断开共享的连接后同一个 core 仍在，再走一遍启动找到的是它。
 - 共享连接上一条命令不到 1.5 秒。

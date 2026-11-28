@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { skillRepositoryUrl, type SkillSearchResult } from '@antumi/protocol'
 import { Rejection } from './rejection'
 
-// Discovery on top of the open skills.sh registry. Antumi still installs a whole git repository
+// Discovery on top of the open skills.sh registry. Rant still installs a whole git repository
 // pinned to a commit, so this only finds the repository a skill lives in; it never installs a
 // skill on its own. The public search endpoint needs no key (the /api/v1 leaderboard does).
 const ENDPOINT = 'https://skills.sh/api/search'

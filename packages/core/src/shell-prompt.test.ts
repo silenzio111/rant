@@ -16,7 +16,7 @@ beforeEach(() => {
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
-// What a login shell started as Antumi's terminal ends up with, read from inside it.
+// What a login shell started as Rant's terminal ends up with, read from inside it.
 async function started(files: Record<string, string>, userZdotdir?: string): Promise<Record<string, string>> {
   const dir = userZdotdir ?? home
   mkdirSync(dir, { recursive: true })
@@ -35,8 +35,8 @@ const READS = { '.zshenv': 'READ=env', '.zprofile': 'READ="$READ profile"', '.zs
 
 describe('terminalEnv', () => {
   it('says the terminal takes colour, and turns on ls colours unless the user set them', () => {
-    expect(terminalEnv({})).toEqual({ COLORTERM: 'truecolor', TERM_PROGRAM: 'Antumi', CLICOLOR: '1' })
-    expect(terminalEnv({ CLICOLOR: '0' })).toEqual({ COLORTERM: 'truecolor', TERM_PROGRAM: 'Antumi' })
+    expect(terminalEnv({})).toEqual({ COLORTERM: 'truecolor', TERM_PROGRAM: 'Rant', CLICOLOR: '1' })
+    expect(terminalEnv({ CLICOLOR: '0' })).toEqual({ COLORTERM: 'truecolor', TERM_PROGRAM: 'Rant' })
   })
 })
 

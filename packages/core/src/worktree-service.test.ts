@@ -16,7 +16,7 @@ describe('WorktreeService', () => {
   const git = (cwd: string, ...args: string[]) =>
     execFileSync('git', ['-C', cwd, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { encoding: 'utf8' }).trim()
   const id = (prefix: string) => `${prefix.padEnd(8, '0')}-0000-4000-8000-000000000000`
-  // A worktree where Antumi lays one out, on a branch or, for planning, at a commit with none.
+  // A worktree where Rant lays one out, on a branch or, for planning, at a commit with none.
   const worktree = (prefix: string, { planning = false } = {}) => {
     const at = planning ? path.join(root, id(prefix).slice(0, 8), '.planning', 'app') : path.join(root, id(prefix).slice(0, 8), 'app')
     if (planning) git(app, 'worktree', 'add', '-q', '--detach', at, 'origin/main')
@@ -67,7 +67,7 @@ describe('WorktreeService', () => {
   })
   afterEach(() => rmSync(dir, { recursive: true, force: true }))
 
-  it('lists every worktree Antumi laid out, with its task and what git says of it', async () => {
+  it('lists every worktree Rant laid out, with its task and what git says of it', async () => {
     const done = worktree('d')
     git(done, 'commit', '-q', '--allow-empty', '-m', 'work')
     task('d', 'done', done)

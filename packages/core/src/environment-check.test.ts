@@ -17,7 +17,7 @@ describe('environment check', () => {
     root = mkdtempSync(path.join(os.tmpdir(), 'antumi-environment-'))
     bin = path.join(root, 'bin')
     mkdirSync(bin)
-    // Antigravity's server is found in Antumi's own folder, not on the path. Its agy CLI may be
+    // Antigravity's server is found in Rant's own folder, not on the path. Its agy CLI may be
     // installed under the user's home, so keep that out of the check too.
     vi.stubEnv('ANTUMI_HOME', root)
     vi.stubEnv('HOME', root)
@@ -83,7 +83,7 @@ describe('environment check', () => {
         { tool: 'codearts', status: 'missing', version: null, path: null, signedIn: null }
       ],
       detectedAgents: [{ id: 'claude', name: 'Claude Code', locations: [{ source: 'cli', path: path.join(bin, 'claude') }] }],
-      // Antumi downloads Antigravity's server itself, so offers it with no application found.
+      // Rant downloads Antigravity's server itself, so offers it with no application found.
       cliInstallations: [expect.objectContaining({ agent: 'antigravity' }), expect.objectContaining({ agent: 'kimi' }), expect.objectContaining({ agent: 'gemini' }), expect.objectContaining({ agent: 'codebuddy' }), expect.objectContaining({ agent: 'codearts' })],
       searchPath: [bin],
       checkedAt: 1000

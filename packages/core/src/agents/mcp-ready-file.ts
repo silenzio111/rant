@@ -3,7 +3,7 @@ import path from 'node:path'
 import type { McpServer } from '../agent-command'
 import type { AgentStage } from './agent-adapter'
 
-// For an agent that may start without Antumi's MCP server and say nothing of it: the server
+// For an agent that may start without Rant's MCP server and say nothing of it: the server
 // writes this file once the agent has it, and the stage waits for the file before its first
 // message. One per stage, under the conversation's own folder.
 export function mcpReadyFile(stage: Pick<AgentStage, 'sessionsRoot' | 'conversationId' | 'stageId'>, agent: string): string {

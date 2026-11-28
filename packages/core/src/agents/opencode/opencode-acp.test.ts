@@ -43,7 +43,7 @@ function opened(options: ChatStageOptions = OPTIONS): OpenCodeAcp {
   expect(due(driver).map((frame) => frame.method)).toEqual(['authenticate'])
   receive(driver, { id: 'opencode-auth', result: {} })
   const [session] = due(driver)
-  // Antumi's own MCP server rides in its config instead (opencodeConfig), where Code Mode can be off.
+  // Rant's own MCP server rides in its config instead (opencodeConfig), where Code Mode can be off.
   expect(session).toMatchObject({ method: 'session/new', params: { cwd: '/work/repo', additionalDirectories: ['/work/other'], mcpServers: [] } })
   receive(driver, { id: 'opencode-session', result: { sessionId: 'ses_1', configOptions: config() } })
   return driver
@@ -76,7 +76,7 @@ describe('OpenCode over ACP', () => {
     expect(items(driver, 'state').at(-1)).toMatchObject({ model: 'openai/gpt-6', effort: null })
   })
 
-  it('starts a read-only stage in the agent Antumi adds for it', () => {
+  it('starts a read-only stage in the agent Rant adds for it', () => {
     const driver = new OpenCodeAcp('stage', { ...OPTIONS, readOnly: true, preferred: { permissionMode: 'readOnly' } })
     due(driver)
     receive(driver, { id: 'opencode-init', result: INITIALIZED })
@@ -91,7 +91,7 @@ describe('OpenCode over ACP', () => {
     expect(items(driver, 'state').at(-1)).toMatchObject({ permissionMode: 'readOnly', permissionModes: ['readOnly'] })
   })
 
-  it('runs a turn: shell by its kind, Antumi\'s tools by Antumi\'s names, others by their own', () => {
+  it('runs a turn: shell by its kind, Rant\'s tools by Rant\'s names, others by their own', () => {
     const driver = opened()
     const message = driver.send('show me')
     driver.apply({ dir: 'out', at: 3, frame: message.logged })
@@ -139,7 +139,7 @@ describe('OpenCode over ACP', () => {
     return driver
   }
 
-  it('replays a real session: Antumi\'s preview, browser and terminal tools by Antumi\'s names, its own ask answered', () => {
+  it('replays a real session: Rant\'s preview, browser and terminal tools by Rant\'s names, its own ask answered', () => {
     const driver = replay('opencode-session.jsonl', { ...OPTIONS, extraDirs: [] })
     expect(items(driver, 'turn').map((turn) => turn.state)).toEqual(['completed', 'completed', 'completed'])
     // Its answer's tokens, the cache counted as input; the free model costs nothing.

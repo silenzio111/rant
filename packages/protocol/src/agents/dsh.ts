@@ -19,10 +19,10 @@ export const dsh: AgentDescriptor = {
   readOnlyMode: 'readOnly',
   capabilities: { unattended: true, bypass: true, autoMode: false, pathMentions: false, optionsWhileBusy: false, skills: true, userMcp: true, modelProviders: ['openai-chat', 'openai-responses', 'anthropic'], accounts: false },
   environment: {
-    role: '通过 Antumi 专用 profile 运行；首次使用时准备随应用提供的运行时插件。',
+    role: '通过 Rant 专用 profile 运行；首次使用时准备随应用提供的运行时插件。',
     install,
     verifyNativeModels: true,
-    signIn: '在 DSH 中配置模型服务商，或在 Antumi 的服务商设置中添加 API Key'
+    signIn: '在 DSH 中配置模型服务商，或在 Rant 的服务商设置中添加 API Key'
   },
   usageWhere: '在所用模型服务商处查看',
   translations: { en: {
@@ -34,10 +34,10 @@ export const dsh: AgentDescriptor = {
       bypass: { label: 'Allow everything', description: 'Unrestricted file access without tool approval prompts' }
     },
     environment: {
-      role: 'Runs in an Antumi profile; prepares the bundled runtime plugin on first use.',
+      role: 'Runs in an Rant profile; prepares the bundled runtime plugin on first use.',
       install,
       verifyNativeModels: true,
-      signIn: 'Configure a model provider in DSH, or add an API key in Antumi provider settings'
+      signIn: 'Configure a model provider in DSH, or add an API key in Rant provider settings'
     },
     usageWhere: 'Check with your model provider'
   } }

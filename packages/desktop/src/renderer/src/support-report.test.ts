@@ -26,8 +26,8 @@ describe('problem details shared with the author', () => {
     for (const secret of secrets) expect(supportError(`Connection failed: ${secret}`)).toBe('Connection failed: [redacted]')
   })
   it('preserves useful error details and includes only the selected error and basic environment', () => {
-    expect(supportReport('Connection refused at 127.0.0.1:8787', '0.22.0', 'linux', 'en')).toBe('Antumi: 0.22.0\nOS: linux\nLanguage: en\n\nConnection refused at 127.0.0.1:8787')
-    expect(supportReport('', null, 'linux', 'en')).toBe('Antumi: unknown\nOS: linux\nLanguage: en')
+    expect(supportReport('Connection refused at 127.0.0.1:8787', '0.22.0', 'linux', 'en')).toBe('Rant: 0.22.0\nOS: linux\nLanguage: en\n\nConnection refused at 127.0.0.1:8787')
+    expect(supportReport('', null, 'linux', 'en')).toBe('Rant: unknown\nOS: linux\nLanguage: en')
     expect(supportError('x'.repeat(100_000))).toHaveLength(8_000)
   })
   it('keeps an independent redacted copy after a transient error disappears', () => {
@@ -45,7 +45,7 @@ describe('problem details shared with the author', () => {
     expect(url.origin + url.pathname).toBe('https://github.com/flyhero/antumi/issues/new')
     expect(url.searchParams.get('template')).toBe('bug_report.yml')
     expect(url.searchParams.get('title')).toBe('请求失败 & timeout #1')
-    expect(url.searchParams.get('environment')).toContain('Antumi: 0.22.0\nOS: darwin')
+    expect(url.searchParams.get('environment')).toContain('Rant: 0.22.0\nOS: darwin')
     expect(url.searchParams.has('body')).toBe(false)
     expect(url.searchParams.has('reproduction')).toBe(false)
     expect(url.searchParams.get('environment')).toContain('api_key=[redacted]')
@@ -72,6 +72,6 @@ describe('problem details shared with the author', () => {
     expect(url.pathname).toBe('/flyhero/antumi/issues/new/choose')
     expect(url.searchParams.has('title')).toBe(false)
     expect(url.searchParams.has('template')).toBe(false)
-    expect(url.searchParams.get('environment')).toBe('Antumi: unknown\nOS: linux\nLanguage: en')
+    expect(url.searchParams.get('environment')).toBe('Rant: unknown\nOS: linux\nLanguage: en')
   })
 })

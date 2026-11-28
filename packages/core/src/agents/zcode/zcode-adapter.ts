@@ -17,14 +17,14 @@ export const zcode: AgentAdapter = {
   createDriver: (stageId, options) => new ZCodeAppServer(stageId, options),
   command: zcodeCommand,
   permissionModes: Object.keys(ZCODE_MODES),
-  // Antumi names the mode of every session it makes or resumes, so a stage always runs in one of these.
+  // Rant names the mode of every session it makes or resumes, so a stage always runs in one of these.
   fallbackMode: 'ask',
   // A session belongs to its workspace folder. Its fork (forkAssistant) is its desktop's, at a row
-  // Antumi has no name for: a fork starts from a handoff.
+  // Rant has no name for: a fork starts from a handoff.
   session: { preassignedId: false, folderBound: true, nativeFork: 'none' },
   // A first start migrates its session database and starts its own plugins' MCP servers.
   startTimeoutMs: 60_000,
-  // It asks before any MCP tool runs, Antumi's among them; the driver lets the read-only ones through.
+  // It asks before any MCP tool runs, Rant's among them; the driver lets the read-only ones through.
   mcpApproval: 'agent',
   catalog: zcodeCatalog,
   transcripts: zcodeTranscripts(),

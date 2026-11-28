@@ -38,8 +38,8 @@ function fromJson(source: AgentKind, name: string, raw: unknown): FoundMcpServer
   const parsed = JsonEntry.safeParse(raw)
   if (!parsed.success) return { source, name, transport: null, problem: '读不懂这一项' }
   const entry = parsed.data
-  if (entry.bearerTokenEnvVar) return { source, name, transport: null, problem: '令牌从环境变量读取，请在 Antumi 里手动添加' }
-  if (entry.type === 'sse') return { source, name, transport: null, problem: 'Antumi 不支持 SSE 传输' }
+  if (entry.bearerTokenEnvVar) return { source, name, transport: null, problem: '令牌从环境变量读取，请在 Rant 里手动添加' }
+  if (entry.type === 'sse') return { source, name, transport: null, problem: 'Rant 不支持 SSE 传输' }
   if (entry.command) return { source, name, transport: { type: 'stdio', command: entry.command, args: entry.args ?? [], cwd: entry.cwd ?? null, env: entry.env ?? {} }, problem: null }
   const url = entry.httpUrl ?? entry.url ?? entry.serverUrl
   if (url) return { source, name, transport: { type: 'http', url, headers: entry.headers ?? {} }, problem: null }
@@ -94,7 +94,7 @@ function fromCodex(raw: unknown, codexHome: string): FoundMcpServer | null {
   if (transport.type === 'stdio') return { source: 'codex', name, transport: { type: 'stdio', command: transport.command, args: transport.args, cwd: transport.cwd ?? null, env: transport.env ?? {} }, problem: null }
   // A token Codex reads from its own environment has no value here to take.
   if (transport.bearer_token_env_var || Object.keys(transport.env_http_headers ?? {}).length) {
-    return { source: 'codex', name, transport: null, problem: '令牌从环境变量读取，请在 Antumi 里手动添加' }
+    return { source: 'codex', name, transport: null, problem: '令牌从环境变量读取，请在 Rant 里手动添加' }
   }
   return { source: 'codex', name, transport: { type: 'http', url: transport.url, headers: transport.http_headers ?? {} }, problem: null }
 }
@@ -123,7 +123,7 @@ export async function findAgentMcpServers({ env = process.env, homedir = os.home
   return found.flat()
 }
 
-// A name Antumi takes: lowercase, digits, - and _, not Antumi's own.
+// A name Rant takes: lowercase, digits, - and _, not Rant's own.
 export function suggestedMcpName(name: string): string | null {
   const slug = name.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^[-_]+/, '').slice(0, 32).replace(/[-_]+$/, '')
   return McpServerName.safeParse(slug).success ? slug : null

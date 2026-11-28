@@ -325,7 +325,7 @@ export const MIGRATIONS = [
   `ALTER TABLE conversations ADD COLUMN model_provider TEXT;
    ALTER TABLE conversation_stages ADD COLUMN provider_route TEXT;`,
   TASK_AUTO_RUN_MIGRATION,
-  // Sessions an agent ran outside Antumi, imported as conversations: how far each was taken in
+  // Sessions an agent ran outside Rant, imported as conversations: how far each was taken in
   // (its last record's time) and how its file stood then.
   `CREATE TABLE session_imports (
      agent TEXT NOT NULL, provider_session_id TEXT NOT NULL,

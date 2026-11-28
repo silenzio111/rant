@@ -841,7 +841,7 @@ describe('SourceService', () => {
     const record = automatic!.store.runs()[0]!
     expect(fixture.opened).toHaveLength(1)
     expect(fixture.begun[0]).toMatchObject({ id: record.id, ref: `auto-investigate:${record.id}` })
-    expect(fixture.begun[0]?.note).toMatch(/^先找相关测试\n\n## 和 Antumi 的配合\n\n这个来源不允许新建任务/)
+    expect(fixture.begun[0]?.note).toMatch(/^先找相关测试\n\n## 和 Rant 的配合\n\n这个来源不允许新建任务/)
     expect(service.inbox('demo', 'default').items.find((item) => item.key === 'D-4')).toMatchObject({ conversationId: record.id, autoInvestigation: { id: record.id } })
     expect(service.list()[0]?.instances[0]?.autoInvestigation?.config.enabled).toBe(true)
     clock += 15 * 60_000

@@ -265,7 +265,7 @@ describe('CodexAppServer questions asked in passing', () => {
 })
 
 describe('CodexAppServer state', () => {
-  // gpt-6-luna at low effort, then medium effort with the untrusted policy (Antumi's ask).
+  // gpt-6-luna at low effort, then medium effort with the untrusted policy (Rant's ask).
   const records = fixture('codex-options.jsonl')
   const stateOf = (driver: CodexAppServer) => ofKind(driver.items.list(), 'state')[0]
 
@@ -650,7 +650,7 @@ describe('CodexAppServer commands', () => {
     driver.apply({ dir: 'out', at, frame: driver.send('go').wire, ref: 'ref-1' })
     const execpolicy = { acceptWithExecpolicyAmendment: { execpolicy_amendment: ['cat', 'plan.md'] } }
     driver.apply({ dir: 'in', at, frame: { id: 3, method: 'item/commandExecution/requestApproval', params: { itemId: 'exec-3', command: "/bin/zsh -lc 'cat plan.md'", availableDecisions: ['accept', execpolicy, 'cancel'] } } })
-    // Codex proposes the command word for word; Antumi sends its own short prefix in its place.
+    // Codex proposes the command word for word; Rant sends its own short prefix in its place.
     const ours = { acceptWithExecpolicyAmendment: { execpolicy_amendment: ['cat'] } }
     expect(driver.items.get('a:3')).toMatchObject({
       decisions: ['allow', 'allowForSession', 'deny'],
@@ -776,7 +776,7 @@ describe('CodexAppServer commands', () => {
     expect(unwrapShell('powershell.exe -File script.ps1')).toBe('powershell.exe -File script.ps1')
   })
 
-  it('puts a command in words from Codex\'s own reading of it, when every part is one Antumi knows', () => {
+  it('puts a command in words from Codex\'s own reading of it, when every part is one Rant knows', () => {
     const read = (name: string) => ({ type: 'read', name, path: `/work/repo/${name}` })
     expect(commandDescription([read('a.ts'), read('b.ts')])).toBe('读取 a.ts、b.ts')
     expect(commandDescription([{ type: 'listFiles', path: 'src' }, read('a.ts')])).toBe('列出 src 里的文件，读取 a.ts')
@@ -817,7 +817,7 @@ describe('CodexAppServer commands', () => {
 
 describe('CodexAppServer plan mode, as recorded', () => {
   // Codex 0.156.1: a plan-mode turn that ended with a plan, then the turn that carried it out with
-  // edits accepted, as Antumi logged them.
+  // edits accepted, as Rant logged them.
   const records = fixture('codex-plan.jsonl')
 
   it('shows the plan as one approval, answered by the turn that carried it out', () => {
@@ -1091,7 +1091,7 @@ describe('CodexAppServer usage limits', () => {
 
 describe('CodexAppServer stopping a background command it asked approval for', () => {
   // Codex 0.160.1, approval on request: the command starts before it is approved, without a process
-  // id, and none follows. Antumi lists the thread's background terminals for it, then stops it.
+  // id, and none follows. Rant lists the thread's background terminals for it, then stops it.
   const records = fixture('codex-background-approved-stop.jsonl')
   const listed = records.findIndex((record) => record.dir === 'out' && JSON.stringify(record.frame).includes('backgroundTerminals/list'))
   const asked = records.findIndex((record) => record.dir === 'out' && JSON.stringify(record.frame).includes('backgroundTerminals/terminate'))

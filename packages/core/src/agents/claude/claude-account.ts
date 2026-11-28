@@ -7,7 +7,7 @@ import { linkShared, type SharedEntry } from '../../agent-account-home'
 import { parseJson } from '../../usage-source'
 import type { AccountSupport } from '../agent-adapter'
 
-// The user's own folder, as Claude Code finds it without Antumi.
+// The user's own folder, as Claude Code finds it without Rant.
 export function claudeDefaultHome(env: NodeJS.ProcessEnv = process.env): string {
   return env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
 }

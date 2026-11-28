@@ -40,7 +40,7 @@ beforeEach(() => {
   const request = daemon.request
   daemon.request = async (method, params) => {
     const result = await request(method, params)
-    // Pi registers Antumi's MCP server from the extension's config, which reports once listed.
+    // Pi registers Rant's MCP server from the extension's config, which reports once listed.
     if (method === 'spawnPipe' || method === 'spawnPipeClean') {
       const config = z.object({ servers: z.object({ antumi: z.object({ args: z.array(z.string()) }) }) }).parse(JSON.parse(Spawn.parse(params).env[PI_CONFIG_ENV] ?? '{}'))
       const args = config.servers.antumi.args
@@ -88,7 +88,7 @@ async function twoTurns(): Promise<string> {
   return created.id
 }
 
-it('starts Pi in RPC mode with Antumi extension, written for this start, and its MCP server reporting once listed', async () => {
+it('starts Pi in RPC mode with Rant extension, written for this start, and its MCP server reporting once listed', async () => {
   const created = await service.create('pi', [])
   const { command, args, env } = spawn(0)
   expect(command).toBe('/fake/pi')

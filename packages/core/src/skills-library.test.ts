@@ -37,7 +37,7 @@ describe('SkillsLibrary', () => {
     // Named by its last two path segments, as a GitHub URL is by its owner and name.
     upstream = path.join(root, 'root', 'upstream')
     execFileSync('git', ['init', '-q', '-b', 'main', upstream])
-    git(upstream, 'config', 'user.name', 'Antumi Test')
+    git(upstream, 'config', 'user.name', 'Rant Test')
     git(upstream, 'config', 'user.email', 'antumi@example.com')
     writeFileSync(path.join(upstream, 'README.md'), '# Skills\n')
     mkdirSync(path.join(upstream, '.claude-plugin'))

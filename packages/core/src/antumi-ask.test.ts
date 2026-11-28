@@ -9,7 +9,7 @@ import { fakeChatDaemon } from './fake-chat-agent'
 
 const STAGE: ChatStage = { conversationId: 'conversation-1', stageId: 'stage-1', agent: 'claude', options: { cwd: '/work/repo', extraDirs: [], resume: null } }
 
-describe('Antumi\'s own questions in a chat', () => {
+describe('Rant\'s own questions in a chat', () => {
   let root: string
   let daemon: ReturnType<typeof fakeChatDaemon>
   let published: ChatItem[]
@@ -55,7 +55,7 @@ describe('Antumi\'s own questions in a chat', () => {
     host.answer(STAGE.conversationId, requestId, 'allowedForSession', 'go ahead')
     expect(published.at(-1)).toMatchObject({ kind: 'approval', requestId, resolution: 'allowedForSession' })
     expect(host.activity(STAGE.conversationId)).toBe('idle')
-    // Nothing was written to the agent: the question was Antumi's.
+    // Nothing was written to the agent: the question was Rant's.
     expect(daemon.written(sessionId).filter((frame) => JSON.stringify(frame).includes(requestId))).toEqual([])
 
     const open = host.ask(STAGE.conversationId, { kind: 'browser-host', host: 'other.com', url: 'https://other.com/' })

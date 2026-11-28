@@ -273,7 +273,7 @@ export class GitHubClient {
     try {
       response = await this.fetch(`${API}/repos/${repo.owner}/${repo.name}/actions/jobs/${jobId}/logs`, {
         method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS),
-        headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${credential.token}`, 'x-github-api-version': '2022-11-28', 'user-agent': 'Antumi' }
+        headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${credential.token}`, 'x-github-api-version': '2022-11-28', 'user-agent': 'Rant' }
       })
     } catch {
       return null
@@ -283,7 +283,7 @@ export class GitHubClient {
     const location = logLocation(response)
     if (!location) return null
     try {
-      const log = await this.fetch(location, { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(TIMEOUT_MS), headers: { 'user-agent': 'Antumi' } })
+      const log = await this.fetch(location, { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(TIMEOUT_MS), headers: { 'user-agent': 'Rant' } })
       if (!log.ok || !log.body) { await log.body?.cancel(); return null }
       return logTail(await readTail(log.body, MAX_LOG_BYTES), lines)
     } catch {
@@ -373,7 +373,7 @@ export class GitHubClient {
     try {
       response = await this.fetch(`${API}${path}`, {
         method, redirect: 'error', signal: AbortSignal.timeout(TIMEOUT_MS),
-        headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${credential.token}`, 'x-github-api-version': '2022-11-28', 'user-agent': 'Antumi', ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+        headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${credential.token}`, 'x-github-api-version': '2022-11-28', 'user-agent': 'Rant', ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
         ...(body === undefined ? {} : { body: JSON.stringify(body) })
       })
     } catch (error) {

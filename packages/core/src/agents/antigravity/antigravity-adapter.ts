@@ -27,7 +27,7 @@ const wantAgyBypass = (launch?: AgentLaunch): boolean => Boolean(
   && !launch.lockdown
   && launch.preferred?.permissionMode === 'bypass'
 )
-// Its sign-in goes to a file Antumi can read for usage (antigravity-usage.ts), not the keychain.
+// Its sign-in goes to a file Rant can read for usage (antigravity-usage.ts), not the keychain.
 const command = (launch?: AgentLaunch) => {
   if (launch?.backend === 'agy-cli') {
     const home = launch.account?.env.GEMINI_HOME
@@ -68,7 +68,7 @@ export const antigravity: AgentAdapter = {
   globalSkillDirs: () => [path.join('.gemini', 'config', 'skills'), path.join('.gemini', 'antigravity-cli', 'skills'), path.join('.gemini', 'skills')].map((dir) => path.join(os.homedir(), dir)),
   transcripts: antigravityTranscripts(),
   createDriver: (stageId, options) => new AcpDriver(dialectForBackend(options.backend), stageId, options),
-  // Antumi's MCP servers and the user's go in session/new; extra projects ride in the first
+  // Rant's MCP servers and the user's go in session/new; extra projects ride in the first
   // prompt's note, as its session takes no additional directories.
   command,
   permissionModes: [...new Set([...Object.keys(antigravityAgyCliDialect.modes), ...Object.keys(antigravityDialect.modes)])],

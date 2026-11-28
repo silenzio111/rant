@@ -38,7 +38,7 @@ describe('approval choices', () => {
     const execpolicy = { acceptWithExecpolicyAmendment: { execpolicy_amendment: ['cat', 'plan.md'] } }
     const network = { applyNetworkPolicyAmendment: { network_policy_amendment: { host: 'example.com', action: 'deny' } } }
     const choices = codexChoices(['accept', execpolicy, network, 'decline', 'cancel', 'somethingNew'], { kind: 'command', values: ['cat plan.md'] }, 'decline')
-    // Codex proposes the command word for word; Antumi sends its own short prefix instead.
+    // Codex proposes the command word for word; Rant sends its own short prefix instead.
     const ours = { acceptWithExecpolicyAmendment: { execpolicy_amendment: ['cat'] } }
     expect(choices).toEqual([
       { id: 'accept', decision: 'allow', grants: [], raw: 'accept' },
@@ -48,7 +48,7 @@ describe('approval choices', () => {
     ])
     expect(choiceDecisions(choices)).toEqual(['allow', 'allowForSession', 'deny'])
     expect(codexChoiceOf(choices, ours)?.id).toBe('execpolicy')
-    // An answer sent with Codex's own prefix, before Antumi chose one, reads back as the same choice.
+    // An answer sent with Codex's own prefix, before Rant chose one, reads back as the same choice.
     expect(codexChoiceOf(choices, { acceptWithExecpolicyAmendment: { execpolicy_amendment: ['cat', 'plan.md'] } })?.id).toBe('execpolicy')
     // Nothing to remember for a command that may do anything, nor for one of several different prefixes.
     expect(codexChoices(['accept', execpolicy, 'decline'], { kind: 'command', values: ['rm -rf build'] }, 'decline').map((choice) => choice.id)).toEqual(['accept', 'decline'])

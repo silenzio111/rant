@@ -61,7 +61,7 @@ describe('Gemini CLI', () => {
   })
 
   it('runs a packaged MCP entry with Node instead of a flag Gemini strips from its environment', () => {
-    const server = gemini.launch!.mcp({ command: '/Applications/Antumi.app/Contents/MacOS/Antumi', args: ['/app/mcp.mjs'], env: { ELECTRON_RUN_AS_NODE: '1', SCOPE: 'chat' } }, { sessionsRoot: root, conversationId: 'c', stageId: 's', planOnly: true })
+    const server = gemini.launch!.mcp({ command: '/Applications/Rant.app/Contents/MacOS/Rant', args: ['/app/mcp.mjs'], env: { ELECTRON_RUN_AS_NODE: '1', SCOPE: 'chat' } }, { sessionsRoot: root, conversationId: 'c', stageId: 's', planOnly: true })
     expect(server).toMatchObject({ command: 'node', env: { SCOPE: 'chat' }, args: expect.arrayContaining(['/app/mcp.mjs', '--ready-on-list', '--plan-only']) })
     expect(server.env).not.toHaveProperty('ELECTRON_RUN_AS_NODE')
   })

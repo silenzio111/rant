@@ -5,7 +5,7 @@ import type { TerminalService } from './terminal-service'
 import { Rejection } from './rejection'
 
 // Offered for an agent whose application is there without its CLI, by the commands its maker
-// publishes for the core host rather than the client OS; or, for one whose runtime Antumi
+// publishes for the core host rather than the client OS; or, for one whose runtime Rant
 // downloads itself, whenever that is missing.
 export function agentCliInstallations(environment: Pick<Environment, 'checks' | 'detectedAgents'>, platform: NodeJS.Platform): AgentCliInstallation[] {
   return AGENT_KINDS.flatMap((kind) => {

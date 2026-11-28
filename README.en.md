@@ -2,7 +2,7 @@
 
 # Rant
 
-Rant is based on Antumi and uses Tauri on Apple silicon Macs. The Antumi downloads and demos below are from the upstream project. See the [Rant desktop notes](docs/RANT.md) for build instructions and supported features.
+Rant is based on Antumi and uses Tauri on Apple silicon and Intel Macs. The Antumi downloads and demos below are from the upstream project. See the [Rant desktop notes](docs/RANT.md) for build instructions and supported features.
 
 **Put the Claude Code, Codex and other agents you already have to work: investigating bugs, answering your colleagues in chat, and building together.**
 
@@ -12,7 +12,7 @@ Rant is based on Antumi and uses Tauri on Apple silicon Macs. The Antumi downloa
 [![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)](docs/MOBILE.md)
 [![License](https://img.shields.io/github/license/flyhero/antumi?color=lightgrey)](LICENSE)
 
-[Download](https://github.com/flyhero/antumi/releases) · [Start in three minutes](#start-in-three-minutes) · [Highlights](#highlights) · [Supported agents](#supported-agents) · [Docs](#docs)
+[Upstream Antumi download](https://github.com/flyhero/antumi/releases) · [Start in three minutes](#start-in-three-minutes) · [Highlights](#highlights) · [Supported agents](#supported-agents) · [Docs](#docs)
 
 [简体中文](README.md) · **English**
 
@@ -31,7 +31,7 @@ Rant is based on Antumi and uses Tauri on Apple silicon Macs. The Antumi downloa
   <a href="#supported-agents" title="CodeArts"><img src="docs/assets/agents/codearts.svg" alt="CodeArts" width="32" height="32" /></a>
 </p>
 
-<img src="docs/assets/showcase.png" alt="Antumi on the desktop, the same conversation carried on from a phone, and colleagues asking an agent in Slack, Feishu and DingTalk" />
+<img src="docs/assets/showcase.png" alt="Rant on the desktop, the same conversation carried on from a phone, and colleagues asking an agent in Slack, Feishu and DingTalk" />
 
 **One minute:** three bugs, from the inbox all the way to a merge.
 
@@ -43,7 +43,7 @@ https://github.com/user-attachments/assets/74747188-10e9-4d1d-b444-86c867f25c58
 
 You already use Claude Code, Codex or another agent CLI in a terminal, and you want more from them: a first look at every new bug, answers to your colleagues' questions about the code, and several agents on the bigger jobs.
 
-Antumi does not replace those CLIs, and it does not ask you to sign in again. A session you started in a terminal can be imported and continued.
+Rant does not replace those CLIs, and it does not ask you to sign in again. A session you started in a terminal can be imported and continued.
 
 ## Highlights
 
@@ -51,7 +51,7 @@ Three things come first. The rest (switching accounts when quota runs out, readi
 
 ### New bugs are investigated automatically
 
-When a new issue syncs in from GitHub, Jira, Linear or ZenTao, Antumi opens an investigation conversation on its own: the agent reads the issue, its attached images and the code, finds the cause and proposes a fix. Give it the permission and it goes on to change the code.
+When a new issue syncs in from GitHub, Jira, Linear or ZenTao, Rant opens an investigation conversation on its own: the agent reads the issue, its attached images and the code, finds the cause and proposes a fix. Give it the permission and it goes on to change the code.
 
 The inbox shows the status and investigation record of every issue. You can also investigate a single issue by hand, or import it as a task: the agent proposes a plan and changes code only after you approve.
 
@@ -67,7 +67,7 @@ It reads and never changes anything, sees only the projects you picked, and is n
 
 [Set it up](docs/GETTING-STARTED.en.md#let-colleagues-ask-on-slack-feishu-or-dingtalk) · [What it can reach](docs/CHANNELS.md#信任模型) (Chinese)
 
-<img src="docs/assets/features/channel.webp" alt="Answering in team chat: an agent connected to Feishu, a colleague mentions it in a group, it reads the code and replies there, and Antumi's record shows the question, the answer and the files it read" width="100%" />
+<img src="docs/assets/features/channel.webp" alt="Answering in team chat: an agent connected to Feishu, a colleague mentions it in a group, it reads the code and replies there, and Rant's record shows the question, the answer and the files it read" width="100%" />
 
 ### Agents work together freely
 
@@ -93,7 +93,7 @@ You need at least one agent CLI installed and signed in. ZCode uses the desktop 
    xattr -dr com.apple.quarantine /Applications/Rant.app
    ```
 
-2. **Give it a small task.** In the sidebar, open Tasks and click +, pick a project and an agent, write what should change, and click Start. Antumi creates a worktree. The agent proposes a plan first and changes code only after you approve it.
+2. **Give it a small task.** In the sidebar, open Tasks and click +, pick a project and an agent, write what should change, and click Start. Rant creates a worktree. The agent proposes a plan first and changes code only after you approve it.
 
 3. **Review.** A system notification arrives when it is done. In the inspector on the right, read the diff of the whole branch, run the project's checks, and have the agent open the page in the built-in browser. Merge when you are satisfied.
 
@@ -150,9 +150,9 @@ Any of them can hand off to another. In a plain conversation or a single-agent t
 | [**Kimi Code**](docs/KIMI.md) | `kimi acp` (Node.js CLI 2.3.2+) | Default · Plan · Auto | ✓ | ✓ | ✓ |
 | [**Gemini CLI**](docs/GEMINI.md) | `gemini --acp` (0.66.0+) | Default · Auto Edit · Plan | ✓ | — | ✓ |
 | [**CodeBuddy**](docs/CODEBUDDY.md) | `codebuddy --acp` | Always Ask · Accept Edits · Plan · Auto | ✓ | — | ✓ |
-| [**CodeArts**](docs/CODEARTS.md) | `codearts serve` (through Antumi’s bridge) | Build · Automatic · Plan · Read only | — | ✓ | ✓ |
+| [**CodeArts**](docs/CODEARTS.md) | `codearts serve` (through Rant’s bridge) | Build · Automatic · Plan · Read only | — | ✓ | ✓ |
 
-An agent marked — for read-only delegation can only be given work that may change code. In conversations you run yourself, Allow everything is never selected by default. Unattended runs (routines and scheduled sends) default to Allow everything on a fresh install; switch to the more cautious Careful under Settings → Permissions. Settings → External agents also lists agent CLIs Antumi recognises but does not drive yet.
+An agent marked — for read-only delegation can only be given work that may change code. In conversations you run yourself, Allow everything is never selected by default. Unattended runs (routines and scheduled sends) default to Allow everything on a fresh install; switch to the more cautious Careful under Settings → Permissions. Settings → External agents also lists agent CLIs Rant recognises but does not drive yet.
 
 You can also skip the official account. Under Settings → Model providers, connect a coding plan such as Volcengine Ark, Zhipu or Kimi, or a custom endpoint. Cursor cannot use a provider. Using a subscription account through a proxy may break its terms and get the account banned; see the [user guide](docs/GETTING-STARTED.en.md#model-providers).
 

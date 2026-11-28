@@ -564,7 +564,7 @@ describe('ConversationService', () => {
     const remote = path.join(root, 'origin.git')
     execFileSync('git', ['init', '--bare', '-q', remote])
     execFileSync('git', ['init', '-q', '-b', 'main', repo])
-    execFileSync('git', ['-C', repo, 'config', 'user.name', 'Antumi Test'])
+    execFileSync('git', ['-C', repo, 'config', 'user.name', 'Rant Test'])
     execFileSync('git', ['-C', repo, 'config', 'user.email', 'antumi@example.com'])
     execFileSync('git', ['-C', repo, 'remote', 'add', 'origin', remote])
     writeFileSync(path.join(repo, 'note.txt'), 'hello\n')
@@ -1001,7 +1001,7 @@ describe('ConversationService', () => {
     expect(service.get(own.id).taskId).toBe(owner.id)
   })
 
-  it('deletes a conversation with its agent and files, but keeps the workspace Antumi made for it', async () => {
+  it('deletes a conversation with its agent and files, but keeps the workspace Rant made for it', async () => {
     const created = await service.create('claude', [])
     await service.send(created.id, 'Hello')
     await settle()
@@ -1113,11 +1113,11 @@ describe('ConversationService', () => {
     await service.stop(created.id)
     const handed = await service.handoff(created.id, 'claude', 'watch the tests', false)
     const [first] = daemon.written(handed.sessionId!).filter((frame) => JSON.stringify(frame).includes('"type":"user"'))
-    expect(JSON.stringify(first)).toContain('请先阅读 Antumi 移交文件')
+    expect(JSON.stringify(first)).toContain('请先阅读 Rant 移交文件')
     expect(JSON.stringify(first)).toContain('watch the tests')
     await settle()
     expect(service.messages(created.id).filter((message) => message.role === 'user').map((message) => message.text)).toEqual(['watch the tests'])
-    expect(service.get(created.id).title).not.toContain('Antumi')
+    expect(service.get(created.id).title).not.toContain('Rant')
   })
 
   it.each(['Look at these screenshots', ''])('attaches images to the first handoff message with note %j', async (note) => {
@@ -1127,7 +1127,7 @@ describe('ConversationService', () => {
     const handed = await service.handoff(created.id, 'claude', note, true, undefined, { images: [first.id, second.id, first.id] })
     await settle()
     expect(daemon.written(handed.sessionId!).at(-1)).toMatchObject({ message: { content: [
-      { type: 'image' }, { type: 'image' }, { type: 'text', text: expect.stringContaining('请先阅读 Antumi 移交文件') }
+      { type: 'image' }, { type: 'image' }, { type: 'text', text: expect.stringContaining('请先阅读 Rant 移交文件') }
     ] } })
     const users = service.chatPage(handed.id).items.filter((item) => item.kind === 'user')
     expect(users).toHaveLength(1)
@@ -1189,7 +1189,7 @@ describe('ConversationService', () => {
     service.setAutomaticInvestigation({ owns: () => owned, takeover: () => {}, unattended: (candidate) => owned && candidate === id ? { mode: 'acceptEdits', permission: 'ask', reads: 'only' } : null })
     await service.openInvestigation('claude', [], false, { permissionMode: 'ask', readOnly: true }, { source, title: 'Crash', automaticId: id })
     const { sessionId } = await service.beginInvestigation(id, { title: 'Crash', brief: '# Issue', readable: [] }, 'Find the cause', undefined, [], `auto-investigate:${id}`)
-    // The command reaches Antumi first in the assistant's tool call, then in the request about it.
+    // The command reaches Rant first in the assistant's tool call, then in the request about it.
     const ask = (requestId: string, command: string) => {
       daemon.emit(sessionId!, { type: 'assistant', message: { id: `m-${requestId}`, model: 'claude-sonnet-5', content: [{ type: 'tool_use', id: `toolu_${requestId}`, name: 'Bash', input: { command } }] } })
       daemon.emit(sessionId!, { type: 'control_request', request_id: requestId, request: { subtype: 'can_use_tool', tool_name: 'Bash', input: { command }, tool_use_id: `toolu_${requestId}` } })
@@ -2046,7 +2046,7 @@ describe('ConversationService', () => {
     expect(args).not.toContain('--resume')
     expect(args).toEqual(expect.arrayContaining(['--allowedTools', expect.stringContaining('handoffs')]))
     const sessionId = service.get(moved.id).sessionId!
-    expect(JSON.stringify(daemon.written(sessionId))).toContain('请先阅读 Antumi 移交文件')
+    expect(JSON.stringify(daemon.written(sessionId))).toContain('请先阅读 Rant 移交文件')
     expect(service.stages(moved.id).map((each) => each.planOnly)).toEqual([true, false])
   })
 
@@ -2077,7 +2077,7 @@ describe('ConversationService', () => {
     expect(regrouped.projectPaths).toEqual([realpathSync(root), realpathSync(web)])
     expect(daemon.spawns).toHaveLength(2)
     expect(daemon.spawns.at(-1)?.args).toEqual(expect.arrayContaining(['--resume', sessionArg(first), '--add-dir', realpathSync(web)]))
-    expect(JSON.stringify(daemon.written(service.get(started.id).sessionId!))).not.toContain('请先阅读 Antumi 移交文件')
+    expect(JSON.stringify(daemon.written(service.get(started.id).sessionId!))).not.toContain('请先阅读 Rant 移交文件')
   })
 
   it('restarts an idle chat agent on its session to give it the additional projects, the primary kept', async () => {
