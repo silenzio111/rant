@@ -98,6 +98,8 @@ DMG 路径以当前版本为例：
 
 同日的完整验证：`pnpm typecheck` 通过；全量测试 5042 通过、15 跳过；`bash packages/desktop-tauri/build.sh build` 完成 release 编译；`build.sh package` 生成 `Rant.app`（180.56 MiB）和 `Rant_0.22.1-beta.3_aarch64.dmg`（58.96 MiB）。安装包使用 ad-hoc 签名，未公证。
 
+安全审查（同日的聚焦检查）：`antumi-preview://` 的授权目录、符号链接和 MIME 限制；更新包的 SHA-256、包标识和代码签名校验；面板窗口与主窗口的命令白名单；浏览器 Cookie、下载文件名和插件页面沙箱；后台启动环境与 SSH 参数。未发现可确认的可利用问题。剩余风险在发布链路：ad-hoc 签名不能证明发布者，安装包尚未公证；插件页面仍按第三方代码对待，macOS 上 Tauri 只向主框架注入 IPC，插件 iframe 拿不到命令。
+
 2026 年 11 月 27 日，Mac17,3，Apple 芯片，16 GiB，macOS 27.2.1（26B131），Codex CLI 0.172.0。两版都在真实窗口中选择测试项目、发送同一条命令任务、看到原生 Codex 审批请求，在 React 审批卡上点「允许这一次」并提交。Codex 回传了 `accept` 对应的单次放行结果，命令实际执行并输出 `348127`。两版都在回复完成前采到多次可见文本变化；结束桌面进程并重开后，连回同一 core，恢复了完整回复。
 
 项目选择走现有 React 的「最近项目」菜单；macOS 原生选目录弹窗已接入，未纳入这次自动化验收。单独启动正式 Tauri App 验证了 core 和 daemon。真实对话由启用 `ui-smoke` 的同源码 release App 自动驱动；该构建用不同的 bundle ID，正式包不接受 UI 脚本。
