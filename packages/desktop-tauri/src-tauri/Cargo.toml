@@ -1,6 +1,6 @@
 [package]
 name = "rant"
-version = "0.22.1-beta.3"
+version = "0.22.1-beta.4"
 edition = "2021"
 publish = false
 
