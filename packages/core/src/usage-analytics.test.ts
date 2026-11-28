@@ -60,6 +60,18 @@ describe('usage ledger', () => {
     ledger.put('session-db', [{ ...event('aggregate'), precision: 'session', input: 1000 }])
     expect(ledger.history(filter)).toMatchObject({ totals: { input: 0, requests: 0 }, unallocated: { input: 1000 }, models: [] })
   })
+  it('groups filtered requests by local midnight and leaves empty days in the report', async () => {
+    const { ledger } = await setup()
+    const midnight = Date.parse('2026-10-21T16:00:00Z')
+    ledger.put('history', [event('before', midnight - 1), event('after', midnight),
+      { ...event('other-model', midnight), model: 'other' }, { ...event('aggregate', midnight), precision: 'session' }])
+    const history = ledger.history({ range: 3, timeZone: 'Asia/Shanghai', model: null })
+    expect(history.days.map(({ day, requests }) => [day, requests])).toEqual([
+      ['2026-10-20', 0], ['2026-10-21', 1], ['2026-10-22', 1]
+    ])
+    expect(history.totals.requests).toBe(2)
+    expect(history.unallocated.requests).toBe(1)
+  })
   it('keeps an unambiguous reported amount even when the model cannot be priced, but never prices a provider route', async () => {
     const { ledger } = await setup()
     const metering = { models: [{ model: null, input: 10, output: 2, cacheRead: null, cacheWrite: null, cacheWrite1h: null, costUsd: null }], reportedCostUsd: 0.2, calls: 1, callsEstimated: false }

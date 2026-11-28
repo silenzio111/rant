@@ -210,6 +210,54 @@ describe('SessionImports', () => {
     expect(service.stages(imported!.id)).toHaveLength(2)
   })
 
+  it('syncs new external turns into the imported conversation once', async () => {
+    const [imported] = await imports.import([{ agent: 'claude', sessionId: SESSION }])
+    transcripts.set(SESSION, joined(turn('u1', 100, 'Fix the build', 'Fixed.'), turn('u2', 200, 'From the terminal', 'Done.')))
+    summaries[0]!.modifiedAt = 2000
+
+    await imports.syncConversations(imported!.id)
+    await imports.syncConversations(imported!.id)
+
+    expect(service.messages(imported!.id).map((message) => message.text)).toEqual(['Fix the build', 'Fixed.', 'From the terminal', 'Done.'])
+    expect(service.stages(imported!.id)).toHaveLength(2)
+  })
+
+  it('syncs an app-created native conversation resumed by a terminal session', async () => {
+    const conversation = await service.create('claude', [project], undefined, { deferStart: true })
+    const localStage = store.startStage(conversation.id, 'claude', SESSION, 0)
+    store.attachStage(localStage.id, 'local-session')
+    store.addMessage({ conversationId: conversation.id, stageId: localStage.id, agent: 'claude', role: 'user', text: 'Local prompt', eventKey: 'local', complete: true })
+    store.endStage(localStage.id, 0)
+    const localPrompt = store.messages(conversation.id).find((message) => message.role === 'user')!
+    transcripts = new Map([[localStage.providerSessionId!, joined(
+      turn('before', localPrompt.createdAt - 5_000, 'Terminal update before local stage', 'Prior terminal reply'),
+      turn('here', localPrompt.createdAt, localPrompt.text, 'Local reply'),
+      turn('after', localPrompt.createdAt + 5_000, 'New terminal message', 'Terminal reply')
+    )]])
+    summaries = [summary(localStage.providerSessionId!, { nativeSessionId: localStage.providerSessionId, modifiedAt: localPrompt.createdAt + 10_000, source: 'cli' })]
+    const sessionImports = new SessionImports(store, service, path.join(root, 'home'), [{
+      agent: 'claude',
+      transcripts: {
+        scan: async (linkedIds) => linkedIds?.has(localStage.providerSessionId!) ? summaries : [],
+        read: async (file) => transcripts.get(file)!
+      }
+    }])
+
+    expect(await sessionImports.syncConversations(conversation.id)).toEqual({ checked: 1, skipped: 0, failed: 0 })
+    const restarted = new SessionImports(store, service, path.join(root, 'home'), [{
+      agent: 'claude',
+      transcripts: {
+        scan: async (linkedIds) => linkedIds?.has(localStage.providerSessionId!) ? summaries : [],
+        read: async (file) => transcripts.get(file)!
+      }
+    }])
+    expect(await restarted.syncConversations(conversation.id)).toEqual({ checked: 1, skipped: 0, failed: 0 })
+    expect(service.messages(conversation.id).map((message) => message.text)).toEqual([
+      localPrompt.text, 'Terminal update before local stage', 'Prior terminal reply', 'New terminal message', 'Terminal reply'
+    ])
+    expect(store.sessionImports()).toEqual([])
+  })
+
   it('updates a partial reply and tool result in their original stage without duplicates', async () => {
     const partial = turn('u1', 100, 'Fix the build', 'Draft')
     partial.entries.splice(1, 0, { at: 100, item: { id: 'tool:read', kind: 'tool', name: 'Read', title: 'app.ts', input: null, output: null, status: 'interrupted', diffs: [] } })

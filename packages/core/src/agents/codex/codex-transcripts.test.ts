@@ -143,12 +143,14 @@ describe('codexTranscripts', () => {
     })
     writeFileSync(path.join(home, 'session_index.jsonl'), `${JSON.stringify({ id: THREAD, thread_name: 'List and change files', updated_at: at(9) })}\n`)
 
-    const sessions = await codexTranscripts(() => home).scan()
+    const source = codexTranscripts(() => home)
+    const sessions = await source.scan()
     expect(sessions.map(({ sessionId, title, firstPrompt, file }) => ({ sessionId, title, firstPrompt, file })).sort((a, b) => a.sessionId.localeCompare(b.sessionId))).toEqual([
       { sessionId: packed, title: 'List the files', firstPrompt: 'List the files', file: `${rollout(packed)}.zst` },
       { sessionId: THREAD, title: 'List and change files', firstPrompt: 'List the files', file: rollout(THREAD) }
     ])
     const read = await codexTranscripts(() => home).read(`${rollout(packed)}.zst`)
     expect(read.entries).toHaveLength(9)
+    expect(await source.scan(new Set(['01a15e1a-0000-7000-8000-000000000011']))).toContainEqual(expect.objectContaining({ sessionId: '01a15e1a-0000-7000-8000-000000000011' }))
   })
 })

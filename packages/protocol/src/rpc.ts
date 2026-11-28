@@ -339,6 +339,7 @@ export const rpcMethods = {
   // Native and desktop histories outside Antumi; importing again merges new and completed records.
   'sessionImports.list': { params: z.object({}), result: z.object({ sessions: z.array(ExternalSession), warnings: z.array(z.object({ agent: AgentKind, message: z.string() })).optional() }) },
   'sessionImports.import': { params: z.object({ sessions: z.array(ExternalSessionRef).min(1).max(100) }), result: z.object({ conversations: z.array(Conversation) }) },
+  'sessionImports.sync': { params: z.object({}), result: z.object({ checked: z.number().int().nonnegative(), skipped: z.number().int().nonnegative(), failed: z.number().int().nonnegative() }) },
   'modelProviders.previewCcSwitch': { params: z.object({ directory: z.string().trim().max(4096).optional() }), result: ProviderImportPreview },
   'modelProviders.importCcSwitch': { params: z.object({ token: z.string().min(1).max(100), ids: z.array(z.string().min(1).max(100)).min(1).max(500) }), result: ProviderImportResult },
   'modelProviders.list': { params: z.object({}), result: z.array(ModelProvider) },

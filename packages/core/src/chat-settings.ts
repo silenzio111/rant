@@ -16,6 +16,7 @@ export const DEFAULT_AGENT_CONCURRENCY = 6
 const DEFAULTS = {
   agentProxy: DEFAULT_AGENT_PROXY_SETTINGS,
   promptSuggestions: true,
+  importedSessionSync: 'auto',
   titleNaming: 'first',
   titleModels: {},
   unattendedMode: 'acceptEdits',
@@ -39,6 +40,7 @@ const FRESH_INSTALL = { unattendedMode: 'bypass', agentBackends: freshBackends()
 const Saved = z.object({
   agentProxy: AgentProxySettings.refine((settings) => validateAgentProxySettings(settings).ok).catch(DEFAULTS.agentProxy),
   promptSuggestions: z.boolean().catch(DEFAULTS.promptSuggestions),
+  importedSessionSync: ChatSettings.shape.importedSessionSync.unwrap().catch(DEFAULTS.importedSessionSync),
   titleNaming: TitleNaming.catch(DEFAULTS.titleNaming),
   titleModels: ChatSettings.shape.titleModels.unwrap().catch(DEFAULTS.titleModels),
   unattendedMode: UnattendedMode.catch(DEFAULTS.unattendedMode),
@@ -101,6 +103,7 @@ export class ChatSettingsStore {
     const next: Required<ChatSettings> = {
       agentProxy: patch.agentProxy === undefined ? this.settings.agentProxy : AgentProxySettings.parse(patch.agentProxy),
       promptSuggestions: patch.promptSuggestions ?? this.settings.promptSuggestions,
+      importedSessionSync: patch.importedSessionSync ?? this.settings.importedSessionSync,
       titleNaming: patch.titleNaming ?? this.settings.titleNaming,
       titleModels: patch.titleModels ?? this.settings.titleModels,
       unattendedMode: patch.unattendedMode ?? this.settings.unattendedMode,

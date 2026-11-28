@@ -14,9 +14,8 @@ import { claimEndpoint } from './endpoint-claim'
 import { createSessionHost } from './session-host'
 import { AwakeService } from './awake-service'
 
-// Packaged, the Electron binary runs the daemon as plain Node. Sessions inherit this process's
-// environment, and the flag must not leak into them: it would turn any Electron app a shell or
-// an agent starts into a Node interpreter.
+// Packaged, the Tauri app runs the daemon with its bundled Node binary. Sessions inherit this
+// process's environment, so the legacy Electron flag must not leak into them.
 delete process.env.ELECTRON_RUN_AS_NODE
 
 const paths = antumiPaths()

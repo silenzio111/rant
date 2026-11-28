@@ -29,6 +29,7 @@ export type TitleNaming = z.infer<typeof TitleNaming>
 export const ChatSettings = z.object({
   agentProxy: AgentProxySettings.optional(),
   promptSuggestions: z.boolean(),
+  importedSessionSync: z.enum(['auto', 'manual']).optional(),
   // Automatic titles after the first successful round, or after each round. Older cores omit it.
   titleNaming: TitleNaming.optional(),
   // Desktop's lightweight model choices, mirrored for background title requests without a window.

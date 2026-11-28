@@ -70,20 +70,21 @@ function userPrompt(payload: unknown): string | null {
 
 // The thread a user started, by hand or by `codex exec`: not a subagent, review or compaction, and
 // not one Antumi itself opened.
-export function codexUserThread(payload: unknown): z.infer<typeof Meta> | null {
+export function codexUserThread(payload: unknown, linkedIds?: ReadonlySet<string>): z.infer<typeof Meta> | null {
   const meta = Meta.safeParse(payload)
   if (!meta.success) return null
   const { source, thread_source: threadSource, originator } = meta.data
-  if (typeof source !== 'string' || (threadSource != null && threadSource !== 'user') || originator === CODEX_CLIENT_NAME) return null
+  if (typeof source !== 'string' || (threadSource != null && threadSource !== 'user')) return null
+  if (originator === CODEX_CLIENT_NAME && !linkedIds?.has(meta.data.id)) return null
   return meta.data
 }
 
-async function summarizeCodexRollout(file: string, mtimeMs: number, titles: ReadonlyMap<string, string>): Promise<TranscriptSummary | null> {
+async function summarizeCodexRollout(file: string, mtimeMs: number, titles: ReadonlyMap<string, string>, linkedIds?: ReadonlySet<string>): Promise<TranscriptSummary | null> {
   const head: { meta: z.infer<typeof Meta> | null; prompt: string | null; lines: number } = { meta: null, prompt: null, lines: 0 }
   await readHead(file, (text) => {
     const line = Line.safeParse(parseLine(text))
     if (head.lines++ === 0) {
-      head.meta = line.success && line.data.type === 'session_meta' ? codexUserThread(line.data.payload) : null
+      head.meta = line.success && line.data.type === 'session_meta' ? codexUserThread(line.data.payload, linkedIds) : null
       return head.meta !== null
     }
     if (!line.success) return true
@@ -261,18 +262,18 @@ export function codexTranscript(texts: readonly string[]): Transcript {
       const text = textOf(item.data.content)
       if (!text) continue
       turn.ref ??= id
-      entries.push({ at, item: { id: `u:${id}`, kind: 'user', text, images: [] } })
-      messages.push({ at, role: 'user', text, ref: id })
+      entries.push({ at, turnId: turn.id, item: { id: `u:${id}`, kind: 'user', text, images: [] } })
+      messages.push({ at, turnId: turn.id, role: 'user', text, ref: id })
       continue
     }
     const body = itemBody(item.data, id)
-    if (body) entries.push({ at, item: body })
+    if (body) entries.push({ at, turnId: turn.id, item: body })
     if (body?.kind === 'assistant') turn.reply = body.text
   }
   for (const turn of order) {
     // A turn that never reported ending stopped with its process.
-    entries.push({ at: turn.endedAt, item: { id: `turn:${turn.id}`, kind: 'turn', state: turn.state ?? 'interrupted', error: null, durationMs: turn.endedAt - turn.startedAt, usage: null, providerRef: turn.id } })
-    if (turn.ref && turn.reply) messages.push({ at: turn.endedAt, role: 'assistant', text: turn.reply, ref: turn.ref })
+    entries.push({ at: turn.endedAt, turnId: turn.id, item: { id: `turn:${turn.id}`, kind: 'turn', state: turn.state ?? 'interrupted', error: null, durationMs: turn.endedAt - turn.startedAt, usage: null, providerRef: turn.id } })
+    if (turn.ref && turn.reply) messages.push({ at: turn.endedAt, turnId: turn.id, role: 'assistant', text: turn.reply, ref: turn.ref })
   }
   return { entries: entries.sort((a, b) => a.at - b.at), messages: messages.sort((a, b) => a.at - b.at) }
 }
@@ -303,15 +304,18 @@ async function archivedThreads(home: string): Promise<Set<string>> {
 
 export function codexTranscripts(home: () => string = () => codexDefaultHome()): TranscriptSource {
   const cache = new SummaryCache()
+  const linkedCache = new SummaryCache()
   return {
-    scan: async () => {
+    scan: async (linkedIds) => {
       const root = home()
       const [files, titles, archived] = await Promise.all([findFiles(path.join(root, 'sessions'), 3, (name) => ROLLOUT.test(name)), threadNames(root), archivedThreads(root)])
       // A rollout Codex has not packed yet is the one it still writes to.
       const plain = new Set(files.filter((file) => !file.file.endsWith('.zst')).map((file) => file.file))
       const current = files.filter((file) => !file.file.endsWith('.zst') || !plain.has(file.file.slice(0, -'.zst'.length)))
       const summaries = await Promise.all(current.map(async (file) => {
-        const summary = await cache.get(file, () => summarizeCodexRollout(file.file, file.mtimeMs, titles))
+        const linkedId = /-([0-9a-f-]{36})\.jsonl(?:\.zst)?$/i.exec(file.file)?.[1]
+        const linked = linkedId && linkedIds?.has(linkedId) ? new Set([linkedId]) : undefined
+        const summary = await (linked ? linkedCache : cache).get(file, () => summarizeCodexRollout(file.file, file.mtimeMs, titles, linked))
         // Codex names a thread some time after it starts: the name may be newer than the summary.
         const named = summary ? titles.get(summary.sessionId) : undefined
         return summary && named ? { ...summary, title: named } : summary
@@ -327,7 +331,7 @@ export function codexTranscripts(home: () => string = () => codexDefaultHome()):
         return true
       })
       const first = Line.safeParse(parseLine(texts[0] ?? ''))
-      const thread = first.success && first.data.type === 'session_meta' ? codexUserThread(first.data.payload) : null
+      const thread = first.success && first.data.type === 'session_meta' ? Meta.safeParse(first.data.payload).data : null
       if (thread && (await archivedThreads(home())).has(thread.id)) throw new Error('Codex 会话已归档，不能导入')
       return codexTranscript(texts)
     }
