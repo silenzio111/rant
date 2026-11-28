@@ -96,6 +96,8 @@ DMG 路径以当前版本为例：
 
 2026 年 11 月 28 日，macOS 专用构建通过类型检查、60 项相关测试、内置浏览器和应用更新烟测。Apple 芯片版已替换 `/Applications/Rant.app`，从 `~/.rant` 读取到 42 个会话，内置浏览器已就绪。
 
+同日的完整验证：`pnpm typecheck` 通过；全量测试 5042 通过、15 跳过；`bash packages/desktop-tauri/build.sh build` 完成 release 编译；`build.sh package` 生成 `Rant.app`（180.56 MiB）和 `Rant_0.22.1-beta.3_aarch64.dmg`（58.96 MiB）。安装包使用 ad-hoc 签名，未公证。
+
 2026 年 11 月 27 日，Mac17,3，Apple 芯片，16 GiB，macOS 27.2.1（26B131），Codex CLI 0.172.0。两版都在真实窗口中选择测试项目、发送同一条命令任务、看到原生 Codex 审批请求，在 React 审批卡上点「允许这一次」并提交。Codex 回传了 `accept` 对应的单次放行结果，命令实际执行并输出 `348127`。两版都在回复完成前采到多次可见文本变化；结束桌面进程并重开后，连回同一 core，恢复了完整回复。
 
 项目选择走现有 React 的「最近项目」菜单；macOS 原生选目录弹窗已接入，未纳入这次自动化验收。单独启动正式 Tauri App 验证了 core 和 daemon。真实对话由启用 `ui-smoke` 的同源码 release App 自动驱动；该构建用不同的 bundle ID，正式包不接受 UI 脚本。
