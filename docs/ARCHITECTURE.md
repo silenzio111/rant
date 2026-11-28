@@ -52,7 +52,7 @@ Tauri 桌面端承载 React 界面、内置浏览器、自动更新、浮动审�
 
 - **daemon** 持有每一个 Agent 进程和 PTY。
 - **core** 负责任务、Git、RPC 和持久化，可脱离桌面壳单独运行。
-- **Tauri** 启动 Node.js core 和 daemon，并提供系统桥接。Electron 主进程和 preload 不参与 Rant 构建。
+- **Tauri** 启动 Node.js core 和 daemon，并提供系统桥接。Electron 主进程和 preload 已移除，Node 侧桌面辅助模块在 `packages/desktop/src/host/`。
 
 ### 通信与版本
 
@@ -540,7 +540,7 @@ DeepSeek Harness 使用同一 ACP driver；`packages/dsh-runtime` 在官方导�
 
 Antigravity 有两份 dialect（`agents/antigravity/`），对应两个后端：`agy acp` 原生 ACP，或 Google 发到 ACP registry 的 Antigravity ACP 服务。独立服务没有安装器，Rant 按版本钉住各平台压缩包的 SHA-256，用 adapter 的 `installation` 下载到 `~/.antumi/runtimes/antigravity-acp/<版本>/`；`installWithoutApplication` 让这条安装命令不必先检测到 Antigravity 应用。细节见 [Antigravity](ANTIGRAVITY.md)。ACP 恢复优先使用旧 Agent 已声明的 `loadSession`，仅声明 `resume` 时使用 `session/resume`。
 
-Gemini CLI 也复用通用 ACP driver（`agents/gemini/`）：文本模式通知、缺少 rawInput 的工具摘要、按文件路径审批的计划、缓存已包含在输入 token 的用量口径由 dialect 声明。计划正文从已完成工具 diff 保留的完整 newText 取，不读磁盘。adapter 的 `session.nativeResume: false` 让停止后继续和重启走历史移交，避免 CLI 的晚到历史重放混进新回合；其他 Agent 缺省沿用原生恢复。打包版 MCP 使用系统 Node，避开 Gemini 对 Electron 环境变量的过滤；每日额度按模型读取 Code Assist API，客户端声明支持 daily 后才接收。细节见 [Gemini CLI](GEMINI.md)。
+Gemini CLI 也复用通用 ACP driver（`agents/gemini/`）：文本模式通知、缺少 rawInput 的工具摘要、按文件路径审批的计划、缓存已包含在输入 token 的用量口径由 dialect 声明。计划正文从已完成工具 diff 保留的完整 newText 取，不读磁盘。adapter 的 `session.nativeResume: false` 让停止后继续和重启走历史移交，避免 CLI 的晚到历史重放混进新回合；其他 Agent 缺省沿用原生恢复。打包版 MCP 使用系统 Node，避开 Gemini 对应用进程环境变量的过滤；每日额度按模型读取 Code Assist API，客户端声明支持 daily 后才接收。细节见 [Gemini CLI](GEMINI.md)。
 
 ZCode 不说 ACP，有自己的 driver（`agents/zcode/zcode-app-server.ts`），讲它桌面端用的 ZCode Protocol：命令走 `v4/command`，会话内容是订阅来的快照加行增量，审批和提问是 ZCode 发来的请求。协议没有公开的 schema，`zcode-schema.ts` 只宽松地写用到的部分。细节见 [ZCode](ZCODE.md)。
 
@@ -548,7 +548,7 @@ Kimi Code 使用官方 `kimi acp` 和通用 ACP driver，dialect 负责四种原
 
 CodeBuddy 使用官方 `codebuddy --acp` 和通用 ACP driver，dialect 负责五种原生模式、按工具调用标题命名工具，以及由 `ExitPlanMode` 权限请求承载的计划审批：它批准后会悄悄回到规划前的模式，dialect 声明 `planApprovalSetsMode`，driver 随批准一起把模式切到计划的执行模式。子 Agent 跑在主会话里，dialect 的 `subagentOf` 按 `_meta` 里的父调用把它的步骤归到 Task 卡片；它的 ACP 一行最多 32 MiB，`maxLineBytes` 让 driver 发送前拒绝更长的消息。它的登录信息全机共用一份，其余账号用 API Key（见「账号」）。细节见 [CodeBuddy](CODEBUDDY.md)。
 
-CodeArts（华为云码道）的 CLI 带着 OpenCode 1 的 ACP 服务却拒绝启动它（`acp` 在它不支持的命令名单里），所以 Rant 带一个桥（`codearts-bridge-main.ts`，打包为 `codearts-bridge.mjs`，像 MCP 服务一样由 Electron 自带的 Node 运行）：为每个进程启动只属于它的 `codearts serve`（本机端口、随机密码），一侧说 ACP，一侧调它的 REST 接口、订阅事件流，于是通用 ACP driver 照常运行它，转换逻辑在 `agents/codearts/codearts-bridge.ts`。它的权限服务只按自己的运行模式和黑白名单回答，不看配置里 agent 的规则，改文件也从不询问：规划和只读的 agent 在配置里拒绝编辑和命令，这些工具因此不提供给模型；自动、全部放行和参考项目由启动时写进会话目录、经 `OPENCODE_CONFIG_CONTENT` 的 `plugin` 加载的权限插件执行，它的 `permission.ask` 钩子先于码道的规则作答。插件加载后写一个就绪文件，`launch.ready` 等不到就拒绝启动。它在 TUI 之外只认环境变量里的 AK/SK，并只在被信任的目录里启动。细节见 [CodeArts](CODEARTS.md)。
+CodeArts（华为云码道）的 CLI 带着 OpenCode 1 的 ACP 服务却拒绝启动它（`acp` 在它不支持的命令名单里），所以 Rant 带一个桥（`codearts-bridge-main.ts`，打包为 `codearts-bridge.mjs`，像 MCP 服务一样由应用自带的 Node 运行）：为每个进程启动只属于它的 `codearts serve`（本机端口、随机密码），一侧说 ACP，一侧调它的 REST 接口、订阅事件流，于是通用 ACP driver 照常运行它，转换逻辑在 `agents/codearts/codearts-bridge.ts`。它的权限服务只按自己的运行模式和黑白名单回答，不看配置里 agent 的规则，改文件也从不询问：规划和只读的 agent 在配置里拒绝编辑和命令，这些工具因此不提供给模型；自动、全部放行和参考项目由启动时写进会话目录、经 `OPENCODE_CONFIG_CONTENT` 的 `plugin` 加载的权限插件执行，它的 `permission.ask` 钩子先于码道的规则作答。插件加载后写一个就绪文件，`launch.ready` 等不到就拒绝启动。它在 TUI 之外只认环境变量里的 AK/SK，并只在被信任的目录里启动。细节见 [CodeArts](CODEARTS.md)。
 
 ### 项目 Star
 
@@ -560,12 +560,12 @@ CodeArts（华为云码道）的 CLI 带着 OpenCode 1 的 ACP 服务却拒绝�
 
 ### 屏幕顶部的灵动岛
 
-等待回答的请求卡片（`main/request-popup.ts`、`components/RequestPopup.tsx`）在 macOS 上画成贴着刘海的灵动岛；其他平台仍是菜单栏下方的普通卡片。
+等待回答的请求卡片（`request_popup.rs`、`components/RequestPopup.tsx`）在 macOS 上画成贴着刘海的灵动岛；其他平台仍是菜单栏下方的普通卡片。
 
 未保存灵动岛设置时，带刘海的 Mac 默认「始终」，无刘海的 Mac、仅有外接屏以及 Windows/Linux 默认「需要我时弹出」。通过与常驻窗口相同的内置屏优先规则判断，主进程异步返回默认模式；已有选择、旧版请求卡片开关及查询期间的新选择均优先，不随屏幕插拔改写。macOS 无刘海屏仍可手动选「始终」使用浮岛，其他平台不提供此选项。
 
 - **窗口**：透明无边框的 NSPanel，`status` 层级才盖得住菜单栏，`enableLargerThanScreen` 让 macOS 允许窗口进菜单栏区域，`y` 取 `display.bounds.y`。
-- **刘海尺寸**：Electron 不知道刘海。`popup-placement.ts` 用内置屏的宽高比识别带刘海的 MacBook（以 14 寸的 1512×982、刘海 185×32 为基准，容差 1%），按屏幕宽度等比缩放，所以缩放档位和 13/15/16 寸都能对上；没有刘海的 Mac 屏幕画成浮岛，常驻时只在有东西可说时出现，免得顶上挂一粒黑点。主进程通过 `antumi:request-popup-geometry` 把 `{ island, notch }` 告诉页面，页面在 `:root` 上标 `data-island`，内容从 `--notch-height` 以下开始，岛的底色是 `--notch`，不随配色变。
+- **刘海尺寸**：`request_popup.rs` 用内置屏的宽高比识别带刘海的 MacBook（以 14 寸的 1512×982、刘海 185×32 为基准，容差 1%），按屏幕宽度等比缩放，所以缩放档位和 13/15/16 寸都能对上；没有刘海的 Mac 屏幕画成浮岛，常驻时只在有东西可说时出现，免得顶上挂一粒黑点。主进程通过 `antumi:request-popup-geometry` 把 `{ island, notch }` 告诉页面，页面在 `:root` 上标 `data-island`，内容从 `--notch-height` 以下开始，岛的底色是 `--notch`，不随配色变。
 - **点击穿透**：岛的窗口默认 `setIgnoreMouseEvents(true, { forward: true })`，鼠标移动仍转发给页面；页面在指针进入岛时发 `antumi:request-popup-interactive`，指针离开且卡片里没有焦点时放开，所以岛旁边的菜单栏照常可点，正在卡片里打字时移开鼠标也不丢键盘。
 - **两种模式**（设置 → 通知）：「需要我时弹出」和以前一样，主窗口失焦时来了请求才出现，落在鼠标所在的屏幕，主窗口回到前台就收起。「始终」时主进程让窗口常驻内置屏（合盖时主屏，显示器增减时重新落位），页面折叠成刘海的高度：左耳是在跑的 Agent 标志，右耳是「等你 N」或「N 在跑」，什么都没有时和刘海一样大，看不见。指针移上去展开：有等待的请求就是请求卡片，没有就是在跑的 Agent 列表，点一行回到主窗口对应的聊天。
 - 折叠态的「在跑」和「等你」来自 core 的状态；「新回复」只有主窗口知道（哪些回复看过了），它在 `unseen` 变化时把会话 id 列表经 `antumi:request-popup-attention` 发给主进程，主进程转给岛（新页面加载时重发）。岛常驻时，「在等你」和「本轮结束」不再发系统通知（`noticesBetween` 的 `tellWaiting` / `tellFinished`）；意外退出、定时、例程和额度提醒照发。
@@ -719,31 +719,6 @@ Claude Code、Codex 和 CodeBuddy 可以用多个账号（描述符的 `capabili
 
 支持 HTTP 和 HTTPS 地址、标签页切换和共享、历史导航、视口与元素截图、网页引用，以及基于页面 DOM 的快照和基础操作。网页链接可打开新标签页，获得授权的本地 HTML 可在对应标签页预览。新标签页可以沿用默认浏览器主页，收藏可以从 Chromium 系浏览器或导出的 HTML 文件导入。Agent 能向标准文件输入框和部分由按钮打开的文件控件传入文件。下载保存到系统下载目录下的 `Rant`，记录进度并支持取消。下载开始后只跟随同源重定向。DOM 快照不包含跨域 iframe 的内容，模拟操作可能受网页限制。Claude Code 自带的 Chrome 集成由会话权限设置单独控制。其余差异见 [Rant 功能对照](RANT.md#与-antumi-的功能差异)。
 
-### 旧版 Electron 实现
-
-本节其余内容记录旧版能力，供对照。
-
-聊天界面里的 Agent 可以用 Rant 托管的浏览器看页面：Rant 的 MCP 服务给每个聊天会话提供一组 `browser_*` 工具——`browser_navigate` 打开页面，`browser_snapshot` 读无障碍树快照（每个可交互元素带 ref），`browser_click` / `browser_type` / `browser_press` / `browser_hover` / `browser_scroll` / `browser_select` 按 ref 操作，`browser_wait` 等待，`browser_screenshot` 截图，`browser_console` 读控制台、失败的请求和最近网络记录（含 HTTP 4xx/5xx，可传 `requestId` 按需读取请求和响应详情），`browser_tabs` 管标签页，`browser_bookmarks` 在用户的收藏里找地址。截图会显示在对话的卡片里。
-
-- **运行位置**：浏览器就是 Rant 应用自带的 Chromium，标签页由桌面端主进程持有：关窗口、刷新界面都不影响它，退出应用才结束。应用没开时，Agent 的浏览器工具会提示先打开 Rant。不用下载任何东西。
-- **下载与上传**：主进程监听浏览器分区的 `will-download`，文件保存到系统下载目录下的 `Rant`，以独占创建预留重名后缀，避免覆盖已有文件。地址栏「下载」显示字节数与进度，可取消、打开文件或显示文件位置；没有标签页时仍能查看，最近 100 条已结束记录保留到应用退出，进行中的记录不裁剪。状态经宿主事件、core 通知送到正在看浏览器面板的客户端；`browser_downloads` 只返回当前会话发起的下载，可按标签页筛选。`browser_upload` 接受文件输入框或上传按钮的 ref 和 core 所在机器的绝对路径，最多 10 个普通文件、总计 20 MiB；core 校验并有界读取字节，发给宿主后由 Playwright 设置文件，支持点击按钮动态创建的文件选择器。上传遵守标签页归属、用户控制权和并发规则，只读模式不提供上传。文件内容通过宿主线路传递，桌面端不必访问 core 的本地路径；下载路径则在浏览器所在机器上。
-- **隔离与登录态**：所有标签页共用一份持久会话（Electron 的 `persist:antumi-browser` 分区），所以登录态在所有会话间共享；标签页按会话隔离，Agent 只看到自己会话的标签页，删除会话时关闭 Agent 创建的标签页，用户共享的标签页撤销共享后保留。
-- **User-Agent**：这个会话的 User-Agent 换成本机 Chrome 会发的样子（同样的平台，`Chrome/<主版本>.0.0.0`），去掉 Electron 默认带的应用名和 `Electron/…`（`user-agent.ts`）。否则 Google 登录会把它当作内嵌在应用里的浏览器而拒绝，用 Google 账号登录的网站就进不去。客户端提示（`Sec-CH-UA`）仍是 Chromium 自己的。
-- **站点确认**：`localhost`、`127.0.0.1`、`[::1]`、`*.localhost`、`*.test` 直接打开；其他站点在一个会话里第一次访问时，对话里弹出确认卡：允许一次、本会话允许、始终允许这个网站或拒绝。「本会话允许」只在内存里记这个会话和主机名；「始终允许」按完整的主机名记进 core 数据库的 `browser_sites` 表（`www.zhihu.com` 不含 `zhuanlan.zhihu.com`），所有会话都不再问，重启后仍有效，在 设置 → 集成 → 浏览器 里可以移除（`browser.sites` / `browser.forgetSite`，feature `browser-sites`）。它是确认卡 `choices` 里的 `allowAlways`，决定仍是 `allowForSession`，旧客户端只看到原来三个选项。门禁和会话的权限模式无关，全部放行也照样确认。25 秒没有回答时 Agent 会收到「等待用户确认」，你回答后它再试一次就能打开。门禁拦的是顶层导航（Agent 的打开、你在画面里点的链接、重定向都算），页面自己加载的资源不拦。你在标签页里点击或打字后的几秒内（`DRIVING_MS`），这个标签页归你，去哪儿都不用确认；你刚点的链接要新开窗口时，新开的标签页同样归你（桌面端 `user-input.ts` 看原标签页 2 秒内有没有你的点击，Agent 正在操作时不算），Agent 点开的、页面自己弹出的仍要确认。
-- **浏览器面板**：状态栏右下角的浏览器按钮（或 ⌘L，其他平台 Ctrl+L，同时把光标放进地址栏）打开右侧的浏览器面板，和终端面板一样可以拖宽、最大化。它列出所有会话的标签页（标签上带会话名），也能用「＋」开你自己的标签页：这种标签页不属于任何会话，Agent 看不到，打开什么站点也不会问你。Agent 用浏览器时，对话里出现一个浏览器示意窗（这一回合访问过的标签页、当前页的地址和「打开」），浏览器在后台跑，点标签或「打开」才展开面板并选中那个标签页；标签页关闭后示意窗保留最后一次成功操作的标题和地址，「打开」改为不可点击的「已关闭」，关闭的标签仍可在卡片内切换回看；当前聊天订阅自身标签列表，其他回合或浏览器面板中的关闭操作也会同步到历史卡片（工具结果的格式见 `describeClosedTab`）；在 设置 → 集成 → 浏览器 里可以改成 Agent 第一次用浏览器时自动打开。
-- **独立窗口**：浏览器、文件、Git、终端可从面板标题栏拆成各自的系统窗口，并放回主窗口。Git 的项目和工作区随窗口交接，主窗口的会话切换不会覆盖独立窗口的项目；从 Git 窗口进入任务、会话、冲突终端或交给 Agent 排查时，面板带着目标返回主窗口。主进程 `PanelWindows` 只持有窗口和待接收的交接消息；文件编辑器在取快照时读取仍挂载的编辑内容，包含多项目目录、文件标签和草稿。主窗口注册监听后主动领取消息，处理完成才确认；主进程在应用存续期间保留未确认的消息，主窗口关闭或重载不丢弃。放回面板或向聊天发送内容时，主窗口不存在则重建；macOS 单纯关闭独立窗口不重开主窗口，Windows/Linux 关闭最后的文件窗口时先重建主窗口，避免应用退出而丢掉文件交接。聊天输入及浏览器截图、选区、诊断的目标选择统一由主窗口处理，待 core 数据就绪后加入草稿并回传是否成功。独立窗口显示自己的错误和授权弹窗。浏览器原生视图只挂在当前宿主窗口，原窗口迟到的卸载通知不能移除新窗口的页面；关闭面板不关浏览器标签或 daemon 的终端会话。
-- **页面**：面板里直接显示选中的标签页本身，铺满面板，和普通浏览器一样可以点击、输入（Esc 回到应用，Shift+Esc 把 Esc 发给页面）、改地址、后退刷新，也能关标签页、截图存成图片。地址栏右侧可以把页面固定成手机、平板等尺寸，固定尺寸的页面在面板里等比居中显示；Agent 调用 `browser_navigate` 或 `browser_tabs new` 时也可以传 `viewport`，之后一直保持到再改。你操作时标签页标为「你在操作」，Agent 对它的调用会被拒绝并被告知等待，5 秒没动作或点「交还给 Agent」后恢复。
-- **引用到会话**：地址栏的「发送到会话」可以引用选中文字、选取元素（文字、选择器、HTML、计算样式及局部截图）、截取整个可见页面或框选区域。选取时暂停 Agent 操作，Esc 或「取消」退出。内容和图片追加到当前会话草稿，保留已有输入，不自动发送；没有当前会话时打开新会话草稿。图片走 core 的附件存储，页面脚本不接触 Electron 或文件系统。
-- **共享页面**：自己打开的标签页可以通过「共享给 Agent」授权给一个指定会话。用户原始所有权保留，Agent 仅能看到本会话获得授权的标签页；共享当前站点不放宽其他标签页或其他站点的导航权限。停止共享不关闭、不刷新页面；会话删除时共享页回到用户名下，Agent 创建的页面仍关闭。修改共享要等正在执行的 Agent 操作完成。
-- **诊断**：地址栏的「开发者工具」提供控制台与网络面板，最近 100 条请求记录方法、状态、耗时和传输错误，详情按需读取；请求正文最多 8 KiB、响应正文最多 16 KiB，跳过二进制和已知超过 128 KiB 的响应。常见密钥字段在请求头、响应头、JSON 和表单正文中隐藏；发送到会话前可在草稿中查看。原生 DevTools 使用独立窗口；Electron 调试连接会被其占用，因此打开前暂停 Agent 并断开 Playwright，关闭后重新建立每页 CDP 代理与导航权限拦截，保持原标签页、登录态和页面输入。原生 DevTools 打开期间的请求与控制台输出以其自身面板为准。
-- **升级**：早期版本下载到 `~/.antumi/browser/` 的 Chromium 和 profile，在新版 core 第一次启动时自动删除；网站需要重新登录。
-- **收藏**：地址栏的星标收藏或取消收藏当前页，旁边的收藏按钮列出全部收藏，可搜索；点一条在当前标签页打开，按住 ⌘（Windows 上 Ctrl）在新标签页打开。收藏存在 core 的 `bookmarks` 表，一个地址只存一条，最多 5000 条，变动经 `bookmarks.changed` 同步到所有窗口。只收 http(s) 网址，书签小程序（`javascript:`）和 `chrome://` 之类的页面导入时跳过。
-- **浏览历史**：内置浏览器打开过的 http(s) 页面记进 core 的 `browser_history` 表，按「地址 + 谁打开的」各存一条（`opened_by` 存对话 id，用户自己的为空串），记最近一次访问的时间、标题和访问次数。每次跳转按动作判断来源：Agent 的调用进行中（标签页事件里的 `agentActing`）或刚结束 3 秒内（重定向、页面脚本自己的跳转）算该对话的 Agent；否则用户在操作（`userDriving`）算用户；都不是就归标签页的主人，借给对话的标签页仍算用户的。超过 90 天的、超出 10000 条的最旧的在记新页面时删掉。客户端用 `browserHistory.search` 按词查（标题和网址都匹配，多个词要同时出现），默认只查用户自己的，`agents: true` 连 Agent 打开的一起查；`order` 按最近访问（默认）或访问次数排。`browserHistory.changed` 只通知有变动，显示历史的地方自己重新查。没有标签页时浏览器面板以卡片列出「常去页面」（按访问次数排，前 12 个），可搜索、删除单条、清除全部，Agent 打开的条目标出所属对话。卡片上的网站图标由渲染进程直接取站点的 `/favicon.ico`，取不到时画首字母，颜色按域名从 `--graph-*` 里取，IP 这类没有字母的地址画地球。「含 Agent 打开的」开关存在桌面端偏好里，常去页面和地址栏补全共用；地址栏补全按最近访问排。地址栏输入时下拉给出匹配的页面，上下键选、回车打开，Esc 收起。通过 `browser-history` 能力判断支持。
-- **导入收藏**：收藏菜单里的「从其他浏览器导入」由桌面端主进程读文件（`bookmark-import.ts`），渲染进程分批（每批 500 条）交给 core 的 `bookmarks.import`，已有的地址跳过。Chromium 系浏览器（Chrome、Edge、Brave、Arc（仅 macOS）、Vivaldi、Chromium）直接读各 profile 的 `Bookmarks` 文件，profile 名取自 `Local State`，所在文件夹记成「书签栏 / 工作」这样的路径。Safari、Firefox 的收藏库要额外权限或被浏览器锁着，所以走它们导出的 HTML 收藏文件（Netscape 格式，各浏览器都能导出）。只读收藏，不碰 cookie 和密码。
-- **新标签页**：用户点「新建标签页」时，桌面端主进程通过系统 URL 处理程序识别默认浏览器，`browser-homepage.ts` 只读该浏览器的主页设置。Chromium 系读取 `Local State` 的最近使用 profile 及其 `Preferences` / `Secure Preferences`，优先取网页新标签页地址、其次自定义主页；使用内置新标签页时取搜索服务的网页地址，Chrome / Chromium、Edge、Brave 的默认回退分别为 Google、Bing、Brave Search。Firefox 读取默认 profile 的 `prefs.js` 主页（多个地址只取第一个），Safari 读取 macOS 的主页配置。浏览器专用页面和扩展不迁移，未知浏览器、配置不可读时保留空白页；启动页列表、已有标签页、cookie 和密码不读取。地址通过桌面桥交给现有 `browser.newTab`，不改变 Agent 或带指定地址的新标签页，也不改变 core 的站点权限规则。
-- **Agent 查收藏**：`browser_bookmarks` 按关键词在收藏里找地址（标题、网址、文件夹都匹配，多个词要同时出现），用户说「去后台看看」却没给地址时用。它是只读工具，和浏览器工具一起提供，只读工作区和群聊成员也有。
-- **Codex**：Codex 对 Rant 的 MCP 工具不弹自己的确认，所以站点确认是它唯一的闸；Claude Code 对打开页面和点击、输入会弹它自己的确认，只读的快照、截图、滚动、等待、控制台、标签页列表和查收藏已放行。
-
 ## 6. 终端与端口
 
 ### 终端面板
@@ -821,9 +796,9 @@ Rant 按当前架构下载 DMG，校验摘要、应用版本、包标识和签�
 
 core 是 Node 进程，Node 的 `fetch` 不读系统代理：VPN 以系统代理方式工作时，浏览器和 App 更新（Chromium 网络栈）能连上 GitHub，core 直连却超时。所以 core 启动时装一个全局 undici dispatcher（`system-proxy.ts`）：有 `HTTPS_PROXY`/`HTTP_PROXY`（含 `NO_PROXY`）就用它们，否则 Windows 读注册表里的 Internet Settings（`ProxyEnable`、`ProxyServer`、`ProxyOverride`），macOS 读 `scutil --proxy`；每 30 秒重读一次，开关 VPN 不用重启。回环地址和系统列出的例外直连，只有 SOCKS 或 PAC 脚本的设置不支持，按直连处理。这只影响 core 自己的请求（插件、宠物、版本查询、服务商、MCP over HTTP 等），不改 Agent 的环境变量。请求失败时（`network-failure.ts`）不再只报 Node 的「fetch failed」，而是说出地址、是否经代理、原因（超时、被中断、证书校验失败等）和可以试什么；宠物下载失败时设置页把这句原样显示出来。插件和宠物解压到临时目录后改名到位，Windows 上杀毒软件扫描刚写入的文件时会让改名短暂报 EPERM/EBUSY，所以那里最多重试 10 秒（`patient-rename.ts`），别的平台不重试。
 
-主进程的 `AppUpdater`（`desktop/src/main/app-update.ts`）在启动 10 秒后、之后每 6 小时，向 GitHub 的 Releases 接口要最近 20 个版本，挑出比当前高的最新正式版（用户在 设置 → 更新 打开「接收测试版」时也算预发布），把结果推给窗口：状态栏出现「新版本」，设置里显示状态、手动检查和跳过。跳过的版本和测试版开关存在 userData 的 `update.json`。只有打包的 App 会去查；`ANTUMI_UPDATE_API` 可以把它指向一个模仿 GitHub 接口的本地服务，用来手动试一次更新。不登录的接口每个出口 IP 每小时只有 60 次，多人共用的 VPN 很快用完，返回 403 或 429；这时改读 `github.com/<仓库>/releases.atom`（不计入这个额度），按标签挑版本（带 `-` 的算预发布），再从该版本的 `SHA256SUMS` 得到安装包和摘要，照常校验。早于这个文件的版本，或拿不到它时，只给发布页，不运行没校验过的安装包。走订阅时没有更新说明。Chromium 的网络错误（`net::ERR_…`）在界面上统一说成连不上 GitHub。
+桌面壳的 `AppUpdater`（`desktop/src/host/app-update.ts`）在启动 10 秒后、之后每 6 小时，向 GitHub 的 Releases 接口要最近 20 个版本，挑出比当前高的最新正式版（用户在 设置 → 更新 打开「接收测试版」时也算预发布），把结果推给窗口：状态栏出现「新版本」，设置里显示状态、手动检查和跳过。跳过的版本和测试版开关存在 userData 的 `update.json`。只有打包的 App 会去查；`ANTUMI_UPDATE_API` 可以把它指向一个模仿 GitHub 接口的本地服务，用来手动试一次更新。不登录的接口每个出口 IP 每小时只有 60 次，多人共用的 VPN 很快用完，返回 403 或 429；这时改读 `github.com/<仓库>/releases.atom`（不计入这个额度），按标签挑版本（带 `-` 的算预发布），再从该版本的 `SHA256SUMS` 得到安装包和摘要，照常校验。早于这个文件的版本，或拿不到它时，只给发布页，不运行没校验过的安装包。走订阅时没有更新说明。网络错误在界面上统一说成连不上 GitHub。
 
-macOS 上没有 Developer ID，Squirrel 式的自动更新用不了（它要求新旧版本同一张证书），所以 App 自己换自己（`app-bundle-swap.ts`）：用 Chromium 的网络栈（走系统代理）下载 dmg，按 Release 资产的大小和 `sha256` digest 校验，挂载后确认 `CFBundleIdentifier` 和版本号对得上，`ditto` 到 App 旁边的 `.Rant-update.app`，去掉隔离属性并 `codesign --verify`，再两次 `rename` 把旧版挪成 `.Rant-previous-<时间>.app`、新版放到原位（第二步失败会把旧版挪回去），然后重启。新版本启动后把这些留下的副本移到废纸篓。下载由 App 自己写入，不带隔离属性，所以新版本和旧版本一样直接打开。daemon 和 core 不随 App 退出，正在跑的 Agent 不受影响，新版启动时按 `backend.ts` 的规则接管 core。旧 daemon 还从改了名、进了废纸篓的旧版里跑，macOS 会以「.Rant-previous-…」的名义再要文件夹权限；它启动时若还有 Agent 或终端在跑，App 开着期间每 5 分钟再请它 `retire` 一次，等它什么都不跑时退出，由新版重新拉起，core 自己重连。从 dmg 里直接运行、被 Gatekeeper 搬到 AppTranslocation、或所在文件夹不可写时不能换，界面改为给出安装包下载链接和手动步骤。
+macOS 上没有 Developer ID，Squirrel 式的自动更新用不了（它要求新旧版本同一张证书），所以 App 自己换自己（`app-bundle-swap.ts`）：用 Node 的 `fetch`（走系统代理）下载 dmg，按 Release 资产的大小和 `sha256` digest 校验，挂载后确认 `CFBundleIdentifier` 和版本号对得上，`ditto` 到 App 旁边的 `.Rant-update.app`，去掉隔离属性并 `codesign --verify`，再两次 `rename` 把旧版挪成 `.Rant-previous-<时间>.app`、新版放到原位（第二步失败会把旧版挪回去），然后重启。新版本启动后把这些留下的副本移到废纸篓。下载由 App 自己写入，不带隔离属性，所以新版本和旧版本一样直接打开。daemon 和 core 不随 App 退出，正在跑的 Agent 不受影响，新版启动时按 `backend.ts` 的规则接管 core。旧 daemon 还从改了名、进了废纸篓的旧版里跑，macOS 会以「.Rant-previous-…」的名义再要文件夹权限；它启动时若还有 Agent 或终端在跑，App 开着期间每 5 分钟再请它 `retire` 一次，等它什么都不跑时退出，由新版重新拉起，core 自己重连。从 dmg 里直接运行、被 Gatekeeper 搬到 AppTranslocation、或所在文件夹不可写时不能换，界面改为给出安装包下载链接和手动步骤。
 
 Windows 不让覆盖正在运行的 exe，而 daemon 和 core 就是安装目录里的 `Rant.exe`（`ELECTRON_RUN_AS_NODE`），NSIS 安装程序还会 `taskkill` 掉当前用户所有的 `Rant.exe`。所以安装前，界面先请 core 立刻收掉空闲待命的聊天 Agent（`conversations.releaseIdle`，和空闲 30 分钟后收掉一样，下一条消息在同一会话上接上；回合中、等用户回答、后台还有命令或子 Agent 的不算空闲），再请 daemon 退出（`retire`），然后让 core 退出（`stopBackendForInstall`）。daemon 只在没有活着的会话时同意，同意后立即拒绝新的启动（`daemon-retiring`），不会在回答和退出之间起新进程；不同意时返回仍活着的会话，界面按终端标签和会话列出来，可以打开，终端标签可以直接关掉，认不出的写成 Agent 的临时进程或无法识别的进程。开着的终端标签即使没在跑命令也算活着：shell 内部也能跑工作（如 PowerShell 的 cmdlet、线程任务），进程树证明不了它空闲，所以由用户关，不自动结束。有东西在跑就不装，下载好的安装包留着，重试不再下载。daemon 和 core 都要看到进程确实退出（daemon 的 pid 来自 `info`，用 `process.kill(pid, 0)` 得到 ESRCH 为准）才运行安装程序；连接超时之类说明不了什么，算作没停，报「后台没有按时退出」，并把已停掉的部分重新拉起。之后用 `/S --updated --force-run` 静默运行安装程序：装进注册表里记下的原安装位置，跳过向导，装完启动新版本。只有 NSIS 装的 App（旁边有 `Uninstall Rant.exe`）才这样更新，别的情况给下载链接。
 

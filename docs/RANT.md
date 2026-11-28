@@ -6,7 +6,7 @@ Rant 用 Tauri 承载 React 界面，后台沿用 Antumi 的 Node.js core、daem
 
 | 层 | 第一阶段实现 |
 | --- | --- |
-| React → 桌面壳 | Tauri 注入 `window.antumi`，提供端点读取、版本、主题、选目录、打开文件和在 Finder 显示。React 资源在 `packages/desktop/src/renderer`，构建时单独用 Vite 打包，不生成 Electron 主进程或 preload。 |
+| React → 桌面壳 | Tauri 注入 `window.antumi`，提供端点读取、版本、主题、选目录、打开文件和在 Finder 显示。React 资源在 `packages/desktop/src/renderer`，构建时单独用 Vite 打包；Electron 主进程和 preload 已移除。 |
 | React → core | 通过 `@antumi/protocol` 从 `ANTUMI_HOME/core.json` 获取端口和 token，以 `system.hello` 握手，走 `127.0.0.1` 上的 JSON-RPC 2.0 WebSocket。 |
 | core → daemon | 通过 Unix socket 上的 NDJSON 通信。daemon 管理 Agent 管道和 node-pty 终端。 |
 | 后端启动 | Tauri 用应用内的 Node 启动 Antumi core 和 daemon。默认使用 `~/.rant`；初次迁移时，在 Antumi 后台停止后以 SQLite 一致快照复制 `~/.antumi`，保留原目录。`ANTUMI_HOME` 可指定临时开发目录。 |
@@ -24,9 +24,11 @@ Rant 用 Tauri 承载 React 界面，后台沿用 Antumi 的 Node.js core、daem
 
 ### 跟进上游
 
-Rant 以 `e61f3126` 为基准，core 的 `rpc/`、`bootstrap/` 拆分与上游的 `rpc-handlers.ts`、`main.ts` 结构不同。跟进上游时先 fetch `upstream/main`，在 Rant 分支上 rebase 或合并，再重放本地改动；不要把 Rant 的提交推回上游。协议版本、daemon 线路和 `pnpm-lock.yaml` 以本仓库为准。
+Rant 以 `e61f3126` 为基准，core 的 `rpc/`、`bootstrap/` 拆分与上游的 `rpc-handlers.ts`、`main.ts` 结构不同。Rant 的工作分支是 `rant`；`main` 跟随 `upstream/main`，`upstream` 指向本机 Antumi 仓库，push 已禁用。新的 Rant remote 建好后用 `git remote add origin <地址>`，再把 `rant` 推上去。
 
-`packages/desktop/src/main` 里的 Electron 入口是遗留代码，但其中的浏览器宿主、更新、SSH 和登录 PATH 模块仍被 Tauri 壳引用。直接删除会断开 Tauri 构建；先把这些共享模块移到独立位置，再清理 Electron 专属入口。
+跟进上游时先 fetch `upstream/main`，在 `rant` 分支上 rebase 或合并，再重放本地改动；不要把 Rant 的提交推回上游。协议版本、daemon 线路和 `pnpm-lock.yaml` 以本仓库为准。
+
+Electron 主进程和 preload 已删除。Tauri 壳的 Node 侧辅助模块（浏览器宿主、更新、SSH、登录 PATH 和 Linux/WSL 后台）在 `packages/desktop/src/host/`。
 
 ### 尚未达到 Antumi 的功能范围
 
@@ -96,7 +98,7 @@ DMG 路径以当前版本为例：
 
 2026 年 11 月 28 日，macOS 专用构建通过类型检查、60 项相关测试、内置浏览器和应用更新烟测。Apple 芯片版已替换 `/Applications/Rant.app`，从 `~/.rant` 读取到 42 个会话，内置浏览器已就绪。
 
-同日的完整验证：`pnpm typecheck` 通过；全量测试 5042 通过、15 跳过；`bash packages/desktop-tauri/build.sh build` 完成 release 编译；`build.sh package` 生成 `Rant.app`（180.56 MiB）和 `Rant_0.22.1-beta.3_aarch64.dmg`（58.96 MiB）。安装包使用 ad-hoc 签名，未公证。
+同日的完整验证：`pnpm typecheck` 通过；全量测试 4911 通过、15 跳过（Electron 专属测试随实现删除）；`bash packages/desktop-tauri/build.sh build` 完成 release 编译；`build.sh package` 生成 `Rant.app`（180.56 MiB）和 `Rant_0.22.1-beta.3_aarch64.dmg`（58.96 MiB）。安装包使用 ad-hoc 签名，未公证。
 
 安全审查（同日的聚焦检查）：`antumi-preview://` 的授权目录、符号链接和 MIME 限制；更新包的 SHA-256、包标识和代码签名校验；面板窗口与主窗口的命令白名单；浏览器 Cookie、下载文件名和插件页面沙箱；后台启动环境与 SSH 参数。未发现可确认的可利用问题。剩余风险在发布链路：ad-hoc 签名不能证明发布者，安装包尚未公证；插件页面仍按第三方代码对待，macOS 上 Tauri 只向主框架注入 IPC，插件 iframe 拿不到命令。
 
@@ -106,7 +108,7 @@ DMG 路径以当前版本为例：
 
 2026 年 11 月 27 日曾从同一源码分别构建 Electron 和 Tauri；Tauri 的隔离测试 home 成功连接 core 和 daemon，`usage.scan` 返回 0 个文件，`usage.history` 返回 7 天。两份当时打包的 `core.mjs` SHA-256 相同：`91042d0a6386b9365245a821bc68b0a35ccad9f992f3e62d56d18e55bd8d8498`。该对比为历史记录，当前构建只保留 Tauri。
 
-类型检查通过。2026 年 11 月 28 日全量测试为 5042 通过、15 跳过、0 失败；`environment-check.test.ts` 现在把用户主目录隔离到临时目录，本机安装的 `agy-cli` 不再影响结果。
+类型检查通过。2026 年 11 月 28 日全量测试为 4911 通过、15 跳过、0 失败；`environment-check.test.ts` 现在把用户主目录隔离到临时目录，本机安装的 `agy-cli` 不再影响结果。
 
 更名后在本机成功构建 `Rant.app` 和 DMG。Rant Smoke 在隔离目录完成真实 Codex 会话，验证了单次命令审批、三次流式界面变化和重开恢复。验收记录位于 `work/tauri/runs/tauri-K0pU3k/result.json`。
 

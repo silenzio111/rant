@@ -78,7 +78,7 @@ export const myDialect: AcpDialect = {
 
 - 启动命令是 argv 数组，永远不经过 shell。
 - 不要在 adapter 以外写 `agent === '<id>'`。需要不同的行为时，在 descriptor 里加字段或在 adapter 里加 hook，其余代码只问它们。
-- core 里不能引入 Electron 或原生模块。区分平台时写明确的判断（如 Windows 上的 `.cmd` 垫片）。
+- core 里不能引入桌面壳或原生模块。区分平台时写明确的判断（如 Windows 上的 `.cmd` 垫片）。
 
 ## 第 3 步：图标
 

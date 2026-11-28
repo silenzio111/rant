@@ -44,7 +44,7 @@ for (const [name, entry] of [
   ...forLinuxBackend,
   ...(forTauri ? [
     ['rant-start', 'packages/desktop-tauri/start-backend.ts'],
-    ['remote-backend', 'packages/desktop/src/main/ssh/tauri-backend.ts'],
+    ['remote-backend', 'packages/desktop/src/host/ssh/tauri-backend.ts'],
     ['browser-host', 'packages/desktop-tauri/browser-host.ts'],
     ['browser-preferences', 'packages/desktop-tauri/browser-preferences.ts'],
     ['desktop-update', 'packages/desktop-tauri/desktop-update.ts']

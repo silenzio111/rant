@@ -6,9 +6,9 @@ import { createInterface } from 'node:readline'
 import { promisify } from 'node:util'
 import { BROWSER_HOST_DECISION_WAIT_MS, BrowserConsole, BrowserDownload, BrowserPageContext, MAX_BROWSER_UPLOAD_BYTES, browserHostOf, isLocalHost, normalizeBrowserUrl, type BrowserNavigateTo } from '../protocol/src'
 import { BROWSER_HOST_PROTOCOL_VERSION, BrowserHostEndpoint, writePrivateJson, type BrowserHostParsedParams, type HostTab } from '../protocol/src/node'
-import { captureBrowserPage } from '../desktop/src/main/browser/browser-capture-page.js'
-import { HostError } from '../desktop/src/main/browser/host-error'
-import { startHostServer, type HostServer } from '../desktop/src/main/browser/host-server'
+import { captureBrowserPage } from '../desktop/src/host/browser/browser-capture-page.js'
+import { HostError } from '../desktop/src/host/browser/host-error'
+import { startHostServer, type HostServer } from '../desktop/src/host/browser/host-server'
 import { useSystemProxy } from '../core/src/system-proxy'
 
 type NativeRequest = { resolve(value: unknown): void; reject(error: Error): void; timer: NodeJS.Timeout }

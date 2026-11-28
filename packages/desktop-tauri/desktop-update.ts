@@ -1,7 +1,7 @@
 import { createInterface } from 'node:readline'
 import { dirname, isAbsolute, join } from 'node:path'
-import { AppUpdater } from '../desktop/src/main/app-update'
-import { bundleOf, stageFromDmg, swapBlocked, swapInto } from '../desktop/src/main/app-bundle-swap'
+import { AppUpdater } from '../desktop/src/host/app-update'
+import { bundleOf, stageFromDmg, swapBlocked, swapInto } from '../desktop/src/host/app-bundle-swap'
 import { UpdateAction } from '../desktop/src/shared/app-update'
 import { useSystemProxy } from '../core/src/system-proxy'
 

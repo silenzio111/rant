@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { PROTOCOL_VERSION } from '../protocol/src'
 import { backendToStart, daemonPresence, daemonToStart, runningCore } from '../protocol/src/node'
 import { setTimeout } from 'node:timers/promises'
-import { loginShellPath } from '../desktop/src/main/login-shell-path'
+import { loginShellPath } from '../desktop/src/host/login-shell-path'
 import { prepareHome } from './src/home-migration'
 import desktop from '../desktop/package.json' with { type: 'json' }
 

@@ -3,7 +3,7 @@
 // unless pointed at a server it may install a backend on:
 //
 //   ANTUMI_SSH_SMOKE=<destination> ANTUMI_SSH_SMOKE_BACKEND=<pack-linux-backend's output folder> \
-//   [ANTUMI_SSH_SMOKE_CONFIG=<ssh config file>] pnpm vitest run packages/desktop/src/main/ssh/ssh-smoke.test.ts
+//   [ANTUMI_SSH_SMOKE_CONFIG=<ssh config file>] pnpm vitest run packages/desktop/src/host/ssh/ssh-smoke.test.ts
 //
 // The config file stands in for ~/.ssh/config, to reach a throwaway server (docs/REMOTE.md 验证).
 import { mkdtempSync, readFileSync } from 'node:fs'

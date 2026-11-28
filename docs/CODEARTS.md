@@ -6,7 +6,7 @@ Rant 接入华为云码道（CodeArts）代码智能体的 CLI：经 Rant 自带
 
 CLI 里带着 OpenCode 1 的 ACP 服务（启动脚本也专门处理 `codearts acp`），但这个版本的 CLI 把 `acp` 放在不支持的命令名单里，运行就报「The 'acp' command is not supported」。`codearts serve` 是它的 TUI 自己用的服务，官方文档列出，接口就是 OpenCode 的 REST 加事件流（`codearts generate` 能导出完整 OpenAPI）。
 
-所以 Rant 带一个桥（`core/src/codearts-bridge-main.ts`，打包后是 `codearts-bridge.mjs`，和 MCP 服务一样由 Electron 自带的 Node 运行）：
+所以 Rant 带一个桥（`core/src/codearts-bridge-main.ts`，打包后是 `codearts-bridge.mjs`，和 MCP 服务一样由应用自带的 Node 运行）：
 
 - 每个会话进程启动一个只属于它的 `codearts serve`：只监听 127.0.0.1，端口由桥自己挑（不用它默认的 4096，那也是 OpenCode 的端口），用户名和随机密码只有桥知道。
 - 桥在标准输入输出上说 ACP，另一侧调用服务的接口：建会话、`prompt_async` 发消息、订阅 `/global/event` 事件流、回复权限请求、中止、分叉、读历史。消息发出后不占着请求等结果：事件流报告会话空闲后再读这一轮的回答，长回合不会撞上 HTTP 超时。

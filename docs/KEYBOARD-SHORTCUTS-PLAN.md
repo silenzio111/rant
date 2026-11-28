@@ -57,7 +57,7 @@
 
 代码中还存在一个确定的不一致：renderer 用物理 `Ctrl+Shift+反引号` 切换浏览器；浏览器 host 先检查平台主修饰键，因此 macOS 页面内实际检查的是 `⌘+Shift+反引号`。同一功能会因焦点位置而使用不同键位，应在统一注册表时修正。
 
-现有入口见 [App.tsx](../packages/desktop/src/renderer/src/App.tsx)、[ChatComposer.tsx](../packages/desktop/src/renderer/src/components/ChatComposer.tsx)、[chat-send-ways.ts](../packages/desktop/src/renderer/src/chat-send-ways.ts)、[ChatFind.tsx](../packages/desktop/src/renderer/src/components/ChatFind.tsx)、[browser-host.ts](../packages/desktop/src/main/browser/browser-host.ts)。
+现有入口见 [App.tsx](../packages/desktop/src/renderer/src/App.tsx)、[ChatComposer.tsx](../packages/desktop/src/renderer/src/components/ChatComposer.tsx)、[chat-send-ways.ts](../packages/desktop/src/renderer/src/chat-send-ways.ts)、[ChatFind.tsx](../packages/desktop/src/renderer/src/components/ChatFind.tsx)、[host-server.ts](../packages/desktop/src/host/browser/host-server.ts)。
 
 ## 默认键位
 
@@ -196,7 +196,7 @@ P2 可考虑每个动作多个绑定、导入导出、终端透传偏好和两�
 
 快捷键是 desktop 客户端偏好，沿用 [preferences.ts](../packages/desktop/src/renderer/src/preferences.ts) 的本机存储边界，不放进 core 的任务或会话数据。
 
-- 在 `desktop/src/shared` 定义稳定动作 ID、平台默认绑定、显示名、作用域、重复策略和嵌入内容保留标记。规范化和匹配为无 Electron / DOM 依赖的纯逻辑，供 main 与 renderer 共用。
+- 在 `desktop/src/shared` 定义稳定动作 ID、平台默认绑定、显示名、作用域、重复策略和嵌入内容保留标记。规范化和匹配为无桌面壳 / DOM 依赖的纯逻辑，供 main 与 renderer 共用。
 - renderer 维护当前上下文、判断动作可用性并调用已有 store 操作；例如沿用配置开新会话复用 `newConversationFrom`，待处理复用 `actionableItems`。任务状态转换继续走既有规则。
 - main 的浏览器 host 仅识别保留组合、阻止传给网页并把动作 ID 转发至所属窗口；不执行任务、git、会话或 Agent 逻辑。
 - 自定义绑定通过 desktop IPC 同步到所属窗口的 host。以动作 ID 传递，不传入待执行代码。无需为本机按键偏好新增 core RPC；若实施时确需新 RPC，按仓库要求先定义协议。

@@ -17,7 +17,7 @@ Windows                                   WSL 发行版
                                           └──────────────────────────────┘
 ```
 
-这条路现成可走，因为进程边界本来就是这样划的：core 不依赖 Electron，桌面端只是客户端，原生模块只在 daemon 里。`mcpCommand` 用 `process.execPath` 加 `ANTUMI_MCP_JS` 启动 MCP 服务（`core/src/mcp-command.ts`），换成 Linux 的 Node 不用改。
+这条路现成可走，因为进程边界本来就是这样划的：core 不依赖桌面壳，桌面端只是客户端，原生模块只在 daemon 里。`mcpCommand` 用 `process.execPath` 加 `ANTUMI_MCP_JS` 启动 MCP 服务（`core/src/mcp-command.ts`），换成 Linux 的 Node 不用改。
 
 ### 为什么不是「后端留在 Windows，每条命令经 `wsl.exe` 转进去」
 
@@ -37,11 +37,11 @@ Windows                                   WSL 发行版
 - 一定要在容器里真编一次：pnpm 默认把编好的 node-pty 存进 store，store 又随 CI 缓存在各任务间共用，`verify`（`ubuntu-latest`）编的那份曾被原样打进 0.21.8，要 glibc 2.42，Ubuntu 24.04 都加载不了。所以 `pnpm-workspace.yaml` 关了 `sideEffectsCache`，Linux 的任务装完再 `pnpm rebuild node-pty`。`bundle-backend.mjs` 对远程后端检查 GLIBC 不超过 2.31、GLIBCXX 不超过 3.4.28、CXXABI 不超过 1.3.12，并实际加载绑定；Linux 桌面包保留 glibc 2.35 的检查。
 - 打包后运行 `smoke-linux-backend.mjs <backend-linux-arch.tar.gz>`：校验归档的 sha256，解压到临时主目录下的 `.antumi/backend/<版本>-<哈希>/`（和真实安装同一个位置），用 Node 24 检查 PTY 读写和窗口大小，再启动 daemon/core、调用 `system.hello`。任务和会话用临时的 `ANTUMI_HOME`，结束后清理。两种架构在 Ubuntu 20.04 上各验证一次，Linux 桌面构建还用同一份 x64 归档在 Ubuntu 24.04 上验证。
 - 只有 x64。ARM 的 Windows 上发行版是 arm64，预检时报不支持。
-- 不带 Node。后端是按 Electron 自带的 Node 24 写和测的，22 上 core 一启动就缺 `node:zlib` 的 zstd，Ubuntu 24.04 用 apt 装到的是 18，不够：发行版里有 24 以上的就用它，没有就装一份固定版本的官方 Node（`linux-backend/managed-node.ts`，见 REMOTE.md）。
+- 不带 Node。后端是按应用自带的 Node 24 写和测的，22 上 core 一启动就缺 `node:zlib` 的 zstd，Ubuntu 24.04 用 apt 装到的是 18，不够：发行版里有 24 以上的就用它，没有就装一份固定版本的官方 Node（`linux-backend/managed-node.ts`，见 REMOTE.md）。
 
 ### 安装和启动
 
-应用启动时由 `desktop/src/main/app-backend.ts` 看「后端位置」：选了发行版就走下面这几步（`wsl/wsl-backend.ts` 的 `ensureWslBackend`），哪一步不成就说清缺什么、怎么补，并退回本机后端。
+应用启动时由 `desktop/src/host/app-backend.ts` 看「后端位置」：选了发行版就走下面这几步（`wsl/wsl-backend.ts` 的 `ensureWslBackend`），哪一步不成就说清缺什么、怎么补，并退回本机后端。
 
 1. **预检**：发行版存在、是 WSL 2、x64，找登录 shell 的 PATH 上 24 以上的 Node，没有就装一份。登录 shell 的 PATH 只取这一次，后面每次启动都显式带上。
 2. **安装**：`~/.antumi/backend/<版本>-<包的哈希前 12 位>/` 里没有就绪标记时，把后端包经标准输入送进发行版，校验 sha256，解开，最后才改成这个名字。同一版本重新打的包哈希不同，所以也会装。
@@ -67,7 +67,7 @@ core 仍然只绑 `127.0.0.1`。令牌都经标准输入给转发程序，不进
 
 ### 路径
 
-core 只认 Linux 路径，界面按路径本身的样子处理，不看自己在哪个系统上。转换只发生在桌面端主进程碰到本机文件的地方（`desktop/src/main/index.ts`，规则在 `wsl/wsl-paths.ts`）：
+core 只认 Linux 路径，界面按路径本身的样子处理，不看自己在哪个系统上。转换只发生在桌面端主进程碰到本机文件的地方（规则在 `wsl/wsl-paths.ts`，由桌面壳的路径命令调用）：
 
 - 选目录、选插件：对话框开在 `\\wsl.localhost\<发行版>\home\<用户>`，选中的路径转成 Linux 路径再交给 core；选了发行版够不着的地方（别的发行版、网络共享）就直说。
 - 在文件管理器里显示、打开、「用…打开」、文件预览：Linux 路径转成 `\\wsl.localhost\<发行版>\...` 再交给系统，`/mnt/c/x` 转回 `C:\x`。

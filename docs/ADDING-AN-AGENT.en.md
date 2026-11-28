@@ -78,7 +78,7 @@ Rules you must follow:
 
 - The start command is an argv array and never goes through a shell.
 - Never write `agent === '<id>'` outside its adapter. When it needs different behaviour, add a descriptor field or an adapter hook, and let the rest of the code ask those.
-- No Electron or native modules in core. Keep platform checks explicit (such as `.cmd` shims on Windows).
+- No desktop-shell or native modules in core. Keep platform checks explicit (such as `.cmd` shims on Windows).
 
 ## Step 3: icons
 

@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "src/main", "src/preload", "../desktop-tauri/browser-host.ts", "../desktop-tauri/desktop-update.ts"]
+  "include": ["vite.config.ts", "src/host", "../desktop-tauri/browser-host.ts", "../desktop-tauri/desktop-update.ts"]
 }

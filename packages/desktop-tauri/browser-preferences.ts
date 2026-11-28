@@ -1,6 +1,6 @@
 import { homedir } from 'node:os'
-import { findBookmarkSources, readBookmarkSource, readExportedBookmarks } from '../desktop/src/main/browser/bookmark-import'
-import { defaultBrowserHomepage } from '../desktop/src/main/browser/browser-homepage'
+import { findBookmarkSources, readBookmarkSource, readExportedBookmarks } from '../desktop/src/host/browser/bookmark-import'
+import { defaultBrowserHomepage } from '../desktop/src/host/browser/browser-homepage'
 
 const places = { platform: process.platform, home: homedir(), env: process.env }
 const [action, input] = process.argv.slice(2)

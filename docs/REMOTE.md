@@ -21,7 +21,7 @@ core 和 daemon 在服务器上以那台机器的用户运行，桌面端是它�
 
 WSL 已经把这条路走通了（[WSL.md](WSL.md)）：后端包、安装、替换旧 daemon、等 core 应答、经一个子进程的标准输入输出转发两个方向的连接。远程服务器复用这一切，只换掉「怎么在那台 Linux 上跑一条命令」：
 
-- 安装、启动、问 core 在哪，这些步骤与通道无关（`desktop/src/main/linux-backend/`），WSL 和 SSH 各给它一个「在那台 Linux 上运行」的实现。
+- 安装、启动、问 core 在哪，这些步骤与通道无关（`desktop/src/host/linux-backend/`），WSL 和 SSH 各给它一个「在那台 Linux 上运行」的实现。
 - 转发程序（`backend-tunnel.mjs`，原来叫 `wsl-tunnel.mjs`）原样复用，由 `ssh host node backend-tunnel.mjs` 启动。
 
 其他项目和工具大多也是这么做的（VS Code Remote-SSH、Zed、Claude 桌面端、t3code、orca）。不选「服务器监听网络端口、桌面端直连」，因为那要另做加密和配对，暴露面也更大。这条路留给第二阶段：复用手机的 Noise 网关。
@@ -58,7 +58,7 @@ WSL 已经把这条路走通了（[WSL.md](WSL.md)）：后端包、安装、替
 
 后端要 Node 24 以上（WSL.md 说了为什么）。服务器上有就用它；没有，或版本太旧，就装一份固定版本的官方 Node（`linux-backend/managed-node.ts`），WSL 也一样。做法照 VS Code 的远程服务器：
 
-- 版本和每个架构的 sha256 写在代码里（`MANAGED_NODE`，取自 nodejs.org 的 `SHASUMS256.txt`），跟着 Electron 里的 Node 升。用 `.tar.gz` 不用 `.tar.xz`：精简的系统未必有 xz。
+- 版本和每个架构的 sha256 写在代码里（`MANAGED_NODE`，取自 nodejs.org 的 `SHASUMS256.txt`），跟着应用内置的 Node 升。用 `.tar.gz` 不用 `.tar.xz`：精简的系统未必有 xz。
 - 先让服务器自己下载：依次试 nodejs.org 和 npmmirror（国内访问 nodejs.org 常常很慢），curl 或 wget 都行，按 sha256 校验，所以镜像和原站一样可信。只解出 `bin/node`，放在 `~/.antumi/node/<版本>/`，权限 700。
 - 服务器上不了网（或没有 curl、wget）时，由应用在本机下载、校验，存进应用目录的 `linux-node/`，再经标准输入送过去，脚本同样校验。
 - 清理旧版本目录时一并清掉别的 Node 版本，仍有进程从里面运行的留着。
@@ -131,7 +131,7 @@ core 只认服务器上的路径，本机的文件对它没有意义。WSL 能�
 1. 在 Linux 容器里编后端包：`bundle-backend.mjs --platform linux --linux-backend`，再 `pack-linux-backend.mjs`。Apple 芯片上的容器是 arm64，正好覆盖 arm64 的包。
 2. 起一个装了 `openssh-server` 和 Node 24 的容器，放进一把临时密钥的公钥，端口映射到 `127.0.0.1:2222`。
 3. 写一个临时的 ssh config（`HostName 127.0.0.1`、`Port 2222`、`IdentityFile` 指向临时密钥、`UserKnownHostsFile` 指向一个临时文件），不碰 `~/.ssh`。
-4. `ANTUMI_SSH_SMOKE=<别名> ANTUMI_SSH_SMOKE_BACKEND=<包所在目录> ANTUMI_SSH_SMOKE_CONFIG=<config> pnpm vitest run packages/desktop/src/main/ssh/ssh-smoke.test.ts`
+4. `ANTUMI_SSH_SMOKE=<别名> ANTUMI_SSH_SMOKE_BACKEND=<包所在目录> ANTUMI_SSH_SMOKE_CONFIG=<config> pnpm vitest run packages/desktop/src/host/ssh/ssh-smoke.test.ts`
 
 界面：从源码运行时，`ANTUMI_LINUX_BACKEND=<包所在目录>` 让开发版带上后端包，`ANTUMI_SSH_CONFIG=<config>` 代替 `~/.ssh/config`（打包的应用不认这两个）。再加 `--user-data-dir=<临时目录>`，在那里的 `backend.json` 写 `{"kind":"ssh","host":"<别名>"}`，免得改到装好的应用的选择。
 
