@@ -109,11 +109,10 @@ GitHub、Jira、Linear、禅道的新 issue 一同步进来，Rant 就自动开�
 <details>
 <summary><b>从源码运行</b></summary>
 
-需要 Apple 芯片 Mac、Node ≥ 22.13、pnpm 12、Rust 和 Xcode Command Line Tools。
+需要 Apple 芯片或 Intel Mac、Node ≥ 22.13、pnpm 12、Rust 和 Xcode Command Line Tools。
 
 ```bash
-git clone https://github.com/flyhero/antumi.git
-cd antumi
+# 在 Rant 仓库根目录
 pnpm install
 pnpm dev
 ```
@@ -126,7 +125,7 @@ pnpm dev
 
 开发版默认使用独立的 `~/.rant-dev`，不会连接正式数据。
 
-`pnpm dev` 启动 Tauri 桌面端及 Rant 的 Node.js 后端。当前只支持 Apple Silicon Mac。`pnpm build` 构建界面、后台和桌面壳，`pnpm dist:mac` 生成自带 Node.js 的 `.app` 和 `.dmg`。产物在 `packages/desktop-tauri/src-tauri/target/release/bundle/`，步骤见[发版与打包](docs/RELEASING.md)。
+`pnpm dev` 启动 Tauri 桌面端及 Rant 的 Node.js 后端。支持 Apple 芯片和 Intel Mac。`pnpm build` 构建界面、后台和桌面壳，`pnpm dist:mac` 生成自带 Node.js 的 `.app` 和 `.dmg`。产物在 `packages/desktop-tauri/src-tauri/target/release/bundle/`，步骤见[发版与打包](docs/RELEASING.md)。
 
 </details>
 

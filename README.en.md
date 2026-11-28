@@ -109,11 +109,10 @@ Open Rant from Applications and choose Allow when it first requests notification
 <details>
 <summary><b>Run from source</b></summary>
 
-Building from source requires an Apple silicon Mac, Node ≥ 22.13, pnpm 12, Rust, and the Xcode Command Line Tools. The packaged app includes Node.
+Building from source requires an Apple silicon or Intel Mac, Node ≥ 22.13, pnpm 12, Rust, and the Xcode Command Line Tools. The packaged app includes Node.
 
 ```bash
-git clone https://github.com/flyhero/antumi.git
-cd antumi
+# in the Rant repository root
 pnpm install
 pnpm dev
 ```
