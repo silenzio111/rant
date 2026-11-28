@@ -2,7 +2,7 @@
    which half shows follows color-scheme, set further down from the system or a pinned theme. The
    default palette is also the fallback for a name the stylesheet no longer knows. A palette
    attribute on any element retints that element, which is how the settings draw their swatches.
-   The rules for choosing these values are in DESIGN.md. */
+   The rules for choosing these values are in docs/DESIGN.md. */
 :root,
 [data-palette='terracotta'] {
   --palette-bg: light-dark(#f8f8f8, #000000);
@@ -81,7 +81,7 @@
   --md-neon-secondary: light-dark(#4c42c9, #65ede0);
   /* Kept in step with code-font.ts, which overrides it when the user picks a font. */
   --mono: 'Geist Mono Variable', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;
-  /* Page widths on a wide window, by what a page is for (DESIGN.md, 页面宽度): what is read keeps
+  /* Page widths on a wide window, by what a page is for (docs/DESIGN.md, 页面宽度): what is read keeps
      to a measure, a form a little wider, the sidebar's pages wider still and all alike. Only the
      board and true multi-column tables take the whole pane. */
   --page-reading: 800px;

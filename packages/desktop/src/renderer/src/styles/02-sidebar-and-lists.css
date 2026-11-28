@@ -198,7 +198,7 @@ button.task-tag:hover {
   height: 14px;
 }
 
-/* The sidebar's pages share one centred column (DESIGN.md, 页面宽度). */
+/* The sidebar's pages share one centred column (docs/DESIGN.md, 页面宽度). */
 .inbox-page > *,
 .routines-page > * { width: 100%; max-width: var(--page-wide); margin-inline: auto; }
 /* Something about when routines can run that wants acting on, apart from what the page is for. */

@@ -179,9 +179,10 @@ Shortcuts you will use: <kbd>N</kbd> on the board to note a task, <kbd>⌘</kbd>
 
 | | |
 |---|---|
+| **Index** | [All docs](docs/README.md) (Chinese) |
 | **Using** | [User guide](docs/GETTING-STARTED.en.md) · [Automatic investigation](docs/SOURCE-AUTO-INVESTIGATION.md) (Chinese) · [Usage ledger](docs/USAGE-ANALYTICS.md) · [Markdown themes](docs/MARKDOWN-THEMES.md) (Chinese) · [Antigravity](docs/ANTIGRAVITY.md) · [DeepSeek Harness](docs/DEEPSEEK.md) · [ZCode](docs/ZCODE.md) · [Kimi Code](docs/KIMI.md) · [Gemini CLI](docs/GEMINI.md) |
 | **Extending** | [Task source plugins](docs/PLUGINS.md): GitHub, Jira, Linear, ZenTao, or write your own |
-| **Developing** | [Contributing](CONTRIBUTING.md) · [Adding a new Agent](docs/ADDING-AN-AGENT.en.md) · [Architecture](docs/ARCHITECTURE.md) (Chinese) · [Chat platforms](docs/CHANNELS.md) (Chinese) · [Phone app](docs/MOBILE.md) (Chinese) · [AGENTS.md](AGENTS.md) · [DESIGN.md](DESIGN.md) |
+| **Developing** | [Contributing](CONTRIBUTING.md) · [Adding a new Agent](docs/ADDING-AN-AGENT.en.md) · [Architecture](docs/ARCHITECTURE.md) (Chinese) · [Chat platforms](docs/CHANNELS.md) (Chinese) · [Phone app](docs/MOBILE.md) (Chinese) · [AGENTS.md](AGENTS.md) · [DESIGN.md](docs/DESIGN.md) |
 | **Releasing** | [Releasing and packaging](docs/RELEASING.md) · [Changelog](CHANGELOG.md) |
 
 ## Community & Support
@@ -196,7 +197,7 @@ Shortcuts you will use: <kbd>N</kbd> on the board to note a task, <kbd>⌘</kbd>
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) and [DESIGN.md](DESIGN.md) before changing code. Before a commit:
+Read [AGENTS.md](AGENTS.md) and [DESIGN.md](docs/DESIGN.md) before changing code. Before a commit:
 
 ```bash
 pnpm typecheck && pnpm test

@@ -12,7 +12,7 @@
 
 - **接入新的 Agent**：按 [接入新的 Agent](docs/ADDING-AN-AGENT.md) 一步步来。
 - **任务来源**（GitHub、Jira 之外的系统）：写一个插件，不用改 Rant 源码，见 [任务来源插件](docs/PLUGINS.md)。
-- **修 bug、改进功能**：先读 [技术架构](docs/ARCHITECTURE.md) 里相关的一节。进程边界、协议和安全规则写在 [AGENTS.md](AGENTS.md)，界面上的颜色、字号和间距按 [DESIGN.md](DESIGN.md)。
+- **修 bug、改进功能**：先读 [技术架构](docs/ARCHITECTURE.md) 里相关的一节。进程边界、协议和安全规则写在 [AGENTS.md](AGENTS.md)，界面上的颜色、字号和间距按 [DESIGN.md](docs/DESIGN.md)。
 
 ## 从源码运行
 
@@ -66,7 +66,7 @@ For larger changes (a new feature, a new Agent or chat platform, a protocol chan
 
 - **Adding a new Agent**: follow [Adding a new Agent](docs/ADDING-AN-AGENT.en.md) step by step.
 - **Task sources** (systems beyond GitHub and Jira): write a plugin, no changes to Rant's source needed, see [Task source plugins](docs/PLUGINS.md).
-- **Bug fixes and improvements**: read the relevant section of [Architecture](docs/ARCHITECTURE.md) (Chinese). Process boundaries, protocol and safety rules are in [AGENTS.md](AGENTS.md); colours, type and spacing follow [DESIGN.md](DESIGN.md).
+- **Bug fixes and improvements**: read the relevant section of [Architecture](docs/ARCHITECTURE.md) (Chinese). Process boundaries, protocol and safety rules are in [AGENTS.md](AGENTS.md); colours, type and spacing follow [DESIGN.md](docs/DESIGN.md).
 
 ## Running from source
 
