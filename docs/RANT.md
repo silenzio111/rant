@@ -98,7 +98,9 @@ DMG 路径以当前版本为例：
 
 2026 年 11 月 28 日，macOS 专用构建通过类型检查、60 项相关测试、内置浏览器和应用更新烟测。Apple 芯片版已替换 `/Applications/Rant.app`，从 `~/.rant` 读取到 42 个会话，内置浏览器已就绪。
 
-同日的完整验证：`pnpm typecheck` 通过；全量测试 4911 通过、15 跳过（Electron 专属测试随实现删除）；`bash packages/desktop-tauri/build.sh build` 完成 release 编译；`build.sh package` 生成 `Rant.app`（180.56 MiB）和 `Rant_0.22.1-beta.3_aarch64.dmg`（58.96 MiB）。安装包使用 ad-hoc 签名，未公证。
+同日的完整验证：`pnpm typecheck` 通过；全量测试 4911 通过、15 跳过（Electron 专属测试随实现删除）；`bash packages/desktop-tauri/build.sh build` 完成 release 编译；`build.sh package` 生成 `Rant.app`（180.56 MiB）和 `Rant_0.22.1-beta.3_aarch64.dmg`（58.97 MiB）。安装包使用 ad-hoc 签名，未公证。
+
+清理 Electron 后重跑：`build.sh smoke` 构建 Rant Smoke；`browser-smoke.mjs` 通过（WebView、预览、独立面板和审批）；`update-smoke.mjs` 通过（本地更新源、摘要/包标识/签名校验和重启换包）。Android 真机、Intel 实机，以及菜单、通知中心和 Finder 拖放的人工验收仍未做。
 
 安全审查（同日的聚焦检查）：`antumi-preview://` 的授权目录、符号链接和 MIME 限制；更新包的 SHA-256、包标识和代码签名校验；面板窗口与主窗口的命令白名单；浏览器 Cookie、下载文件名和插件页面沙箱；后台启动环境与 SSH 参数。未发现可确认的可利用问题。剩余风险在发布链路：ad-hoc 签名不能证明发布者，安装包尚未公证；插件页面仍按第三方代码对待，macOS 上 Tauri 只向主框架注入 IPC，插件 iframe 拿不到命令。
 
