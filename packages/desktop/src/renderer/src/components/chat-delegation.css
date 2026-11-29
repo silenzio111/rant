@@ -20,7 +20,7 @@
 .chat-delegation-recipient .chat-delegation-avatar { position: relative; }
 .chat-delegation[data-active] .chat-delegation-recipient .chat-delegation-avatar::after { content: ''; position: absolute; inset: -4px; border: 1px solid var(--delegation-tone); border-radius: var(--radius-lg); animation: delegation-breathe 2.4s ease-out infinite; pointer-events: none; }
 .chat-delegation-goal { margin: 4px 16px 12px; font-size: var(--chat-font-size); line-height: 1.6; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.chat-delegation-model { color: var(--text-muted); font-size: 12px; font-weight: 400; white-space: nowrap; }
+.chat-delegation-model { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--text-muted); font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .chat-delegation-worktree { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 16px 12px; font-size: 12px; color: var(--text-muted); overflow-wrap: anywhere; }
 .chat-delegation-worktree[data-warn] { color: var(--warning); }
 .chat-delegation-badge, .delegation-badge { padding: 1px 6px; border-radius: var(--radius-sm); background: var(--fill); color: var(--text-muted); font-size: 11px; white-space: nowrap; }
@@ -61,15 +61,14 @@
 /* An earlier day's time carries its date: it may take two lines rather than spill past the column. */
 time.chat-delegation-caller-meta { white-space: normal; max-width: 100%; text-wrap: balance; }
 .chat-delegation-core { position: relative; display: grid; place-items: center; width: 84px; height: 84px; margin: -20px 0 -2px; }
-.chat-delegation-orb { position: relative; width: 44px; height: 44px; border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 30%, rgb(255 255 255 / 95%) 0 7%, rgb(255 255 255 / 0) 30%),
-    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--fanout-tone) 25%, #fff) 0%, color-mix(in srgb, var(--fanout-tone) 70%, #fff) 35%, var(--fanout-tone) 75%, color-mix(in srgb, var(--fanout-tone) 88%, #000) 100%);
-  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--fanout-tone) 60%, transparent), 0 0 24px 8px color-mix(in srgb, var(--fanout-tone) 25%, transparent), inset 0 0 6px rgb(255 255 255 / 45%);
-  transition: box-shadow 0.6s ease; animation: fanout-breathe 3.6s ease-in-out infinite; }
-.chat-delegation-orb::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 55%, rgb(255 255 255 / 40%) 70%, transparent 85%); mix-blend-mode: soft-light; animation: fanout-turn 6s linear infinite; }
-.chat-delegation-caller[data-flash] .chat-delegation-orb { box-shadow: 0 0 16px 4px color-mix(in srgb, var(--fanout-tone) 75%, transparent), 0 0 44px 14px color-mix(in srgb, var(--fanout-tone) 35%, transparent), inset 0 0 6px rgb(255 255 255 / 45%); }
-/* Broken rings round the orb: they turn while work runs, hold still while a member waits on you,
+/* The caller wears its agent's logo on a disc; the ring and glow still take the batch's colour. */
+.chat-delegation-logo { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid color-mix(in srgb, var(--fanout-tone) 45%, var(--border)); border-radius: 50%;
+  background: var(--fill-2);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--fanout-tone) 26%, transparent), inset 0 0 6px color-mix(in srgb, var(--fanout-tone) 12%, transparent);
+  transition: box-shadow 0.6s ease; }
+.chat-delegation-logo > svg { width: 28px; height: 28px; }
+.chat-delegation-caller[data-flash] .chat-delegation-logo { box-shadow: 0 0 20px 6px color-mix(in srgb, var(--fanout-tone) 45%, transparent), inset 0 0 6px color-mix(in srgb, var(--fanout-tone) 18%, transparent); }
+/* Broken rings round the logo: they turn while work runs, hold still while a member waits on you,
    slow to a crawl once all is back, and open out for a moment when work goes out or returns. */
 .chat-delegation-rings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .chat-delegation-rings circle { fill: none; stroke: var(--fanout-tone); stroke-linecap: round; transform-origin: 42px 42px; transition: stroke 0.6s; }
@@ -80,7 +79,6 @@ time.chat-delegation-caller-meta { white-space: normal; max-width: 100%; text-wr
 .chat-delegation-caller[data-mood='awaiting'] .chat-delegation-rings .inner { animation: fanout-blink 1.8s ease-in-out infinite; }
 .chat-delegation-caller:is([data-mood='completed'], [data-mood='failed']) .chat-delegation-rings :is(.outer, .inner) { animation-duration: 22s; }
 .chat-delegation-caller[data-flash] .chat-delegation-rings { transform: scale(1.18); }
-@keyframes fanout-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 @keyframes fanout-turn { to { transform: rotate(360deg); } }
 @keyframes fanout-blink { 0%, 100% { opacity: 0.8; } 50% { opacity: 0.3; } }
 
@@ -91,8 +89,8 @@ time.chat-delegation-caller-meta { white-space: normal; max-width: 100%; text-wr
   .chat-delegation-cards { grid-column: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .chat-delegation-orb, .chat-delegation-orb::before, .chat-delegation-rings circle { animation: none; }
-  .chat-delegation-rings, .chat-delegation-orb { transition: none; }
+  .chat-delegation-rings circle { animation: none; }
+  .chat-delegation-rings, .chat-delegation-logo { transition: none; }
 }
 /* A call taken up again says which go it is on, beside how long it ran. */
 .chat-delegation-attempt { margin-left: 8px; padding: 0 6px; border-radius: 999px; background: var(--fill-2); color: var(--text-muted); }

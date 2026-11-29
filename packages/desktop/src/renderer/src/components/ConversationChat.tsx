@@ -8,7 +8,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useId, use
 import { agentDescriptor, CODEX_IMAGE_GENERATION, cursorProviderError, isBrowserTool, isPlanApproval, isPreviewTool, chatReferencesIn, parseHandoffMessage, toolImagePath, type AgentKind, type ChatItem, type Conversation, type ConversationStage } from '@antumi/protocol'
 import { ChatBrowserTabs, firstBrowserCall, shouldOpenBrowser, useWatchBrowserTabs } from '../browser-state'
 import { ChatBrowserCard, ChatBrowserRun, ChatShotCard } from './ChatBrowserCard'
-import { chatBlocks, finalReplies, foldsOfTools, itemKey, pathShortener, prependChatPage, previousTodos, saidText, stageAgents, thoughtDurations, timeline, useChat, type ChatBlock, type TimelineEntry, type TurnAgent, type TurnFile } from '../chat-state'
+import { chatBlocks, finalReplies, foldsOfTools, itemKey, pathShortener, prependChatPage, previousTodos, saidText, stageAgents, thoughtDurations, timeline, useChat, type ChatBlock, type TimelineEntry, type TurnFile } from '../chat-state'
 import { DelegationRequests } from './AgentRequests'
 import { holdChat } from '../chat-watch'
 import { ChatDisclosureScope, ChatFindExpansion, setOpened, useDisclosure } from '../chat-disclosure'
@@ -26,6 +26,7 @@ import { AgentDelegationResult } from './AgentDelegation'
 import { isAgentCallResult, useAgentCalls, useAgentCallsSupported } from '../agent-calls'
 import { withDelegations, withTeamDelegations } from '../delegation-timeline'
 import { ChatDelegationGroup } from './ChatDelegationGroup'
+import { ChatAgent } from './chat-agent'
 import { ProjectRunNotice } from './ProjectRunNotice'
 import { ChatImageStrip } from './ChatImages'
 import { ChatMarkdown, ChatRoots } from './ChatMarkdown'
@@ -431,12 +432,6 @@ function Item({ conversationId, item, completedAt, blockKey }: { conversationId:
       return null
   }
 }
-
-// Who answers and on what, for the head that opens each of the agent's turns: the stage the turn ran
-// in, for an earlier one (another agent's, before a handoff); the conversation as it is now for the
-// latest, or for a stage not known yet.
-type ChatAgents = { current: TurnAgent; byStage: ReadonlyMap<string, TurnAgent>; latest: string | null }
-const ChatAgent = createContext<ChatAgents>({ current: { agent: 'claude', model: null, effort: null }, byStage: new Map(), latest: null })
 
 // Opens the agent's turn under the user's message: its icon and name, the model it runs and how
 // hard it reasons, and when the message it answers came in. While that turn runs, a ring turns around the icon; one waiting

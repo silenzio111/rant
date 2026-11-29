@@ -4,6 +4,8 @@ import { DelegationParticles, fanoutMood, lineOver, lineState, type FanoutLayout
 import { t } from '../i18n'
 import { messageTime } from '../labels'
 import { ChatDelegationCard } from './ChatDelegationCard'
+import { useChatAgent } from './chat-agent'
+import { AgentIcon } from './icons'
 
 // The rings round the caller reach this far from its centre; lines leave from past them.
 const RING_REACH = 41
@@ -21,11 +23,12 @@ function summary(calls: readonly AgentCall[]): string {
   ].filter(Boolean).join(' · ')
 }
 
-// The calls one turn sent out, as one fan-out: the caller, a glowing orb ringed like a HUD core,
-// on the left; a line to each member's card on the right, lights running along it while the member
-// works. The orb and rings take the colour of how the batch stands. One call is drawn the same way,
-// with one straight line.
+// The calls one turn sent out, as one fan-out: the caller, drawn with its agent's logo and ringed
+// like a HUD core, on the left; a line to each member's card on the right, lights running along it
+// while the member works. The rings take the colour of how the batch stands. One call is drawn the
+// same way, with one straight line.
 export function ChatDelegationGroup({ calls, fresh = false }: { calls: readonly AgentCall[]; fresh?: boolean }) {
+  const agent = useChatAgent().current.agent
   const ordered = useMemo(() => [...calls].sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)), [calls])
   const states = ordered.map(lineState)
   const mood = fanoutMood(states)
@@ -118,7 +121,7 @@ export function ChatDelegationGroup({ calls, fresh = false }: { calls: readonly 
     <div ref={caller} className="chat-delegation-caller" data-mood={mood} data-flash={flash || undefined} style={lift ? { marginTop: lift } : undefined}>
       <div ref={core} className="chat-delegation-core" aria-hidden="true">
         <svg className="chat-delegation-rings" viewBox="0 0 84 84"><circle className="ticks" cx="42" cy="42" r="40" /><circle className="outer" cx="42" cy="42" r="35" /><circle className="inner" cx="42" cy="42" r="29.5" /></svg>
-        <span className="chat-delegation-orb" />
+        <span className="chat-delegation-logo"><AgentIcon agent={agent} /></span>
       </div>
       <span className="chat-delegation-caller-name">{t('AgentProfiles.mainConversation')}</span>
       {first && <time className="chat-delegation-caller-meta" dateTime={new Date(first.createdAt).toISOString()}>{t('AgentProfiles.dispatchedAt', { time: messageTime(first.createdAt) })}</time>}
