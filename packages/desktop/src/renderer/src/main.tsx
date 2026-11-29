@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/geist-mono/wght.css'
+import '@fontsource-variable/roboto/wght.css'
 import '@xterm/xterm/css/xterm.css'
 import './styles.css'
 import { App } from './App'
@@ -25,6 +26,7 @@ import { startDisabledAgentsMirror } from './installed-agents'
 import { followPreferences } from './preferences'
 import { startUnsavedEditRetries } from './unsaved-edits'
 import { startUiLanguage } from './language'
+import { startMaterialRipple } from './material-ripple'
 import { startWorktreeUpdates } from './worktree-store'
 
 // The card of waiting requests (main's request-popup.ts) is this page too, with only what it needs:
@@ -38,6 +40,7 @@ if (settingsPreview) useCore.setState({ settingsOpen: true, settingsSection: loc
 
 startUiLanguage()
 followPreferences()
+startMaterialRipple()
 
 // Outside React so StrictMode's double-mount can't start two loops.
 if (playground) {

@@ -38,6 +38,17 @@ it('remembers the release already introduced after restarting', async () => {
   expect(usePreferences.getState().releaseNotesVersion).toBe('0.22.0-beta.3')
 })
 
+describe('the interface design', () => {
+  it('starts with the Rant design and remembers Material Design 2', async () => {
+    const { usePreferences, setPreference } = await import('./preferences')
+    expect(usePreferences.getState().design).toBe('rant')
+    setPreference('design', 'md2')
+    vi.resetModules()
+    const { usePreferences: reloaded } = await import('./preferences')
+    expect(reloaded.getState().design).toBe('md2')
+  })
+})
+
 describe('project color preferences', () => {
   it('persists color choices and loads them after a restart', async () => {
     const { setPreference } = await import('./preferences')

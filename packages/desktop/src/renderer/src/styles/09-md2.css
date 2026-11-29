@@ -1,0 +1,525 @@
+/* Material Design 2 as a complete alternate interface language. It is not a sixth palette: the
+   colours, elevation, shapes and state layers below replace the palette while data-design is md2.
+   The default Rant look and its rules are in docs/DESIGN.md. */
+:root[data-design='md2'] {
+  --md2-primary: light-dark(#6200ee, #bb86fc);
+  --md2-primary-variant: light-dark(#3700b3, #3700b3);
+  --md2-secondary: light-dark(#018786, #03dac6);
+  --md2-secondary-variant: light-dark(#3700b3, #3700b3);
+  --md2-error: light-dark(#b00020, #cf6679);
+  --md2-bg: light-dark(#fafafa, #121212);
+  --md2-surface: light-dark(#ffffff, #1e1e1e);
+  --md2-surface-elevated: light-dark(#ffffff, #232323);
+  --md2-surface-float: light-dark(#ffffff, #2c2c2c);
+  --md2-on-primary: light-dark(#ffffff, #000000);
+  --md2-on-secondary: light-dark(#ffffff, #000000);
+  --md2-on-bg: light-dark(rgb(0 0 0 / 87%), rgb(255 255 255 / 87%));
+  --md2-on-bg-muted: light-dark(rgb(0 0 0 / 60%), rgb(255 255 255 / 60%));
+  --md2-on-bg-faint: light-dark(rgb(0 0 0 / 38%), rgb(255 255 255 / 38%));
+  --md2-outline: light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 12%));
+  --md2-outline-strong: light-dark(rgb(0 0 0 / 24%), rgb(255 255 255 / 24%));
+  --md2-hover: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 8%));
+  --md2-pressed: light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 16%));
+  --md2-primary-wash: light-dark(rgb(98 0 238 / 8%), rgb(187 134 252 / 16%));
+
+  /* Material's elevation is a stack of shadows, not one soft edge. Keep the same scale for dark
+     so raised surfaces still read against the near-black canvas. */
+  --md2-elevation-1: 0 2px 1px -1px rgb(0 0 0 / 20%), 0 1px 1px 0 rgb(0 0 0 / 14%), 0 1px 3px 0 rgb(0 0 0 / 12%);
+  --md2-elevation-2: 0 3px 1px -2px rgb(0 0 0 / 20%), 0 2px 2px 0 rgb(0 0 0 / 14%), 0 1px 5px 0 rgb(0 0 0 / 12%);
+  --md2-elevation-4: 0 2px 4px -1px rgb(0 0 0 / 20%), 0 4px 5px 0 rgb(0 0 0 / 14%), 0 1px 10px 0 rgb(0 0 0 / 12%);
+  --md2-elevation-6: 0 3px 5px -1px rgb(0 0 0 / 20%), 0 6px 10px 0 rgb(0 0 0 / 14%), 0 1px 18px 0 rgb(0 0 0 / 12%);
+  --md2-elevation-8: 0 5px 5px -3px rgb(0 0 0 / 20%), 0 8px 10px 1px rgb(0 0 0 / 14%), 0 3px 14px 2px rgb(0 0 0 / 12%);
+  --md2-elevation-24: 0 11px 15px -7px rgb(0 0 0 / 20%), 0 24px 38px 3px rgb(0 0 0 / 14%), 0 9px 46px 8px rgb(0 0 0 / 12%);
+
+  --palette-bg: var(--md2-bg);
+  --palette-surface: var(--md2-surface);
+  --palette-border: var(--md2-outline);
+  --palette-border-2: var(--md2-outline-strong);
+  --bg: var(--md2-bg);
+  --surface: var(--md2-surface);
+  --surface-elevated: var(--md2-surface-elevated);
+  --surface-sticky: var(--md2-surface);
+  --surface-float: var(--md2-surface-float);
+  --surface-muted: var(--md2-hover);
+  --border: var(--md2-outline);
+  --border-2: var(--md2-outline-strong);
+  --fill: var(--md2-hover);
+  --fill-2: var(--md2-pressed);
+  --text: var(--md2-on-bg);
+  --text-muted: var(--md2-on-bg-muted);
+  --text-3: var(--md2-on-bg-faint);
+  --accent: var(--md2-primary);
+  --accent-text: var(--md2-on-primary);
+  --accent-bg: var(--md2-primary-wash);
+  --focus: light-dark(rgb(98 0 238 / 38%), rgb(187 134 252 / 38%));
+  --info: light-dark(#1976d2, #64b5f6);
+  --danger: var(--md2-error);
+  --warning: light-dark(#f57c00, #ffb74d);
+  --status-pending: light-dark(#757575, #9e9e9e);
+  --status-abandoned: light-dark(#bdbdbd, #616161);
+  --status-running: var(--info);
+  --status-done: light-dark(#2e7d32, #81c784);
+  --status-review: var(--warning);
+  --mark-mono: light-dark(#000000, #ffffff);
+
+  --project-blue: light-dark(#1976d2, #64b5f6);
+  --project-green: light-dark(#388e3c, #81c784);
+  --project-teal: light-dark(#00796b, #4db6ac);
+  --project-yellow: light-dark(#f9a825, #ffd54f);
+  --project-orange: light-dark(#ef6c00, #ffb74d);
+  --project-red: light-dark(#d32f2f, #e57373);
+  --project-pink: light-dark(#c2185b, #f06292);
+  --project-purple: light-dark(#7b1fa2, #ba68c8);
+
+  /* Code keeps the One Light and One Dark colours; Material is a UI language, not a syntax theme. */
+  --code-keyword: light-dark(#a626a4, #c678dd);
+  --code-string: light-dark(#50a14f, #98c379);
+  --code-number: light-dark(#986801, #d19a66);
+  --code-comment: light-dark(#a0a1a7, #7f848e);
+  --code-title: light-dark(#4078f2, #61afef);
+  --code-type: light-dark(#c18401, #e5c07b);
+  --code-variable: light-dark(#e45649, #e06c75);
+
+  --radius: 4px;
+  --radius-sm: 4px;
+  --radius-xs: 2px;
+  --radius-lg: 4px;
+  --shadow: var(--md2-elevation-2);
+  --shadow-float: var(--md2-elevation-8);
+  --font: 'Roboto Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* Buttons: outlined, contained and text, all 36dp high with Material's state layer. */
+:root[data-design='md2'] .button {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root[data-design='md2'] .button:hover:not(:disabled) {
+  background: var(--accent-bg);
+}
+
+:root[data-design='md2'] .button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--md2-elevation-2);
+}
+
+:root[data-design='md2'] .button.primary:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  box-shadow: var(--md2-elevation-4);
+}
+
+:root[data-design='md2'] .button.primary:active:not(:disabled) {
+  box-shadow: var(--md2-elevation-8);
+}
+
+:root[data-design='md2'] .button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+}
+
+:root[data-design='md2'] .button.ghost:hover:not(:disabled) {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+:root[data-design='md2'] .button:disabled {
+  border-color: transparent;
+  background: var(--fill);
+  color: var(--text-3);
+  box-shadow: none;
+  opacity: 1;
+}
+
+:root[data-design='md2'] .button.primary:disabled {
+  background: var(--fill-2);
+  color: var(--text-3);
+}
+
+:root[data-design='md2'] .button kbd {
+  opacity: 0.7;
+}
+
+:root[data-design='md2'] .icon-button {
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+
+:root[data-design='md2'] .icon-button:hover:not(:disabled) {
+  background: var(--fill);
+  color: var(--text);
+}
+
+/* Segmented controls: an outlined set of buttons with the selected one washed in primary. */
+:root[data-design='md2'] .segmented {
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+
+:root[data-design='md2'] .segmented button {
+  height: 32px;
+  border-radius: 3px;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+:root[data-design='md2'] .segmented button + button {
+  border-left: 1px solid var(--border);
+}
+
+:root[data-design='md2'] .segmented button:hover {
+  color: var(--text);
+}
+
+:root[data-design='md2'] .segmented button[aria-checked='true'] {
+  background: var(--accent-bg);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+:root[data-design='md2'] .segmented button:focus-visible,
+:root[data-design='md2'] .stepper button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* Filled text fields: a surface wash with a one-pixel underline that turns into a two-pixel
+   primary line on focus. */
+:root[data-design='md2'] .input,
+:root[data-design='md2'] .modal-input,
+:root[data-design='md2'] .modal-textarea {
+  border: 0;
+  border-bottom: 1px solid var(--border-2);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--fill);
+  box-shadow: none;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+:root[data-design='md2'] .input:hover:not(:disabled),
+:root[data-design='md2'] .modal-input:hover:not(:disabled),
+:root[data-design='md2'] .modal-textarea:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--fill) 75%, var(--text) 4%);
+}
+
+:root[data-design='md2'] .input:focus,
+:root[data-design='md2'] .modal-input:focus,
+:root[data-design='md2'] .modal-textarea:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+:root[data-design='md2'] .title-input {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Cards: the raised surface is where Material's elevation is most visible. */
+:root[data-design='md2'] :is(.settings-card, .task-card, .usage-card, .maintenance-card, .agent-card, .squad-card, .browser-site-card, .chat-quote-card, .chat-subagent-card, .chat-send-card, .markdown-community-card, .pet-style-card, .pg-card, .update-card) {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--md2-elevation-1);
+}
+
+:root[data-design='md2'] :is(.task-card, .agent-card, .squad-card, .browser-site-card, .markdown-community-card, .pet-style-card, .pg-card, .update-card):hover {
+  box-shadow: var(--md2-elevation-4);
+}
+
+:root[data-design='md2'] .chat-input-card {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--md2-elevation-4);
+}
+
+:root[data-design='md2'] .chat-input-card:focus-within {
+  border: 0;
+  box-shadow: var(--md2-elevation-4), inset 0 -2px 0 var(--accent);
+}
+
+/* Menus and dialogs sit on their own elevation, with square-ish Material corners. */
+:root[data-design='md2'] .menu {
+  padding: 8px 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--md2-elevation-8);
+}
+
+:root[data-design='md2'] .menu-item {
+  min-height: 32px;
+  padding: 6px 16px;
+  border-radius: 0;
+}
+
+:root[data-design='md2'] .menu-item:hover,
+:root[data-design='md2'] .menu-item:focus-visible {
+  background: var(--fill);
+}
+
+:root[data-design='md2'] .menu-label {
+  padding: 8px 16px 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root[data-design='md2'] .menu-separator {
+  margin: 8px 0;
+  background: var(--border);
+}
+
+:root[data-design='md2'] .menu-form {
+  padding: 8px 16px;
+}
+
+:root[data-design='md2'] .modal {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--md2-elevation-24);
+}
+
+:root[data-design='md2'] .modal::backdrop {
+  background: rgb(0 0 0 / 32%);
+}
+
+:root[data-design='md2'] .modal-body {
+  gap: 20px;
+  padding: 24px;
+}
+
+:root[data-design='md2'] .modal-header h2 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.0125em;
+}
+
+:root[data-design='md2'] .modal .modal-input {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--fill);
+}
+
+:root[data-design='md2'] .modal-textarea {
+  min-height: 96px;
+  padding: 12px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--fill);
+}
+
+/* Tabs keep their compact desktop rhythm but adopt Material's uppercase labels and active line. */
+:root[data-design='md2'] :is(.inspector-tabs, .inbox-tabs) [role='tab'],
+:root[data-design='md2'] .search-palette-tab {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+:root[data-design='md2'] :is(.inspector-tabs, .inbox-tabs) [role='tab'][aria-selected='true'],
+:root[data-design='md2'] .search-palette-tab[aria-selected='true'] {
+  color: var(--accent);
+}
+
+:root[data-design='md2'] .chip {
+  border-color: var(--border-2);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+:root[data-design='md2'] .chip:hover {
+  background: var(--fill);
+}
+
+:root[data-design='md2'] .switch-track {
+  width: 34px;
+  height: 14px;
+  background: color-mix(in srgb, var(--text) 38%, transparent);
+}
+
+:root[data-design='md2'] .switch-track::after {
+  top: -3px;
+  left: -2px;
+  width: 20px;
+  height: 20px;
+  background: var(--surface);
+  box-shadow: var(--md2-elevation-1);
+}
+
+:root[data-design='md2'] .switch input:checked + .switch-track {
+  background: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+:root[data-design='md2'] .switch input:checked + .switch-track::after {
+  background: var(--accent);
+  transform: translateX(16px);
+}
+
+:root[data-design='md2'] input[type='range'],
+:root[data-design='md2'] input[type='checkbox'],
+:root[data-design='md2'] input[type='radio'] {
+  accent-color: var(--accent);
+}
+
+:root[data-design='md2'] .toast {
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: light-dark(#323232, #e0e0e0);
+  color: light-dark(#ffffff, #000000);
+  box-shadow: var(--md2-elevation-6);
+}
+
+:root[data-design='md2'] .toast-icon {
+  color: inherit;
+}
+
+:root[data-design='md2'] .link-button {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+:root[data-design='md2'] .settings-subsection-title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The ripple host is added by material-ripple.ts; only buttons under the MD2 attribute get one. */
+:root[data-design='md2'] .md2-ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+
+:root[data-design='md2'] .md2-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.24;
+  pointer-events: none;
+  transform: scale(0);
+  animation: md2-ripple 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes md2-ripple {
+  to { opacity: 0; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-design='md2'] .md2-ripple { display: none; }
+  :root[data-design='md2'] .button { transition: none; }
+}
+
+/* The window chrome and status bar read as Material app bars: the same surface, lifted by one
+   shadow step. Heights stay as they are, so the desktop layout does not move. */
+:root[data-design='md2'] .window-brand-name {
+  font-weight: 500;
+  letter-spacing: 0.0125em;
+}
+
+:root[data-design='md2'] .statusbar {
+  border-top: 0;
+  box-shadow: 0 -2px 4px -1px rgb(0 0 0 / 20%), 0 -1px 10px 0 rgb(0 0 0 / 12%);
+}
+
+:root[data-design='md2'] .detail-header,
+:root[data-design='md2'] .titlebar-drag {
+  box-shadow: 0 2px 4px -1px rgb(0 0 0 / 20%), 0 4px 5px 0 rgb(0 0 0 / 14%);
+}
+
+:root[data-design='md2'] .wallpaper-card {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--md2-elevation-1);
+}
+
+/* Material tooltips are a small dark surface in both schemes. */
+:root[data-design='md2'] [data-tooltip]::after {
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  background: light-dark(#616161, #e0e0e0);
+  color: light-dark(#ffffff, #000000);
+  box-shadow: var(--md2-elevation-4);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* A 2dp track and a 12dp thumb, with the primary color and a state ring on focus. */
+:root[data-design='md2'] input[type='range'] {
+  appearance: none;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+
+:root[data-design='md2'] input[type='range']::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text) 24%, transparent);
+}
+
+:root[data-design='md2'] input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow 0.15s;
+}
+
+:root[data-design='md2'] input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 12px var(--accent-bg);
+}
+
+:root[data-design='md2'] input[type='range']::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--text) 24%, transparent);
+}
+
+:root[data-design='md2'] input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Sent messages use a primary wash rather than the neutral Rant bubble. */
+:root[data-design='md2'] .chat-user {
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-design='md2'] input[type='range']::-webkit-slider-thumb { transition: none; }
+}

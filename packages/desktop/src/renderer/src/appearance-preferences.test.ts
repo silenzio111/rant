@@ -44,6 +44,12 @@ describe('appearance group defaults', () => {
     expect(changedAppearancePreferences(DEFAULT_PREFERENCES, DEFAULT_PREFERENCES, 'chat')).toEqual([])
   })
 
+  it('resets the Material Design 2 choice with the colours', () => {
+    const current = { ...DEFAULT_PREFERENCES, design: 'md2' as const }
+    expect(changedAppearancePreferences(current, DEFAULT_PREFERENCES, 'colors')).toEqual(['design'])
+    expect(withAppearanceDefaults(current, DEFAULT_PREFERENCES, 'colors').design).toBe('rant')
+  })
+
   it('compares and resets Markdown without changing the workspace palette or chat', () => {
     const current = { ...customized, markdownTheme: 'newsprint' as const }
     expect(changedAppearancePreferences(current, DEFAULT_PREFERENCES, 'markdown')).toEqual(['markdownTheme'])

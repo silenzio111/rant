@@ -121,7 +121,7 @@ function AppearancePreview({ section, comparing, onCompare, draft }: { section: 
   const preview = comparing ? withAppearanceDefaults(current, DEFAULT_PREFERENCES, section) : current
   const markdownPacks = draft && !comparing ? [...preview.markdownThemePacks.filter((each) => each.id !== draft.id), draft] : preview.markdownThemePacks
   const markdownSelection = draft && !comparing ? `user:${draft.id}` : preview.markdownTheme
-  const { palette, theme, chatWidth, foldTurns, terminalFontSize, terminalLineHeight, colorPrompt } = preview
+  const { palette, theme, design, chatWidth, foldTurns, terminalFontSize, terminalLineHeight, colorPrompt } = preview
   const backdrop = resolveActiveBackdrop(preview, canManageWallpaper())
   const codeStyle = { fontFamily: codeFontStack(preview.codeFontFamily, preview.codeCjkFontFamily) }
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
@@ -137,9 +137,9 @@ function AppearancePreview({ section, comparing, onCompare, draft }: { section: 
     : typeface
   return (
     <aside className="appearance-preview" aria-label={t('SettingsPage.livePreview')}>
-      <div className="appearance-preview-heading"><h3>{t('SettingsPage.livePreview')}</h3><span>{section === 'markdown' ? resolveMarkdownTheme(markdownSelection, markdownPacks).name : backdrop.kind === 'none' ? PALETTE_LABEL[palette].name : `${PALETTE_LABEL[palette].name} · ${backdrop.kind === 'preset' ? BACKDROP_LABEL[backdrop.preset] : t('Backdrop.modeImage')}`}</span></div>
+      <div className="appearance-preview-heading"><h3>{t('SettingsPage.livePreview')}</h3><span>{section === 'markdown' ? resolveMarkdownTheme(markdownSelection, markdownPacks).name : design === 'md2' ? 'Material Design 2' : backdrop.kind === 'none' ? PALETTE_LABEL[palette].name : `${PALETTE_LABEL[palette].name} · ${backdrop.kind === 'preset' ? BACKDROP_LABEL[backdrop.preset] : t('Backdrop.modeImage')}`}</span></div>
       {section !== 'language' && <button type="button" className="button appearance-compare" disabled={!comparing && !(section === 'markdown' && draft) && changedAppearancePreferences(current, DEFAULT_PREFERENCES, section).length === 0} aria-pressed={comparing} onClick={onCompare}>{comparing ? t('SettingsPage.showCurrent') : t('SettingsPage.compareDefaults')}</button>}
-      <div className="appearance-preview-window" data-palette={palette} data-backdrop={backdrop.kind === 'none' ? undefined : backdrop.kind === 'preset' ? backdrop.preset : 'custom'} data-backdrop-scope={backdrop.kind === 'none' ? undefined : backdrop.scope} data-section={section} data-comparing={comparing || undefined} style={{ colorScheme: scheme, ...{ '--md-color-scheme': scheme }, ...backdropCssVariables(preview, canManageWallpaper()) }}>
+      <div className="appearance-preview-window" data-palette={palette} data-design={design === 'md2' ? 'md2' : undefined} data-backdrop={backdrop.kind === 'none' ? undefined : backdrop.kind === 'preset' ? backdrop.preset : 'custom'} data-backdrop-scope={backdrop.kind === 'none' ? undefined : backdrop.scope} data-section={section} data-comparing={comparing || undefined} style={{ colorScheme: scheme, ...{ '--md-color-scheme': scheme }, ...backdropCssVariables(preview, canManageWallpaper()) }}>
         <div className="appearance-preview-toolbar"><ChatIcon /><span>Rant</span><span className="appearance-preview-sample">{t('SettingsPage.sample')}</span></div>
         {section === 'markdown' ? <MarkdownThemePreview theme={markdownSelection} packs={markdownPacks} reading={preview} /> : <>
         <div className="appearance-preview-chat chat-view" {...previewTypeface}>
@@ -182,7 +182,7 @@ export function AppearanceSettings() {
   }
   const {
     backdropMode, backdropScope, backdropOpacity, backdropBlur, backdropSurfaceOpacity, backdropGlassBlur, backdropFit,
-    language, terminalFontSize, terminalLineHeight, colorPrompt, chatFontSize, chatLineHeight, chatParagraphSpacing, chatWidth, foldTurns
+    design, language, terminalFontSize, terminalLineHeight, colorPrompt, chatFontSize, chatLineHeight, chatParagraphSpacing, chatWidth, foldTurns
   } = current
   const colorPromptSupported = useCore((s) => s.rpc?.features.includes('terminal-color-prompt') ?? false)
   return (
@@ -203,10 +203,19 @@ export function AppearanceSettings() {
         <SettingsGroup title={t('SettingsPage.colors')} icon={<ContrastIcon />}>
           <ThemePicker />
           <SettingsRow
-            label={t('SettingsPage.palette')}
-            description={t('SettingsPage.colorsForTheEntireInterfaceWithLightAnd')}
-            control={(labelId) => <PalettePicker labelId={labelId} />}
+            label={t('SettingsPage.materialDesign2')}
+            description={t('SettingsPage.materialDesign2Description')}
+            control={(labelId) => <Toggle labelId={labelId} checked={design === 'md2'} onChange={(next) => setPreference('design', next ? 'md2' : 'rant')} />}
           />
+          {design === 'rant' ? (
+            <SettingsRow
+              label={t('SettingsPage.palette')}
+              description={t('SettingsPage.colorsForTheEntireInterfaceWithLightAnd')}
+              control={(labelId) => <PalettePicker labelId={labelId} />}
+            />
+          ) : (
+            <p className="settings-note">{t('SettingsPage.materialDesign2PaletteNote')}</p>
+          )}
         </SettingsGroup>
         <SettingsGroup title={t('Backdrop.title')} icon={<ImageIcon />}>
           <SettingsRow label={t('Backdrop.mode')} description={t('Backdrop.modeDescription')} control={(labelId) => <Resettable label={t('Backdrop.mode')} changed={backdropMode !== DEFAULT_PREFERENCES.backdropMode} onReset={() => setPreference('backdropMode', DEFAULT_PREFERENCES.backdropMode)}>

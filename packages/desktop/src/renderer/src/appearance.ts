@@ -4,14 +4,16 @@ import { setPreference, usePreferences, type Preferences } from './preferences'
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 const isRequestPopup = () => document.documentElement.dataset.window === 'request-popup'
-const appearanceKeys = ['theme', 'palette', 'backdropMode', 'backdropPreset', 'backdropScope', 'backdropOpacity', 'backdropBlur', 'backdropSurfaceOpacity', 'backdropGlassBlur', 'backdropFit', 'wallpaper'] as const
-const themeKeys = ['theme', 'palette', 'backdropMode', 'backdropPreset', 'backdropScope', 'backdropSurfaceOpacity', 'wallpaper'] as const
+const appearanceKeys = ['theme', 'design', 'palette', 'backdropMode', 'backdropPreset', 'backdropScope', 'backdropOpacity', 'backdropBlur', 'backdropSurfaceOpacity', 'backdropGlassBlur', 'backdropFit', 'wallpaper'] as const
+const themeKeys = ['theme', 'design', 'palette', 'backdropMode', 'backdropPreset', 'backdropScope', 'backdropSurfaceOpacity', 'wallpaper'] as const
 const themeListeners = new Set<() => void>()
 
 function apply(preferences: Preferences): void {
   const root = document.documentElement
   if (preferences.theme === 'system') delete root.dataset.theme
   else root.dataset.theme = preferences.theme
+  if (preferences.design === 'md2') root.dataset.design = 'md2'
+  else delete root.dataset.design
   root.dataset.palette = preferences.palette
   setNativeTheme(preferences.theme)
 

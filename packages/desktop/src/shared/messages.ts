@@ -7855,6 +7855,18 @@ export const MESSAGES = {
     "zh": "配色",
     "en": "Palette"
   },
+  "SettingsPage.materialDesign2": {
+    "zh": "Material Design 2 主题",
+    "en": "Material Design 2 theme"
+  },
+  "SettingsPage.materialDesign2Description": {
+    "zh": "使用 Material 2 的配色、阴影层级、4px 圆角和点击涟漪；关闭后回到 Rant 主题。",
+    "en": "Use Material 2's palette, elevation, 4px corners and ripples. Turn it off to return to Rant."
+  },
+  "SettingsPage.materialDesign2PaletteNote": {
+    "zh": "Material Design 2 使用自己的固定配色，关闭后恢复之前选择的配色。",
+    "en": "Material Design 2 uses its own fixed palette. Turning it off restores the palette you had chosen."
+  },
   "SettingsPage.colorsForTheEntireInterfaceWithLightAnd": {
     "zh": "整套界面颜色，随主题切换浅色或深色；色卡左浅右深。",
     "en": "Colors for the entire interface, with light and dark variants. Swatches show light on the left, dark on the right."
