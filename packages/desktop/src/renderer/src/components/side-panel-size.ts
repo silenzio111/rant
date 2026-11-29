@@ -45,3 +45,16 @@ export function stackedPanelRatioAtPointer(
   const upperPanelHeight = clientY - containerTop - separatorHeight / 2
   return clampStackedPanelRatio(upperPanelHeight / availableHeight)
 }
+
+// A split's columns each keep room for the chat's toolbar. Below two of them there is no split to
+// size; the component shows one column instead.
+export const MIN_SPLIT_PANE_WIDTH = 400
+export const SPLIT_SEPARATOR_SIZE = 12
+
+// The shares the right column may take while the left one keeps its room too.
+export function splitPaneRatioRange(width: number): { min: number; max: number } {
+  const available = width - SPLIT_SEPARATOR_SIZE
+  if (available <= MIN_SPLIT_PANE_WIDTH * 2) return { min: 0.5, max: 0.5 }
+  const share = MIN_SPLIT_PANE_WIDTH / available
+  return { min: share, max: 1 - share }
+}

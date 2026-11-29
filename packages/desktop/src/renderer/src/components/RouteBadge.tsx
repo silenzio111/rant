@@ -16,7 +16,7 @@ export function RouteBadge({ conversation, locked = false }: { conversation: Pic
   return (
     <span className="route-badge" data-reason={route.reason} data-tooltip={title} aria-label={title}>
       {locked && <LockIcon />}
-      {route.reason === 'agent-unsupported' ? t('RouteBadge.ownAccountShort', { value1: agentLabel(conversation.agent) }) : name}
+      <span className="route-badge-text">{route.reason === 'agent-unsupported' ? t('RouteBadge.ownAccountShort', { value1: agentLabel(conversation.agent) }) : name}</span>
     </span>
   )
 }

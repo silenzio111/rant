@@ -711,7 +711,8 @@ button.squad-member-main { cursor: pointer; }
 .helper-header { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: var(--chat-font-small); }
 .helper-empty { flex: 1; display: grid; place-content: center; margin: 0; padding: 24px; line-height: 1.7; }
 .helper-attention-dot { display: inline-block; flex-shrink: 0; width: 8px; height: 8px; margin-left: 4px; border-radius: 50%; background: var(--warning); }
-.tool-button-dot { position: absolute; top: 4px; right: 4px; }
+/* The to-do count owns the top right; a waiting helper keeps the other corner. */
+.tool-button-dot { position: absolute; top: 4px; left: 4px; }
 .chat-view[data-variant='compact'] { --chat-width: 100%; }
 .chat-view[data-variant='compact'] .chat-list { padding: 12px; gap: 12px; }
 .chat-view[data-variant='compact'] .chat-dock { padding: 8px 12px 12px; }
@@ -732,6 +733,9 @@ button.squad-member-main { cursor: pointer; }
 .project-config-source .project-trust-path { min-width: 0; }
 .project-config-source .button { flex-shrink: 0; }
 .project-config-source .button svg { width: 14px; height: 14px; }
+/* Taller than a short window: the form scrolls and its actions stay in reach. */
+.project-config-dialog > .modal-body { max-height: calc(100vh - 32px); overflow-y: auto; }
+.project-config-dialog .modal-footer { position: sticky; bottom: 0; padding-top: 12px; background: var(--md2-surface-dialog, var(--surface)); }
 .project-config-note { margin: -8px 0 0; font-size: 13px; color: var(--accent); }
 .project-trust-path { margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
 .project-trust-command { display: flex; flex-direction: column; gap: 6px; min-width: 0; }

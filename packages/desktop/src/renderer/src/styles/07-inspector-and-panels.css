@@ -240,13 +240,13 @@
   place-items: center;
   width: 2em;
   height: 2em;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   background: var(--accent-bg);
   color: var(--accent);
 }
 .chat-turn-head-icon svg { width: 1.17em; height: 1.17em; }
-/* While its turn runs, a ring of light turns around the agent's icon; waiting on the user, it
-   holds still in the request's colour. */
+/* While its turn runs, a ring of light turns around the agent's icon, round as the list's status
+   ring; waiting on the user, it holds still in the request's colour. */
 @property --chat-halo { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .chat-turn-head-icon { position: relative; }
 .chat-turn-head-icon[data-live]::before {
@@ -254,7 +254,7 @@
   position: absolute;
   inset: -3px;
   padding: 1.5px;
-  border-radius: calc(var(--radius-sm) + 3px);
+  border-radius: 50%;
   background: conic-gradient(from var(--chat-halo), transparent 0 50%, var(--accent) 85%, transparent);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
@@ -266,14 +266,15 @@
   background: color-mix(in srgb, var(--warning) 70%, transparent);
 }
 @keyframes chat-halo { to { --chat-halo: 360deg; } }
-.chat-turn-head-name { color: var(--text-muted); }
+.chat-turn-head-name { flex-shrink: 0; color: var(--text-muted); white-space: nowrap; }
 .chat-turn-head-model { min-width: 0; overflow: hidden; color: var(--text-3); text-overflow: ellipsis; white-space: nowrap; }
 .chat-turn-head-effort { flex-shrink: 0; color: var(--text-3); white-space: nowrap; }
 .chat-turn-head-model::before,
 .chat-turn-head-effort::before { content: '·'; margin-right: 8px; }
-.chat-turn-head-provider { flex-shrink: 0; color: var(--text-3); white-space: nowrap; }
+.chat-turn-head-provider { flex: 0 1 auto; min-width: 0; overflow: hidden; color: var(--text-3); text-overflow: ellipsis; white-space: nowrap; }
 .chat-turn-head-provider::before { content: '·'; margin-right: 8px; }
-.route-badge { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.route-badge { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; min-width: 0; padding: 1px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+.route-badge-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .route-badge svg { width: 12px; height: 12px; }
 .route-badge[data-reason='agent-unsupported'] { border-style: dashed; color: var(--text-3); }
 .route-badge[data-reason='unavailable'] { border-color: var(--warning); color: var(--warning); }
@@ -978,7 +979,9 @@ summary.agent-group-head:focus-visible { outline: 2px solid var(--focus); outlin
 .overview-todo-line[data-owner='agent'] .overview-todo-text { color: var(--text-muted); }
 /* Checked off on this visit: kept in place, struck through, until the overview is left. */
 .overview-todo-line[data-done] .overview-todo-text, .overview-todo-line[data-done] .overview-todo-group { color: var(--text-3); text-decoration: line-through; }
-.overview-todo-group { flex-shrink: 0; margin-left: auto; font-size: 12px; color: var(--text-3); white-space: nowrap; }
+.overview-todo-group { flex-shrink: 1; min-width: 0; max-width: 45%; margin-left: auto; overflow: hidden; font-size: 12px; color: var(--text-3); text-overflow: ellipsis; white-space: nowrap; }
+/* A line that can be handed over keeps room for that button, so hovering never covers its text. */
+.overview-todo-line[data-owner='agent']:not([data-done]) .overview-todo-group { min-width: 120px; }
 /* Over the group's name while the pointer is on the line, so every line keeps the same columns. */
 .overview-todo-line .overview-actions { position: absolute; right: 0; padding-left: 8px; background: var(--surface); }
 .overview-todo-more { margin: 4px 0 0 34px; font-size: 12px; }

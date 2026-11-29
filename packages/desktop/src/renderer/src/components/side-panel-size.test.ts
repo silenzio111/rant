@@ -5,6 +5,7 @@ import {
   clampSidePanelRatio,
   clampStackedPanelRatio,
   sidePanelRatioAtPointer,
+  splitPaneRatioRange,
   stackedPanelRatioAtPointer
 } from './side-panel-size'
 
@@ -47,5 +48,18 @@ describe('stacked panel sizing', () => {
 
   it('falls back to the default when no shared height is available', () => {
     expect(stackedPanelRatioAtPointer(100, 100, 8, 8)).toBe(DEFAULT_STACKED_PANEL_RATIO)
+  })
+})
+
+describe('split pane sizing', () => {
+  it('keeps both columns roomy at the chosen share', () => {
+    expect(splitPaneRatioRange(900).min).toBeCloseTo(400 / 888)
+    expect(splitPaneRatioRange(900).max).toBeCloseTo(1 - 400 / 888)
+    expect(splitPaneRatioRange(1600).min).toBeCloseTo(400 / 1588)
+    expect(splitPaneRatioRange(1600).max).toBeCloseTo(1 - 400 / 1588)
+  })
+
+  it('splits evenly when two columns just fit', () => {
+    expect(splitPaneRatioRange(812)).toEqual({ min: 0.5, max: 0.5 })
   })
 })

@@ -274,7 +274,7 @@
 
 .chat-request { padding: 12px; display: flex; flex-direction: column; gap: 8px; border-color: var(--border-2); }
 .chat-request-title { font-weight: 600; overflow-wrap: anywhere; }
-.chat-request-detail { margin: 0; }
+.chat-request-detail { margin: 0; overflow-wrap: anywhere; }
 .chat-request .chat-diffs { padding: 0; }
 .chat-request .chat-tool-io { border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .chat-request-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -1306,11 +1306,14 @@
 /* The input's toolbar, inside its box under the text. */
 .chat-options {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
+  gap: 4px 2px;
   min-height: 28px;
   padding: 0 6px 6px;
 }
+/* A provider's name gives way to the controls after it: the composer keeps its send. */
+.chat-options > .route-badge { flex-shrink: 1; min-width: 0; max-width: 45%; }
 
 
 /* The composer's choices: a value as wide as its words with a small chevron, opening a menu above
@@ -1500,6 +1503,7 @@
   list-style: none;
 }
 .chat-todos li { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px dashed var(--border-2); color: var(--text-muted); line-height: 1.5; }
+.chat-todo-text { min-width: 0; overflow-wrap: anywhere; }
 .chat-todos li:last-child { border-bottom: 0; }
 .chat-todo-mark {
   flex: none;

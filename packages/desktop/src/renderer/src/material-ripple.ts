@@ -2,7 +2,10 @@
 // capture-phase and global so every existing button gets one without a wrapper component.
 
 const HOST = 'md2-ripple-host'
+// Only a host that is not positioned already needs one; an absolute button must keep its place.
+const STATIC_HOST = 'md2-ripple-static'
 const RIPPLE = 'md2-ripple'
+const RIPPLE_LAYER = 'md2-ripple-layer'
 
 function rippleTarget(event: PointerEvent): HTMLElement | null {
   const node = event.target
@@ -23,11 +26,16 @@ function addRipple(target: HTMLElement, event: PointerEvent): void {
   ripple.style.height = `${size}px`
   ripple.style.left = `${event.clientX - rect.left - size / 2}px`
   ripple.style.top = `${event.clientY - rect.top - size / 2}px`
+  // The layer clips the ripple to the control's shape without hiding a tooltip the control owns.
+  const layer = document.createElement('span')
+  layer.className = RIPPLE_LAYER
+  layer.append(ripple)
   target.classList.add(HOST)
-  target.append(ripple)
+  if (getComputedStyle(target).position === 'static') target.classList.add(STATIC_HOST)
+  target.append(layer)
   const remove = () => {
-    ripple.remove()
-    if (!target.querySelector(`.${RIPPLE}`)) target.classList.remove(HOST)
+    layer.remove()
+    if (!target.querySelector(`.${RIPPLE}`)) target.classList.remove(HOST, STATIC_HOST)
   }
   ripple.addEventListener('animationend', remove, { once: true })
   // animationend does not fire when reduced motion suppresses the animation.

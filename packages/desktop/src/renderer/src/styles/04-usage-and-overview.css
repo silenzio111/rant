@@ -1370,7 +1370,8 @@
 .provider-check { overflow-wrap: anywhere; }
 .provider-settings-form .warning { color: var(--warning); }
 .provider-models-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.provider-model-table { display: flex; flex-direction: column; gap: 6px; }
+/* Its columns keep a minimum width; on a narrow settings page the table scrolls, not the page. */
+.provider-model-table { display: flex; flex-direction: column; gap: 6px; max-width: 100%; overflow-x: auto; }
 .provider-model-row { display: grid; grid-template-columns: minmax(140px, 1.4fr) minmax(90px, 1fr) 84px 84px minmax(90px, 1fr) 24px; align-items: center; gap: 8px; }
 .provider-model-table[data-images='true'] .provider-model-row { grid-template-columns: minmax(140px, 1.4fr) minmax(90px, 1fr) 84px 84px minmax(90px, 1fr) 56px 24px; }
 .provider-model-row-head { color: var(--text-muted); font-size: 12px; }
