@@ -2744,7 +2744,7 @@ dependencies = [
 
 [[package]]
 name = "rant"
-version = "0.22.1-beta.5"
+version = "0.22.1-beta.6"
 dependencies = [
  "base64 0.22.1",
  "block2",
