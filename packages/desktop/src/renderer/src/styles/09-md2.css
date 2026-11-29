@@ -1,7 +1,8 @@
 /* Material Design 2 as a complete alternate interface language. It is not a sixth palette: the
    colours, elevation, shapes and state layers below replace the palette while data-design is md2.
-   The default Rant look and its rules are in docs/DESIGN.md. */
-:root[data-design='md2'] {
+   Like data-palette, the attribute retints the element it is on, which is how the settings preview
+   follows the chosen design. The default Rant look and its rules are in docs/DESIGN.md. */
+[data-design='md2'] {
   --md2-primary: light-dark(#6200ee, #bb86fc);
   --md2-primary-variant: light-dark(#3700b3, #3700b3);
   --md2-secondary: light-dark(#018786, #03dac6);
@@ -155,6 +156,16 @@
   color: var(--text-3);
 }
 
+/* Some actions stay focusable to explain why they cannot run; they still read as disabled. */
+:root[data-design='md2'] .button.primary[aria-disabled='true']:not(:disabled),
+:root[data-design='md2'] .button.primary[aria-disabled='true']:hover:not(:disabled),
+:root[data-design='md2'] .button.primary[aria-disabled='true']:active:not(:disabled) {
+  border-color: transparent;
+  background: var(--fill);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
 :root[data-design='md2'] .button kbd {
   opacity: 0.7;
 }
@@ -210,7 +221,7 @@
 
 /* Filled text fields: a surface wash with a one-pixel underline that turns into a two-pixel
    primary line on focus. */
-:root[data-design='md2'] .input,
+:root[data-design='md2'] .input:not(.title-input),
 :root[data-design='md2'] .modal-input,
 :root[data-design='md2'] .modal-textarea {
   border: 0;
@@ -221,14 +232,14 @@
   transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
-:root[data-design='md2'] .input:hover:not(:disabled),
+:root[data-design='md2'] .input:not(.title-input):hover:not(:disabled),
 :root[data-design='md2'] .modal-input:hover:not(:disabled),
 :root[data-design='md2'] .modal-textarea:hover:not(:disabled) {
   border-bottom-color: var(--md2-field-hover);
   background: color-mix(in srgb, var(--fill) 75%, var(--text) 4%);
 }
 
-:root[data-design='md2'] .input:focus,
+:root[data-design='md2'] .input:not(.title-input):focus,
 :root[data-design='md2'] .modal-input:focus,
 :root[data-design='md2'] .modal-textarea:focus {
   outline: none;
@@ -236,17 +247,21 @@
   box-shadow: inset 0 -1px 0 var(--accent);
 }
 
+/* An invalid field keeps its warning underline through hover and focus, where the fill and focus
+   rules would otherwise replace it with the primary line. */
+:root[data-design='md2'] :is(.input, .modal-input, .modal-textarea)[aria-invalid='true'],
+:root[data-design='md2'] :is(.input, .modal-input, .modal-textarea)[aria-invalid='true']:hover:not(:disabled),
+:root[data-design='md2'] :is(.input, .modal-input, .modal-textarea)[aria-invalid='true']:focus {
+  border-bottom-color: var(--warning);
+}
+
+:root[data-design='md2'] :is(.input, .modal-input, .modal-textarea)[aria-invalid='true']:focus {
+  box-shadow: inset 0 -1px 0 var(--warning);
+}
+
 :root[data-design='md2'] input::placeholder,
 :root[data-design='md2'] textarea::placeholder {
   color: var(--md2-placeholder);
-}
-
-:root[data-design='md2'] .title-input {
-  padding-inline: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
 }
 
 /* Cards: the raised surface is where Material's elevation is most visible. */
@@ -259,6 +274,15 @@
 
 :root[data-design='md2'] :is(.task-card, .agent-card, .squad-card, .browser-site-card, .markdown-community-card, .pet-style-card, .pg-card, .update-card):hover {
   box-shadow: var(--md2-elevation-4);
+}
+
+/* A storage group or another SettingsGroup inside a section's card is a group of rows, not a
+   second raised card. */
+:root[data-design='md2'] .settings .settings-card .settings-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 :root[data-design='md2'] .chat-subagent-card:hover,
@@ -287,6 +311,28 @@
   box-shadow: var(--md2-elevation-4), inset 0 -2px 0 var(--accent);
 }
 
+/* The composer's running and awaiting states are information, not decoration: keep their border
+   and tint on top of the raised surface, including when the input has focus. */
+:root[data-design='md2'] .chat-input-card[data-working] {
+  border: 1px solid color-mix(in srgb, var(--status-running) 30%, var(--border));
+}
+
+:root[data-design='md2'] .chat-input-card[data-awaiting] {
+  border: 1px solid var(--warning);
+  background: color-mix(in srgb, var(--warning) 6%, var(--surface-elevated));
+}
+
+:root[data-design='md2'] .chat-input-card[data-awaiting]:focus-within {
+  border-color: var(--warning);
+  box-shadow: var(--md2-elevation-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-design='md2'] .chat-input-card[data-working] {
+    border-color: color-mix(in srgb, var(--status-running) 45%, var(--border));
+  }
+}
+
 /* Menus and dialogs sit on their own elevation, with square-ish Material corners. */
 :root[data-design='md2'] .menu {
   padding: 8px 0;
@@ -307,6 +353,11 @@
 :root[data-design='md2'] .menu-item:hover,
 :root[data-design='md2'] .menu-item:focus-visible {
   background: var(--fill);
+}
+
+/* The conversation's fixed primary project is a label in the project menu, not an action. */
+:root[data-design='md2'] .menu-item.chat-projects-primary:hover {
+  background: transparent;
 }
 
 :root[data-design='md2'] .menu-label {
@@ -529,6 +580,16 @@
   color: inherit;
 }
 
+/* The snackbar is inverse, so its dismiss button must take the snackbar's ink, not the page's. */
+:root[data-design='md2'] .toast :is(.icon-button, .tool-button) {
+  color: inherit;
+}
+
+:root[data-design='md2'] .toast :is(.icon-button, .tool-button):hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: inherit;
+}
+
 :root[data-design='md2'] .link-button {
   color: var(--accent);
   font-weight: 500;
@@ -578,8 +639,9 @@
   box-shadow: 0 -2px 4px -1px rgb(0 0 0 / 20%), 0 -1px 10px 0 rgb(0 0 0 / 12%);
 }
 
-:root[data-design='md2'] .detail-header,
-:root[data-design='md2'] .titlebar-drag {
+/* The detail header is the Material top app bar. The settings page's titlebar-drag is only the
+   macOS window drag strip, so it stays flat instead of reading as an empty toolbar. */
+:root[data-design='md2'] .detail-header {
   box-shadow: 0 2px 4px -1px rgb(0 0 0 / 20%), 0 4px 5px 0 rgb(0 0 0 / 14%);
 }
 
@@ -630,8 +692,9 @@
   color: var(--text);
 }
 
-/* Panels and previews that float over the page take Material's higher elevations. */
-:root[data-design='md2'] .side-panel {
+/* Panels and previews that float over the page take Material's higher elevations. Docked panels
+   are part of the window chrome: they keep the line that separates them from the chat. */
+:root[data-design='md2'] .side-panel:not(.utility-panel-dock > .side-panel):not(.panel-window > .side-panel) {
   border: 0;
   border-radius: var(--radius);
   background: var(--surface-float);
@@ -746,11 +809,12 @@
   vertical-align: middle;
 }
 
-/* Every editable field, including the many one-off inputs that do not use .input, gets the same
-   filled Material field. Inline editors keep their own chrome. */
-:root[data-design='md2'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.title-input):not(.selection-comment-input):not(.xterm-helper-textarea),
-:root[data-design='md2'] textarea:not(.xterm-helper-textarea):not(.selection-comment-input),
-:root[data-design='md2'] select {
+/* Every editable field that does not use .input gets the same filled Material field. Fields with
+   .input are styled above; compound fields draw their chrome on their wrapper. Keeping the
+   exclusions inside :where() leaves the rule low enough for component states to win. */
+:root[data-design='md2'] input:not(.input):where(:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.chat-input)),
+:root[data-design='md2'] textarea:not(.input):where(:not(.xterm-helper-textarea):not(.selection-comment-input):not(.chat-input)),
+:root[data-design='md2'] select:not(.input) {
   border: 0;
   border-bottom: 1px solid var(--md2-field-idle);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
@@ -759,24 +823,24 @@
   transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
-:root[data-design='md2'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.title-input):not(.selection-comment-input):not(.xterm-helper-textarea):hover:not(:disabled),
-:root[data-design='md2'] textarea:not(.xterm-helper-textarea):not(.selection-comment-input):hover:not(:disabled),
-:root[data-design='md2'] select:hover:not(:disabled) {
+:root[data-design='md2'] input:not(.input):where(:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.chat-input)):hover:not(:disabled),
+:root[data-design='md2'] textarea:not(.input):where(:not(.xterm-helper-textarea):not(.selection-comment-input):not(.chat-input)):hover:not(:disabled),
+:root[data-design='md2'] select:not(.input):hover:not(:disabled) {
   border-bottom-color: var(--md2-field-hover);
   background: color-mix(in srgb, var(--fill) 75%, var(--text) 4%);
 }
 
-:root[data-design='md2'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.title-input):not(.selection-comment-input):not(.xterm-helper-textarea):focus,
-:root[data-design='md2'] textarea:not(.xterm-helper-textarea):not(.selection-comment-input):focus,
-:root[data-design='md2'] select:focus {
+:root[data-design='md2'] input:not(.input):where(:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.chat-input)):focus,
+:root[data-design='md2'] textarea:not(.input):where(:not(.xterm-helper-textarea):not(.selection-comment-input):not(.chat-input)):focus,
+:root[data-design='md2'] select:not(.input):focus {
   outline: none;
   border-bottom-color: var(--accent);
   box-shadow: inset 0 -1px 0 var(--accent);
 }
 
-:root[data-design='md2'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.title-input):not(.selection-comment-input):not(.xterm-helper-textarea):disabled,
-:root[data-design='md2'] textarea:not(.xterm-helper-textarea):not(.selection-comment-input):disabled,
-:root[data-design='md2'] select:disabled {
+:root[data-design='md2'] input:not(.input):where(:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.chat-input)):disabled,
+:root[data-design='md2'] textarea:not(.input):where(:not(.xterm-helper-textarea):not(.selection-comment-input):not(.chat-input)):disabled,
+:root[data-design='md2'] select:not(.input):disabled {
   border-bottom-color: var(--border);
   background: color-mix(in srgb, var(--fill) 50%, transparent);
   color: var(--text-3);
@@ -1026,12 +1090,31 @@
   font-size: 12px;
 }
 
-/* Inner fields that already sit in a field wrapper keep the wrapper's chrome. */
-:root[data-design='md2'] .file-tree-filter input,
-:root[data-design='md2'] .file-search-input,
-:root[data-design='md2'] .diff-comment-draft input,
-:root[data-design='md2'] .search-palette-field input {
+/* Fields inside a compound field draw their chrome on the wrapper, never a second underline. */
+:root[data-design='md2'] :is(.file-tree-filter, .search-palette-field, .diff-comment-draft) input {
   border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-design='md2'] :is(.file-tree-filter, .search-palette-field, .diff-comment-draft) input:hover:not(:disabled) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-design='md2'] :is(.file-tree-filter, .search-palette-field, .diff-comment-draft) input:focus {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-design='md2'] :is(.file-tree-filter, .search-palette-field, .diff-comment-draft) input:disabled {
+  border: 0;
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
