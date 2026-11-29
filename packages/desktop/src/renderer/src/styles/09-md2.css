@@ -11,6 +11,7 @@
   --md2-surface: light-dark(#ffffff, #1e1e1e);
   --md2-surface-elevated: light-dark(#ffffff, #232323);
   --md2-surface-float: light-dark(#ffffff, #2c2c2c);
+  --md2-surface-dialog: light-dark(#ffffff, #383838);
   --md2-on-primary: light-dark(#ffffff, #000000);
   --md2-on-secondary: light-dark(#ffffff, #000000);
   --md2-on-bg: light-dark(rgb(0 0 0 / 87%), rgb(255 255 255 / 87%));
@@ -18,6 +19,10 @@
   --md2-on-bg-faint: light-dark(rgb(0 0 0 / 38%), rgb(255 255 255 / 38%));
   --md2-outline: light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 12%));
   --md2-outline-strong: light-dark(rgb(0 0 0 / 24%), rgb(255 255 255 / 24%));
+  /* Filled fields use their own underline scale, lighter than an outlined container. */
+  --md2-field-idle: light-dark(rgb(0 0 0 / 42%), rgb(255 255 255 / 42%));
+  --md2-field-hover: light-dark(rgb(0 0 0 / 87%), rgb(255 255 255 / 87%));
+  --md2-placeholder: light-dark(rgb(0 0 0 / 54%), rgb(255 255 255 / 54%));
   --md2-hover: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 8%));
   --md2-pressed: light-dark(rgb(0 0 0 / 12%), rgb(255 255 255 / 16%));
   --md2-primary-wash: light-dark(rgb(98 0 238 / 8%), rgb(187 134 252 / 16%));
@@ -93,13 +98,13 @@
 :root[data-design='md2'] .button {
   height: 36px;
   padding: 0 16px;
-  border: 1px solid var(--border-2);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--accent);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.04em;
+  letter-spacing: 1.25px;
   text-transform: uppercase;
   transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -126,6 +131,7 @@
 }
 
 :root[data-design='md2'] .button.ghost {
+  padding-inline: 8px;
   border-color: transparent;
   background: transparent;
   color: var(--accent);
@@ -167,7 +173,7 @@
 :root[data-design='md2'] .segmented {
   gap: 0;
   padding: 0;
-  border: 1px solid var(--border-2);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: transparent;
 }
@@ -176,8 +182,10 @@
   height: 32px;
   border-radius: 3px;
   color: var(--text-muted);
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.03em;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
 }
 
 :root[data-design='md2'] .segmented button + button {
@@ -206,7 +214,7 @@
 :root[data-design='md2'] .modal-input,
 :root[data-design='md2'] .modal-textarea {
   border: 0;
-  border-bottom: 1px solid var(--border-2);
+  border-bottom: 1px solid var(--md2-field-idle);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--fill);
   box-shadow: none;
@@ -216,6 +224,7 @@
 :root[data-design='md2'] .input:hover:not(:disabled),
 :root[data-design='md2'] .modal-input:hover:not(:disabled),
 :root[data-design='md2'] .modal-textarea:hover:not(:disabled) {
+  border-bottom-color: var(--md2-field-hover);
   background: color-mix(in srgb, var(--fill) 75%, var(--text) 4%);
 }
 
@@ -227,6 +236,11 @@
   box-shadow: inset 0 -1px 0 var(--accent);
 }
 
+:root[data-design='md2'] input::placeholder,
+:root[data-design='md2'] textarea::placeholder {
+  color: var(--md2-placeholder);
+}
+
 :root[data-design='md2'] .title-input {
   padding-inline: 0;
   border: 0;
@@ -236,7 +250,7 @@
 }
 
 /* Cards: the raised surface is where Material's elevation is most visible. */
-:root[data-design='md2'] :is(.settings-card, .task-card, .usage-card, .maintenance-card, .agent-card, .squad-card, .browser-site-card, .chat-quote-card, .chat-subagent-card, .chat-send-card, .markdown-community-card, .pet-style-card, .pg-card, .update-card) {
+:root[data-design='md2'] :is(.settings-card, .task-card, .usage-card, .maintenance-card, .agent-card, .squad-card, .browser-site-card, .chat-quote-card, .chat-subagent-card, .markdown-community-card, .pet-style-card, .pg-card, .update-card) {
   border: 0;
   border-radius: var(--radius);
   background: var(--surface);
@@ -247,10 +261,24 @@
   box-shadow: var(--md2-elevation-4);
 }
 
+:root[data-design='md2'] .chat-subagent-card:hover,
+:root[data-design='md2'] .chat-subagent-card:focus-visible {
+  background: linear-gradient(var(--fill), var(--fill)), var(--surface);
+}
+
+:root[data-design='md2'] .chat-subagent-card[aria-expanded='true'] {
+  background: linear-gradient(var(--fill-2), var(--fill-2)), var(--surface);
+}
+
+:root[data-design='md2'] :is(.task-card, .agent-card, .squad-card, .usage-card, .settings-card) :is(h2, h3, h4) {
+  font-weight: 500;
+  letter-spacing: 0.0125em;
+}
+
 :root[data-design='md2'] .chat-input-card {
   border: 0;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--surface-elevated);
   box-shadow: var(--md2-elevation-4);
 }
 
@@ -264,7 +292,7 @@
   padding: 8px 0;
   border: 0;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--surface-float);
   box-shadow: var(--md2-elevation-8);
 }
 
@@ -272,6 +300,8 @@
   min-height: 32px;
   padding: 6px 16px;
   border-radius: 0;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 :root[data-design='md2'] .menu-item:hover,
@@ -283,7 +313,7 @@
   padding: 8px 16px 4px;
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
 }
 
@@ -296,10 +326,40 @@
   padding: 8px 16px;
 }
 
+/* The ways to send are a menu above the composer, not the inverted tooltip Rant draws. */
+:root[data-design='md2'] .chat-send-card {
+  padding: 8px 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-float);
+  color: var(--text);
+  box-shadow: var(--md2-elevation-8);
+}
+
+:root[data-design='md2'] .chat-send-card-note {
+  padding: 4px 16px 8px;
+  color: var(--text-muted);
+}
+
+:root[data-design='md2'] .chat-send-card-row {
+  min-height: 32px;
+  padding: 4px 16px;
+  border-radius: 0;
+  color: var(--text);
+}
+
+:root[data-design='md2'] .chat-send-card-row:hover:not(:disabled) {
+  background: var(--fill);
+}
+
+:root[data-design='md2'] .chat-send-card-keys kbd {
+  border-color: var(--border-2);
+}
+
 :root[data-design='md2'] .modal {
   border: 0;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--md2-surface-dialog);
   box-shadow: var(--md2-elevation-24);
 }
 
@@ -316,6 +376,61 @@
   font-size: 20px;
   font-weight: 500;
   letter-spacing: 0.0125em;
+}
+
+/* Material dialogs put their actions in the body as text buttons, not a filled bar. */
+:root[data-design='md2'] .confirm-dialog-body {
+  gap: 20px 16px;
+  padding: 24px;
+}
+
+:root[data-design='md2'] .confirm-dialog-text h2 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.0125em;
+  line-height: 1.3;
+}
+
+:root[data-design='md2'] .confirm-dialog-text p {
+  font-size: 14px;
+}
+
+:root[data-design='md2'] :is(.confirm-dialog-footer, .modal-footer) .button {
+  padding-inline: 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  box-shadow: none;
+}
+
+:root[data-design='md2'] :is(.confirm-dialog-footer, .modal-footer) .button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-bg);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+:root[data-design='md2'] :is(.confirm-dialog-footer, .modal-footer) .button.primary {
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent);
+  box-shadow: none;
+}
+
+:root[data-design='md2'] :is(.confirm-dialog-footer, .modal-footer) .button.danger {
+  border-color: transparent;
+  background: transparent;
+  color: var(--danger);
+}
+
+:root[data-design='md2'] :is(.confirm-dialog-footer, .modal-footer) .button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+:root[data-design='md2'] :is(.confirm-dialog-footer, .modal-footer) .button:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-3);
 }
 
 :root[data-design='md2'] .modal .modal-input {
@@ -336,7 +451,7 @@
 :root[data-design='md2'] :is(.inspector-tabs, .inbox-tabs) [role='tab'],
 :root[data-design='md2'] .search-palette-tab {
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 1.25px;
   font-weight: 500;
 }
 
@@ -346,7 +461,7 @@
 }
 
 :root[data-design='md2'] .chip {
-  border-color: var(--border-2);
+  border-color: var(--border);
   border-radius: 16px;
   background: var(--surface);
 }
@@ -363,20 +478,34 @@
 
 :root[data-design='md2'] .switch-track::after {
   top: -3px;
-  left: -2px;
+  left: -3px;
   width: 20px;
   height: 20px;
-  background: var(--surface);
+  background: light-dark(#fafafa, #bdbdbd);
   box-shadow: var(--md2-elevation-1);
 }
 
 :root[data-design='md2'] .switch input:checked + .switch-track {
-  background: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 54%, transparent);
 }
 
 :root[data-design='md2'] .switch input:checked + .switch-track::after {
   background: var(--accent);
-  transform: translateX(16px);
+  transform: translateX(20px);
+}
+
+:root[data-design='md2'] .switch input:disabled + .switch-track {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+:root[data-design='md2'] .switch input:disabled + .switch-track::after {
+  background: color-mix(in srgb, var(--text) 38%, transparent);
+  box-shadow: none;
+}
+
+/* The disabled colours above are already Material's; the base switch's extra fade would double it. */
+:root[data-design='md2'] .switch:has(input:disabled) {
+  opacity: 1;
 }
 
 :root[data-design='md2'] input[type='range'],
@@ -386,11 +515,13 @@
 }
 
 :root[data-design='md2'] .toast {
+  min-height: 48px;
   padding: 12px 16px;
   border: 0;
   border-radius: var(--radius);
   background: light-dark(#323232, #e0e0e0);
   color: light-dark(#ffffff, #000000);
+  font-size: 14px;
   box-shadow: var(--md2-elevation-6);
 }
 
@@ -406,7 +537,7 @@
 :root[data-design='md2'] .settings-subsection-title {
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 1.5px;
   text-transform: uppercase;
 }
 
@@ -420,7 +551,7 @@
   position: absolute;
   border-radius: 50%;
   background: currentColor;
-  opacity: 0.24;
+  opacity: 0.12;
   pointer-events: none;
   transform: scale(0);
   animation: md2-ripple 0.45s cubic-bezier(0.4, 0, 0.2, 1);
@@ -466,52 +597,17 @@
   background: light-dark(#616161, #e0e0e0);
   color: light-dark(#ffffff, #000000);
   box-shadow: var(--md2-elevation-4);
-  font-size: 12px;
+  font-size: 10px;
+  font-weight: 500;
   line-height: 1.4;
 }
 
-/* A 2dp track and a 12dp thumb, with the primary color and a state ring on focus. */
+/* The platform range already draws a filled primary track and thumb from accent-color, which is
+   closer to Material's continuous slider than a hand-painted track that loses the filled side. */
 :root[data-design='md2'] input[type='range'] {
-  appearance: none;
   height: 24px;
-  background: transparent;
+  accent-color: var(--accent);
   cursor: pointer;
-}
-
-:root[data-design='md2'] input[type='range']::-webkit-slider-runnable-track {
-  height: 2px;
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--text) 24%, transparent);
-}
-
-:root[data-design='md2'] input[type='range']::-webkit-slider-thumb {
-  appearance: none;
-  width: 12px;
-  height: 12px;
-  margin-top: -5px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 0 transparent;
-  transition: box-shadow 0.15s;
-}
-
-:root[data-design='md2'] input[type='range']:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 12px var(--accent-bg);
-}
-
-:root[data-design='md2'] input[type='range']::-moz-range-track {
-  height: 2px;
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--text) 24%, transparent);
-}
-
-:root[data-design='md2'] input[type='range']::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent);
 }
 
 /* Sent messages use a primary wash rather than the neutral Rant bubble. */
@@ -520,6 +616,448 @@
   background: color-mix(in srgb, var(--accent) 8%, var(--surface));
 }
 
+/* Toolbar icons are round Material icon buttons with a state layer, not Rant's rounded squares. */
+:root[data-design='md2'] .tool-button {
+  border-radius: 50%;
+  color: var(--text-muted);
+  transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root[data-design='md2'] .tool-button:hover,
+:root[data-design='md2'] .tool-button[aria-expanded='true'],
+:root[data-design='md2'] .tool-button[aria-pressed='true'] {
+  background: var(--fill);
+  color: var(--text);
+}
+
+/* Panels and previews that float over the page take Material's higher elevations. */
+:root[data-design='md2'] .side-panel {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-float);
+  box-shadow: var(--md2-elevation-8);
+}
+
+:root[data-design='md2'] .conversation-peek {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-float);
+  box-shadow: var(--md2-elevation-8);
+}
+
+:root[data-design='md2'] .selection-comment-box {
+  border-radius: var(--radius);
+  background: var(--surface-float);
+  box-shadow: var(--md2-elevation-8);
+}
+
+:root[data-design='md2'] .image-viewer {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--md2-surface-dialog);
+  box-shadow: var(--md2-elevation-24);
+}
+
+:root[data-design='md2'] .image-viewer::backdrop {
+  background: rgb(0 0 0 / 32%);
+}
+
+:root[data-design='md2'] .pet-bubble {
+  border-radius: var(--radius);
+  background: var(--surface-float);
+  box-shadow: var(--md2-elevation-8);
+}
+
+/* The command palette's field is a filled text field, like the rest of the theme. */
+:root[data-design='md2'] .search-palette-field {
+  margin: 12px 16px 0;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--md2-field-idle);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--fill);
+}
+
+:root[data-design='md2'] .search-palette-field:focus-within {
+  border-bottom-color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+/* Composer and picker triggers read as filled fields. */
+:root[data-design='md2'] .chat-picker {
+  border-radius: var(--radius-sm);
+  border-color: transparent;
+  background: var(--fill);
+}
+
+/* Permanent navigation drawers sit on their own surface; a backdrop keeps showing through. */
+:root[data-design='md2']:not([data-backdrop]) :is(.sidebar, .settings-nav) {
+  background: var(--surface);
+}
+
+/* Navigation entries get the drawer's rounded selection shape. */
+:root[data-design='md2'] .sidebar-navigation .inbox-entry,
+:root[data-design='md2'] .settings-nav-item,
+:root[data-design='md2'] .inbox-entry {
+  border-radius: var(--radius-sm);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :root[data-design='md2'] input[type='range']::-webkit-slider-thumb { transition: none; }
+  :root[data-design='md2'] .tool-button { transition: none; }
+}
+
+/* Native form controls follow the same primary color, and cards lift with Material's standard
+   easing rather than jumping between shadows. */
+:root[data-design='md2'] {
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+}
+
+:root[data-design='md2'] ::selection {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--text);
+}
+
+:root[data-design='md2'] :is(.settings-card, .task-card, .usage-card, .maintenance-card, .agent-card, .squad-card, .browser-site-card, .chat-quote-card, .chat-subagent-card, .markdown-community-card, .pet-style-card, .pg-card, .update-card, .wallpaper-card) {
+  transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-design='md2'] :is(.settings-card, .task-card, .usage-card, .maintenance-card, .agent-card, .squad-card, .browser-site-card, .chat-quote-card, .chat-subagent-card, .markdown-community-card, .pet-style-card, .pg-card, .update-card, .wallpaper-card) {
+    transition: none;
+  }
+}
+
+/* Material selection controls are 18dp checkboxes and 20dp radios, drawn by the platform in the
+   primary color. */
+:root[data-design='md2'] input[type='checkbox']:not([role='switch']) {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  vertical-align: middle;
+}
+
+:root[data-design='md2'] input[type='radio']:not([role='switch']) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  vertical-align: middle;
+}
+
+/* Every editable field, including the many one-off inputs that do not use .input, gets the same
+   filled Material field. Inline editors keep their own chrome. */
+:root[data-design='md2'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.title-input):not(.selection-comment-input):not(.xterm-helper-textarea),
+:root[data-design='md2'] textarea:not(.xterm-helper-textarea):not(.selection-comment-input),
+:root[data-design='md2'] select {
+  border: 0;
+  border-bottom: 1px solid var(--md2-field-idle);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--fill);
+  box-shadow: none;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+:root[data-design='md2'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.title-input):not(.selection-comment-input):not(.xterm-helper-textarea):hover:not(:disabled),
+:root[data-design='md2'] textarea:not(.xterm-helper-textarea):not(.selection-comment-input):hover:not(:disabled),
+:root[data-design='md2'] select:hover:not(:disabled) {
+  border-bottom-color: var(--md2-field-hover);
+  background: color-mix(in srgb, var(--fill) 75%, var(--text) 4%);
+}
+
+:root[data-design='md2'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.title-input):not(.selection-comment-input):not(.xterm-helper-textarea):focus,
+:root[data-design='md2'] textarea:not(.xterm-helper-textarea):not(.selection-comment-input):focus,
+:root[data-design='md2'] select:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+:root[data-design='md2'] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.title-input):not(.selection-comment-input):not(.xterm-helper-textarea):disabled,
+:root[data-design='md2'] textarea:not(.xterm-helper-textarea):not(.selection-comment-input):disabled,
+:root[data-design='md2'] select:disabled {
+  border-bottom-color: var(--border);
+  background: color-mix(in srgb, var(--fill) 50%, transparent);
+  color: var(--text-3);
+}
+
+:root[data-design='md2'] .search-palette-field input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Material tabs are transparent with a primary indicator, not the filled pills Rant uses. */
+:root[data-design='md2'] :is(.inspector-tabs, .inbox-tabs) [role='tab'] {
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-design='md2'] :is(.inspector-tabs, .inbox-tabs) [role='tab'][aria-selected='true'] {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  font-weight: 500;
+}
+
+:root[data-design='md2'] .search-palette-tab {
+  border-radius: 0;
+  background: transparent;
+}
+
+:root[data-design='md2'] .search-palette-tab[aria-selected='true'] {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  font-weight: 500;
+}
+
+:root[data-design='md2'] .search-palette-row[aria-selected='true'] {
+  background: var(--accent-bg);
+}
+
+:root[data-design='md2'] .search-palette-row[aria-selected='true'] :is(.search-palette-title, .search-palette-icon) {
+  color: var(--accent);
+}
+
+:root[data-design='md2'] .settings-nav-item[aria-current='page'] {
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+/* A selected row is the drawer's primary-washed item, not a raised card. */
+:root[data-design='md2'] .task-row[aria-current='true'] {
+  border-color: transparent;
+  background: var(--accent-bg);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+/* Page and panel titles follow Material's lighter headline weight. */
+:root[data-design='md2'] :is(.settings h2, .detail-header h1, .image-viewer-title, .chat-preview-title, .git-panel-title) {
+  font-weight: 500;
+  letter-spacing: 0.0125em;
+}
+
+/* Material's linear progress is a thin 4dp track with a primary fill. */
+:root[data-design='md2'] progress {
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  overflow: hidden;
+}
+
+:root[data-design='md2'] progress::-webkit-progress-bar {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+:root[data-design='md2'] progress::-webkit-progress-value {
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+:root[data-design='md2'] progress::-moz-progress-bar {
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* Chips keep their compact desktop size but take Material's 32dp rhythm where there is room. */
+:root[data-design='md2'] .chip {
+  min-height: 28px;
+}
+
+/* Data tables: overline headers, 52dp rows and a state layer on hover. */
+:root[data-design='md2'] :is(.dashboard-models, .usage-table) {
+  border-collapse: collapse;
+}
+
+:root[data-design='md2'] :is(.dashboard-models, .usage-table) th {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+:root[data-design='md2'] :is(.dashboard-models, .usage-table) td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+:root[data-design='md2'] :is(.dashboard-models, .usage-table) tbody tr:hover td {
+  background: var(--fill);
+}
+
+/* Steppers use Material text buttons on a filled track. */
+:root[data-design='md2'] .stepper {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+}
+
+:root[data-design='md2'] .stepper button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--accent);
+}
+
+:root[data-design='md2'] .stepper button:hover:not(:disabled) {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+/* Selection in the file tree and small branch actions follow the primary wash. */
+:root[data-design='md2'] .file-tree-row[aria-selected='true'] {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+:root[data-design='md2'] .branch-action-button {
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: var(--text-muted);
+}
+
+:root[data-design='md2'] .branch-action-button:hover:not(:disabled) {
+  background: var(--fill-2);
+  color: var(--text);
+}
+
+/* Material's desktop top app bar is 56dp; the rest of the window keeps its own rhythm. */
+:root[data-design='md2'][data-titlebar='inset'] {
+  --titlebar-height: 56px;
+}
+
+/* The remaining page-level card surfaces: overview/dashboard panels, KPI tiles, to-do groups
+   and task-board columns. */
+:root[data-design='md2'] :is(.overview-panel, .dashboard-panel, .dashboard-kpi, .todo-group) {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--md2-elevation-1);
+}
+
+:root[data-design='md2'] .task-board-column {
+  border: 0;
+  border-radius: var(--radius);
+  background: linear-gradient(var(--column-tint), var(--column-tint)), var(--surface);
+  box-shadow: var(--md2-elevation-1);
+}
+
+:root[data-design='md2'] .task-board-column-title {
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(var(--column-tint), var(--column-tint)), var(--surface);
+  font-weight: 500;
+  letter-spacing: 0.0125em;
+}
+
+/* The send control is the composer's mini FAB. */
+:root[data-design='md2'] .chat-input-button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: var(--md2-elevation-2);
+  transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root[data-design='md2'] .chat-input-button:hover:not(:disabled) {
+  box-shadow: var(--md2-elevation-4);
+}
+
+:root[data-design='md2'] .chat-input-button:disabled {
+  background: var(--fill-2);
+  color: var(--text-3);
+  box-shadow: none;
+}
+
+/* Inbox rows read as a Material list on a card. */
+:root[data-design='md2'] .inbox-list {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--md2-elevation-1);
+}
+
+:root[data-design='md2'] .inbox-row:hover {
+  background: var(--fill);
+}
+
+:root[data-design='md2'] .inbox-section[data-preview] .inbox-row[data-selected] {
+  background: var(--accent-bg);
+}
+
+/* Keep the app's deliberately compact button rows compact; only the default control grows. */
+:root[data-design='md2'] .chat-handoff-send,
+:root[data-design='md2'] .overview-actions .button,
+:root[data-design='md2'] .resumable-session .button {
+  height: 28px;
+}
+
+:root[data-design='md2'] .task-card-action .button,
+:root[data-design='md2'] .usage-card-spend .button,
+:root[data-design='md2'] .usage-card-credit-row .button {
+  height: 26px;
+  padding-inline: 10px;
+}
+
+:root[data-design='md2'] .squad-work-actions .button {
+  height: 24px;
+  padding-inline: 8px;
+  font-size: 12px;
+}
+
+:root[data-design='md2'] .chat-handoff-send {
+  font-size: 12px;
+}
+
+:root[data-design='md2'] .segmented.diff-layout-toggle button,
+:root[data-design='md2'] .segmented.discussion-send-mode button {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+/* Inner fields that already sit in a field wrapper keep the wrapper's chrome. */
+:root[data-design='md2'] .file-tree-filter input,
+:root[data-design='md2'] .file-search-input,
+:root[data-design='md2'] .diff-comment-draft input,
+:root[data-design='md2'] .search-palette-field input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-design='md2'] .file-tree-filter {
+  border: 0;
+  border-bottom: 1px solid var(--md2-field-idle);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--fill);
+}
+
+:root[data-design='md2'] .file-tree-filter:focus-within {
+  border-bottom-color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+/* The composer and helper/discussion textareas are the chat's writing surface, not standalone
+   fields; their card already provides the container. */
+:root[data-design='md2'] .chat-input,
+:root[data-design='md2'] .chat-input:focus {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-design='md2'] .dashboard-kpi-value {
+  font-weight: 500;
 }

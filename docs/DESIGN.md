@@ -88,8 +88,9 @@ Antumi 是内容优先的 Agent 工作台：会话、代码、diff 和 Agent 的
 设置 → 外观 →「Material Design 2 主题」是一套完整的可选界面语言，不是第六套配色。打开后：
 
 - 用 Material 2 自己的浅色/深色配色替换当前配色，配色选择器暂时隐藏；关闭后恢复原来选择的配色。
-- 用 Roboto（中文回退到系统字体）、4px 圆角、Material elevation 阴影、实色主按钮、filled 输入框、抬起的卡片、菜单、对话框和 Snackbar。
-- 按钮和标签页采用大写与字距；开关、分段控件、chip、标签页、滑块、提示、焦点环和点击涟漪按 Material 的方式绘制。
+- 用 Roboto（中文回退到系统字体）、4px 圆角、Material elevation 阴影；浅色/深色各自使用 Material 的 surface 层级，深色下卡片、菜单和对话框逐级提亮，不只靠阴影。
+- 主按钮实色、次按钮描边、对话框动作用文字按钮；输入框是 filled 样式（42% 下划线，聚焦时 2px 主色）；桌面菜单 32px 高；卡片、浮层、菜单和对话框分别使用 elevation 1 / 8 / 24。
+- 按钮和标签页大写并带 Material 字距；18px 复选框、20px 单选、34×14 开关、用主色填充已选轨道的滑块、chip、提示、焦点环和点击涟漪都按 Material 2 的方式显示。
 - 布局、信息密度、侧栏和检查器结构不动，仍是桌面版 Rant；不引入 FAB、底部导航这类移动端结构。
 
 规则只写在 [`styles/09-md2.css`](../packages/desktop/src/renderer/src/styles/09-md2.css)，根选择器是 `[data-design='md2']`。默认仍是 Rant；选择会随偏好保存，下次启动继续使用。要让新安装默认打开 MD2，把 `preferences.ts` 里 `design` 的 `.catch('rant')` 改成 `.catch('md2')`。MD2 打开时，上文的「一个色相只给动作」「层次靠面不靠阴影」等 Rant 规则让位于这套完整主题；关闭后照旧。
