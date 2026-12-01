@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 16 16">
+  <title>Rant</title>
+  <path id="macos-backplate" fill="#0d0d0d" d="
+    M 5.25 1.5 H 10.75
+    C 13.5 1.5 14.5 2.5 14.5 5.25 V 10.75
+    C 14.5 13.5 13.5 14.5 10.75 14.5 H 5.25
+    C 2.5 14.5 1.5 13.5 1.5 10.75 V 5.25
+    C 1.5 2.5 2.5 1.5 5.25 1.5 Z"/>
+  <path id="mark" fill="#e0754c" d="
+    M 4 4 H 10 L 13 7 L 10.5 9.5 H 10.25 L 12.75 12 H 9.75
+    L 6.5 8.75 V 12 H 4 V 8.5 H 8.5 L 10 7 L 9 6 H 4 Z"/>
+</svg>

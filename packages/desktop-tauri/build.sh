@@ -71,9 +71,9 @@ install -m 644 "$cache/$node_dist/LICENSE" "$resources/backend/NODE-LICENSE"
 pty="$resources/backend/node_modules/node-pty/prebuilds/darwin-$node_arch"
 codesign --force --sign - "$resources/backend/node" "$pty/pty.node" "$pty/spawn-helper"
 cd "$tauri_package"
-"${tauri[@]}" icon "$desktop/build/icon.png" --output "$cache/icons"
-cp "$cache/icons/icon.icns" "$resources/icon.icns"
-cp "$cache/icons/icon.png" "$resources/icon.png"
+
+# The app icons are tracked in src-tauri/resources; regenerate them from docs/branding/rant-mark.svg
+# (rsvg-convert + iconutil) when the mark changes, rather than rebuilding them on every package.
 
 if [[ "$1" == prepare ]]; then exit; fi
 if [[ "$1" == dev ]]; then

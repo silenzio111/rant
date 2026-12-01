@@ -8,5 +8,7 @@ dist/
 .idea/
 work/
 packages/desktop-tauri/src-tauri/target/
-packages/desktop-tauri/src-tauri/resources/
+packages/desktop-tauri/src-tauri/resources/*
+!packages/desktop-tauri/src-tauri/resources/icon.png
+!packages/desktop-tauri/src-tauri/resources/icon.icns
 packages/desktop-tauri/src-tauri/gen/
