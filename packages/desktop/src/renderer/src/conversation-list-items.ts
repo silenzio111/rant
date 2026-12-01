@@ -134,10 +134,12 @@ export function arrangeItems(items: readonly ListItem[], by: GroupBy, sort: Sort
   for (const item of rest) {
     const { label, rank } = groupOf(item, by)
     const project = by === 'project' ? fields(item).projectPaths[0] : undefined
+    // A project is its folder, not its label: two folders named the same are two projects.
+    const groupKey = project ?? label
     const mark = by === 'agent' ? (item.kind !== 'discussion' ? { agent: item.conversation.agent } : { discussions: true as const }) : {}
-    const group = groups.get(label) ?? { key: `group:${label}`, label, rank, items: [], ...(project ? { project } : {}), ...mark }
+    const group = groups.get(groupKey) ?? { key: `group:${groupKey}`, label, rank, items: [], ...(project ? { project } : {}), ...mark }
     group.items.push(item)
-    groups.set(label, group)
+    groups.set(groupKey, group)
   }
   return [...top, ...[...groups.values()].sort((a, b) => a.rank - b.rank || (a.label ?? '').localeCompare(b.label ?? '', getLocale()))]
 }

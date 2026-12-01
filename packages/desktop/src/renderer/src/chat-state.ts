@@ -431,9 +431,13 @@ function unfoldedTurn(body: ChatBlock[], end: ChatBlock): ChatBlock[] {
 export function chatBlocks(entries: readonly TimelineEntry[], { foldTurns = true }: { foldTurns?: boolean } = {}): ChatBlock[] {
   const runs: ChatBlock[] = []
   let browser: Extract<ChatBlock, { kind: 'browser' }> | null = null
+  let browserAt = -1
+  // A run never holds more than its first background command, and later calls must not join it.
+  // Recorded when the run is made, so a long run is not rescanned for every call it takes.
+  const backgroundRuns = new WeakSet<ChatBlock>()
   let stageId: string | null = null
   for (const entry of entries) {
-    if (entry.kind === 'stage' || entry.item.stageId !== stageId || entry.item.kind === 'user' || entry.item.kind === 'turn') browser = null
+    if (entry.kind === 'stage' || entry.item.stageId !== stageId || entry.item.kind === 'user' || entry.item.kind === 'turn') { browser = null; browserAt = -1 }
     stageId = entry.kind === 'stage' ? entry.stage.id : entry.item.stageId
     // Claude often thinks without saying anything it keeps.
     if (entry.kind === 'item' && entry.item.kind === 'reasoning' && !entry.item.streaming && !entry.item.text.trim()) continue
@@ -443,11 +447,15 @@ export function chatBlocks(entries: readonly TimelineEntry[], { foldTurns = true
       if (browser) {
         browser.tools.push(call)
         // Keep the summary at its latest activity, so earlier narration cannot become the answer.
-        runs.splice(runs.indexOf(browser), 1)
-        runs.push(browser)
+        if (browserAt !== runs.length - 1) {
+          runs.splice(browserAt, 1)
+          runs.push(browser)
+          browserAt = runs.length - 1
+        }
       } else {
         browser = { kind: 'browser', key: `browser:${entryKey(entry)}`, tools: [call] }
         runs.push(browser)
+        browserAt = runs.length - 1
       }
       continue
     }
@@ -458,8 +466,12 @@ export function chatBlocks(entries: readonly TimelineEntry[], { foldTurns = true
     const file = edit ? editedFile(edit) : null
     const previous = last ? itemOf(last) : null
     // A command left in the background is a line of its own, to be found while it runs.
-    if (tool && last?.kind === 'tools' && !isBackgroundCommand(tool) && !last.tools.some(isBackgroundCommand)) last.tools.push(tool)
-    else if (tool) runs.push({ kind: 'tools', key: `tools:${entryKey(entry)}`, tools: [tool] })
+    if (tool && last?.kind === 'tools' && !isBackgroundCommand(tool) && !backgroundRuns.has(last)) last.tools.push(tool)
+    else if (tool) {
+      const block: ChatBlock = { kind: 'tools', key: `tools:${entryKey(entry)}`, tools: [tool] }
+      if (isBackgroundCommand(tool)) backgroundRuns.add(block)
+      runs.push(block)
+    }
     else if (subagent && last?.kind === 'agents') last.tools.push(subagent)
     else if (subagent) runs.push({ kind: 'agents', key: `agents:${entryKey(entry)}`, tools: [subagent] })
     else if (singlePreview(call) && last?.kind === 'previews') last.tools.push(call)

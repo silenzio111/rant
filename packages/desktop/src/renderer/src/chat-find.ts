@@ -51,3 +51,27 @@ export function chatFindRanges(container: HTMLElement, query: string): Range[] {
 export function nextFindIndex(index: number, direction: number, count: number): number {
   return count > 0 ? (index + direction + count) % count : 0
 }
+
+export type ChatFindCacheEntry = { query: string; text: string; visible: boolean; ranges: Range[] }
+
+// The chat list's children are its messages: a streaming delta changes one of them, and only that
+// one is walked and measured again. Its text and whether it is shown are the cheap checks; the
+// per-text-node layout reads and Range creation are what cost.
+export function chatFindRangesIncremental(container: HTMLElement, query: string, cache: Map<Element, ChatFindCacheEntry>): Range[] {
+  const ranges: Range[] = []
+  const next = new Map<Element, ChatFindCacheEntry>()
+  for (const child of container.children) {
+    if (!(child instanceof HTMLElement)) continue
+    const text = child.textContent ?? ''
+    const visible = child.getClientRects().length > 0
+    const before = cache.get(child)
+    const entry = before && before.query === query && before.text === text && before.visible === visible
+      ? before
+      : { query, text, visible, ranges: chatFindRanges(child, query) }
+    next.set(child, entry)
+    ranges.push(...entry.ranges)
+  }
+  cache.clear()
+  for (const [element, entry] of next) cache.set(element, entry)
+  return ranges
+}

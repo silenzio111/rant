@@ -73,6 +73,18 @@ describe('conversation list items', () => {
     expect(groups.at(-1)?.discussions).toBe(true)
   })
 
+  it('keeps two folders of the same name as two projects', () => {
+    const groups = arrangeItems([
+      chat(1, { projectPaths: ['/parentA/demo'] }),
+      chat(2, { projectPaths: ['/parentB/demo'] })
+    ], 'project', 'recent')
+    expect(groups.map((each) => [each.label, each.project]).sort()).toEqual([
+      ['demo', '/parentA/demo'],
+      ['demo', '/parentB/demo']
+    ])
+    expect(groups.flatMap((each) => each.items.map((item) => item.id)).sort()).toEqual([id(1), id(2)])
+  })
+
   it('sorts both kinds together, pinned ones first in the chosen order', () => {
     const groups = arrangeItems([chat(1), group(2), chat(3, { pinnedAt: 1 }), group(4, { pinnedAt: 9 }), chat(5, { pinnedAt: 5 })], 'none', 'recent')
     expect(groups.map((each) => each.items.map((item) => item.id))).toEqual([[id(5), id(4), id(3)], [id(2), id(1)]])

@@ -59,13 +59,21 @@ export function FileSelectionComment({ conversationId, path, source, editor, pre
     const close = () => setDraft(null)
     const outside = (event: PointerEvent) => { if (!(event.target instanceof Node && box.current?.contains(event.target))) close() }
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.isComposing) close() }
+    // Only a scroll of the file (or of a box holding it) moves the passage; a chat streaming
+    // beside it scrolls its own list and must leave this one open.
+    const scrolled = (event: Event) => {
+      const target = event.target
+      if (target === document) { close(); return }
+      const element = container.current
+      if (target instanceof Node && element && (element.contains(target) || target.contains(element))) close()
+    }
     document.addEventListener('pointerdown', outside, true)
-    document.addEventListener('scroll', close, true)
+    document.addEventListener('scroll', scrolled, true)
     document.addEventListener('keydown', escape)
     window.addEventListener('resize', close)
     return () => {
       document.removeEventListener('pointerdown', outside, true)
-      document.removeEventListener('scroll', close, true)
+      document.removeEventListener('scroll', scrolled, true)
       document.removeEventListener('keydown', escape)
       window.removeEventListener('resize', close)
     }

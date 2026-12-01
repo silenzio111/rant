@@ -1,7 +1,6 @@
 import { getLocale } from './i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { LanguageDescription } from '@codemirror/language'
-import { languages } from '@codemirror/language-data'
 import { highlightTree, tagHighlighter, tags } from '@lezer/highlight'
 import { diffRows, type DiffRow } from './unified-diff'
 
@@ -22,6 +21,8 @@ const highlighter = tagHighlighter([
 export async function highlightDiff(rows: readonly DiffRow[], path: string): Promise<readonly HighlightedDiffRow[]> {
   // Minified files and very large patches stay readable without blocking on their grammar.
   if (rows.reduce((size, row) => size + row.text.length + 1, 0) > 256 * 1024 || rows.some((row) => row.text.length > 16 * 1024)) return rows
+  // The language registry is large and only a diff with a known file needs it.
+  const { languages } = await import('@codemirror/language-data')
   const name = path.split(/[\\/]/).at(-1) ?? path
   const description = LanguageDescription.matchFilename(languages, name) ?? LanguageDescription.matchFilename(languages, name.toLowerCase())
   if (!description) return rows

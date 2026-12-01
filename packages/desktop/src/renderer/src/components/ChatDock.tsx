@@ -91,7 +91,7 @@ export function PendingRequests({ conversation, pending, tools, modes, escapeToS
         ? <ChatQuestionCard key={itemKey(shown)} conversationId={conversation.id} item={shown} escapeToSkip={escapeToSkip} />
         : isPlanApproval(shown)
           ? <ChatPlanCard key={itemKey(shown)} conversationId={conversation.id} item={shown} modes={modes} />
-          : <ChatApprovalCard singleApproval={Boolean(conversation.helperOf)} key={itemKey(shown)} conversationId={conversation.id} item={shown} tool={shown.toolItemId ? tools.get(shown.toolItemId) : undefined} />}
+          : <ChatApprovalCard singleApproval={Boolean(conversation.helperOf)} key={itemKey(shown)} conversationId={conversation.id} item={shown} tool={shown.toolItemId ? tools.get(itemKey({ stageId: shown.stageId, id: shown.toolItemId })) : undefined} />}
     </div>
   )
 }

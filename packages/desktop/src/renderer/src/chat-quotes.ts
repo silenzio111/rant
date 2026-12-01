@@ -18,6 +18,11 @@ export function useQuotes(conversationId: string): readonly ChatQuote[] {
 
 const NONE: readonly ChatQuote[] = []
 
+// The quotes now, readable outside React: a send that finishes later clears only what it took.
+export function quotesOf(conversationId: string): readonly ChatQuote[] {
+  return useQuoteStore.getState()[conversationId] ?? NONE
+}
+
 function update(conversationId: string, change: (quotes: readonly ChatQuote[]) => readonly ChatQuote[]): void {
   useQuoteStore.setState((s) => ({ [conversationId]: change(s[conversationId] ?? NONE) }))
 }

@@ -4,6 +4,7 @@ import { useCore } from '../core-store'
 import { getLocale, t } from '../i18n'
 import { askConfirm } from '../confirm-dialog'
 import { VisualizationMessage, visualizationState, type VisualizationPanel } from '../visualization-bridge'
+import { useNearView } from '../near-view'
 import { RefreshIcon } from './icons'
 import './chat-visualization.css'
 
@@ -29,8 +30,10 @@ export function ChatVisualization({ scope, reference }: { scope: VisualizationSc
   const key = `antumi.visualization:${scope.conversationId}:${scope.stageId}:${reference.path}`
   const supported = Boolean(rpc?.features.includes('inline-visualizations') && window.antumi?.visualizationCreate)
   const title = reference.title ?? reference.path.split(/[\\/]/).at(-1) ?? t('ChatVisualization.title')
+  // A long chat can hold many cards: a document is read and a frame made when one comes into view.
+  const near = useNearView(container)
   useEffect(() => {
-    if (!rpc || !supported || !container.current) return
+    if (!rpc || !supported || !near || !container.current) return
     let canceled = false
     let pageUrl: string | null = null
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -87,7 +90,7 @@ export function ChatVisualization({ scope, reference }: { scope: VisualizationSc
     const appearance = window.matchMedia('(prefers-color-scheme: dark)')
     appearance.addEventListener('change', updateTheme)
     return () => { canceled = true; clearTimeout(timer); window.removeEventListener('message', onMessage); observer.disconnect(); appearance.removeEventListener('change', updateTheme); if (pageUrl) void window.antumi?.visualizationRemove?.(pageUrl) }
-  }, [rpc, supported, scope.conversationId, scope.stageId, reference.path, generation, bridge, key, getLocale()])
+  }, [rpc, supported, near, scope.conversationId, scope.stageId, reference.path, generation, bridge, key, getLocale()])
   const change = (panel: string, control: string, value: string | number | boolean) => frame.current?.contentWindow?.postMessage({ antumiVisualization: bridge, kind: 'control', panel, control, value }, '*')
   return <div ref={container} className="chat-visualization" data-wide={reference.mode === 'wide' || undefined} data-expanded={expanded || undefined} onPointerEnter={() => setAwake(true)}>
     <div className="chat-preview-head">

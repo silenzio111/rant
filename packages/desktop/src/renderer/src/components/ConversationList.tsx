@@ -260,6 +260,26 @@ function ViewMenu({ at, trigger, archived, kinds, onClose }: { at: MenuPoint; tr
   )
 }
 
+// A conversation's row wrapper holds nothing but the conversation: keeping it while the object is
+// the same lets a notification about another one leave this one's row alone.
+const conversationListItems = new WeakMap<Conversation, ListItem>()
+function listedConversation(conversation: Conversation): ListItem {
+  let item = conversationListItems.get(conversation)
+  if (!item) {
+    item = conversationItem(conversation)
+    conversationListItems.set(conversation, item)
+  }
+  return item
+}
+
+// The same rows in the same order are the same list: sorting and grouping can then be skipped.
+function useStableArray<T>(value: T[]): T[] {
+  const previous = useRef(value)
+  if (value.length === previous.current.length && value.every((item, index) => item === previous.current[index])) return previous.current
+  previous.current = value
+  return value
+}
+
 export function ConversationList() {
   const now = useMinute()
   const [collapsed, setCollapsed] = useState(false)
@@ -289,20 +309,23 @@ export function ConversationList() {
   const kinds = kindChoices.includes(savedKinds) ? savedKinds : 'all'
   // A task's chat is listed as the task's row; a routine's conversation is reached from the
   // routine's history; a group chat member's from the group chat.
-  const free = useMemo(() => [
-    ...Object.values(conversations).filter(isListedConversation).map(conversationItem),
+  const freeNow = useMemo(() => [
+    ...Object.values(conversations).filter(isListedConversation).map(listedConversation),
     ...(discussionsSupported ? Object.values(discussions).map(discussionItem) : []),
     ...(tasksListed ? Object.values(tasks).flatMap((task) => {
       const conversation = task.conversationId ? conversations[task.conversationId] : undefined
       return conversation ? [taskItem(task, conversation)] : []
     }) : [])
   ].filter((item) => itemShown(item, kinds)), [conversations, discussions, tasks, discussionsSupported, tasksListed, kinds])
+  const free = useStableArray(freeNow)
   const byId = useMemo(() => new Map(free.map((item) => [item.id, item])), [free])
   // Archived ones are out of the list unless asked for in the view menu, then in a group of their
   // own at the end; a search finds them either way.
   const all = useMemo(() => free.filter((item) => !itemArchived(item)), [free])
   const archivedAll = useMemo(() => sortItems(free.filter(itemArchived), sortBy), [free, sortBy, getLocale()])
   const showArchived = usePreferences((p) => p.showArchivedConversations)
+  // Group titles and search read project names outside React; a rename must recompute both.
+  const projectNameOverrides = usePreferences((p) => p.projectNames)
   const [archivedOpen, setArchivedOpen] = useState(true)
   // Null while the search box is closed. Groups left empty by a search drop out.
   const [query, setQuery] = useState<string | null>(null)
@@ -312,9 +335,9 @@ export function ConversationList() {
   // Null until core has answered this query. Only conversations and tasks' chats are searched by
   // what was said; a hit names the chat, which a task's row holds.
   const snippets = messageHits.query === needle ? messageHits.snippets : null
-  const found = useCallback((item: ListItem) => itemMatches(item, needle) || snippets?.get(itemConversation(item)?.id ?? '') !== undefined, [needle, snippets])
+  const found = useCallback((item: ListItem) => itemMatches(item, needle) || snippets?.get(itemConversation(item)?.id ?? '') !== undefined, [needle, snippets, projectNameOverrides])
   const visible = useMemo(() => searching ? all.filter(found) : all, [all, searching, found])
-  const groups = useMemo(() => arrangeItems(visible, groupBy, sortBy), [visible, groupBy, sortBy, getLocale()])
+  const groups = useMemo(() => arrangeItems(visible, groupBy, sortBy), [visible, groupBy, sortBy, getLocale(), projectNameOverrides])
   const archived = useMemo(() => searching ? archivedAll.filter(found) : showArchived ? archivedAll : [], [archivedAll, searching, found, showArchived])
   // The open one, a conversation, a group chat or a task, stays in sight in its group.
   const current = section === 'conversations' ? selected : section === 'discussions' ? selectedDiscussion : section === 'tasks' ? selectedTask : null
@@ -545,12 +568,13 @@ export function ConversationList() {
                 </button>
               )}
             </h3>
-            {!isFolded(group.key) && <ul>
-              {shownRows(group.items, current, limitOf(group.key)).map((item) => row(item, group.key === 'pinned' ? 'none' : groupBy))}
-              {!searching && group.items.length > GROUP_LIMIT && (() => {
-                const hidden = group.items.length - shownRows(group.items, current, limitOf(group.key)).length
-                const more = limitOf(group.key) > GROUP_LIMIT
-                return (
+            {!isFolded(group.key) && (() => {
+              const shown = shownRows(group.items, current, limitOf(group.key))
+              const hidden = group.items.length - shown.length
+              const more = limitOf(group.key) > GROUP_LIMIT
+              return <ul>
+                {shown.map((item) => row(item, group.key === 'pinned' ? 'none' : groupBy))}
+                {!searching && group.items.length > GROUP_LIMIT && (
                   <li className="conversation-group-more-row">
                     {hidden > 0 && (
                       <button type="button" className="conversation-group-more" onClick={() => showMore(group.key)}>
@@ -565,9 +589,9 @@ export function ConversationList() {
                       </button>
                     )}
                   </li>
-                )
-              })()}
-            </ul>}
+                )}
+              </ul>
+            })()}
           </section>
         })}
       {archived.length > 0 && (

@@ -1,8 +1,7 @@
 import { getLocale, t, tr } from '../i18n'
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import Markdown, { defaultUrlTransform, type Components, type ExtraProps } from 'react-markdown'
-import rehypeHighlight from 'rehype-highlight'
 import { remarkPlugins } from '../markdown-syntax'
 import { remarkChatLinks } from '../markdown-links'
 import { perform, showError, useFindFileSupported } from '../core-store'
@@ -140,8 +139,17 @@ function ReplyImage({ src, alt }: { src?: string; alt?: string }) {
 type HastElement = NonNullable<ExtraProps['node']>
 type HastChild = HastElement['children'][number]
 
-// Code is coloured by its fence's language; one highlight.js does not know stays plain.
-const rehypePlugins = [rehypeHighlight]
+// Code is coloured by its fence's language; one highlight.js does not know stays plain. The
+// highlighter is a large language bundle, read when a reply first shows code.
+type RehypeHighlight = typeof import('rehype-highlight')['default']
+const CODE = /(^|\n)(```|~~~| {4}\S|\t)/
+let loadedSyntax: RehypeHighlight | null = null
+let syntaxLoading: Promise<void> | null = null
+// Also lets a caller that knows it will need colouring (tests, a preview) read it first.
+export function preloadChatHighlight(): Promise<void> {
+  syntaxLoading ??= import('rehype-highlight').then((module) => { loadedSyntax = module.default })
+  return syntaxLoading
+}
 const chatRemarkPlugins = [...remarkPlugins, remarkChatLinks]
 
 // Whether the text is final: a reply still streaming draws no diagram, it would redraw at every delta.
@@ -239,6 +247,14 @@ function SettledDiagram({ source, code }: { source: string; code: ReactNode }) {
 export function ChatMarkdown({ text, highlight = true, runnable = false, visualization }: { text: string; highlight?: boolean; runnable?: boolean; visualization?: VisualizationScope }) {
   const theme = usePreferences((state) => state.markdownTheme)
   const packs = usePreferences((state) => state.markdownThemePacks)
+  // A function initial state would be read as a lazy initializer; the plugin is the state itself.
+  const [syntax, setSyntax] = useState<RehypeHighlight | null>(() => loadedSyntax)
+  useEffect(() => {
+    if (!highlight || syntax || !CODE.test(text)) return
+    let current = true
+    void preloadChatHighlight().then(() => { if (current) setSyntax(() => loadedSyntax) }, () => {})
+    return () => { current = false }
+  }, [highlight, syntax, text])
   // A reply's tree is the chat's largest render cost, and a streaming delta re-renders the whole
   // chat once a frame: keeping the tree while the text and its options hold still leaves only the
   // reply being written to parse again.
@@ -247,9 +263,9 @@ export function ChatMarkdown({ text, highlight = true, runnable = false, visuali
       <ChatSettled.Provider value={highlight}>
         {(visualization ? codexVisualizations(text, !highlight) : [{ kind: 'markdown' as const, text }]).map((part, index) => part.kind === 'visualization' && visualization
           ? <ChatVisualization key={`${index}:${part.reference.path}`} scope={visualization} reference={part.reference} />
-          : part.kind === 'markdown' ? <Markdown key={index} remarkPlugins={chatRemarkPlugins} rehypePlugins={highlight ? rehypePlugins : []} components={components} urlTransform={urlTransform}>{part.text}</Markdown> : null)}
+          : part.kind === 'markdown' ? <Markdown key={index} remarkPlugins={chatRemarkPlugins} rehypePlugins={highlight && syntax ? [syntax] : []} components={components} urlTransform={urlTransform}>{part.text}</Markdown> : null)}
       </ChatSettled.Provider>
     </ChatRunnable.Provider>
-  ), [text, highlight, runnable, visualization, getLocale()])
+  ), [text, highlight, runnable, visualization, syntax, getLocale()])
   return <MarkdownSurface theme={theme} packs={packs}>{content}</MarkdownSurface>
 }

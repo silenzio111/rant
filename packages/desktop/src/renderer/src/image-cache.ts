@@ -15,12 +15,19 @@ export class ImageCache {
 
   acquire(id: string): { url: Promise<string | null>; release(): void } {
     let entry = this.entries.get(id)
+    // A load that failed is not the image: the next viewer asks again rather than reusing its null.
+    if (entry?.failed) {
+      this.entries.delete(id)
+      entry = undefined
+    }
     if (!entry) {
       const created: Entry = { url: Promise.resolve(null), refs: 0, used: 0, failed: false }
       created.url = this.load(id)
         .catch(() => null)
         .then((url) => {
           created.failed = url === null
+          // Released before the failure came back: drop it now, so it cannot be found again.
+          if (created.failed) this.trim()
           return url
         })
       this.entries.set(id, created)

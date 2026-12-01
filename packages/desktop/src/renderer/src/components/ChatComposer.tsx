@@ -8,7 +8,7 @@ import { chatReferencesIn, chatReferencesFor, type ChatReference, agentDescripto
 import { perform, useChatImagesSupported, useChatOptionsSupported, useCore, useFileMentionsSupported, usePastedTextSupported, useScheduleImagesSupported, useSchedulesSupported } from '../core-store'
 import { useComposerFiles } from '../composer-files'
 import { agentEntries, antumiEntries, expandPrompt, takesArguments } from '../chat-commands'
-import { composeMessage, parseQuotes, setQuotes, useQuotes, type ChatQuote } from '../chat-quotes'
+import { composeMessage, parseQuotes, quotesOf, setQuotes, useQuotes, type ChatQuote } from '../chat-quotes'
 import { takeDraft } from '../chat-drafts'
 import { messageReferences, shiftMentions, readMentionedText, writeMentionedText } from '../chat-mentions'
 import { saidText, usePlans } from '../chat-state'
@@ -29,7 +29,7 @@ import { ChevronDownIcon, ClockIcon, CloseIcon, EnterIcon, PencilIcon, StopIcon 
 import { SchedulePicker } from './SchedulePicker'
 import { createSchedule } from '../schedules'
 import { ChatMessageRelay } from './chat-message-relay'
-import { composerDraft, EMPTY_DRAFT, saveComposerDraft } from '../composer-drafts'
+import { composerDraft, saveComposerDraft } from '../composer-drafts'
 import { useOccludesBrowser } from '../browser-occlusion'
 import { sendWayKeys, sendWays, type SendWay } from '../chat-send-ways'
 import { sendToNewConversation, useReuseConversationSupported } from './ConversationActions'
@@ -294,6 +294,10 @@ export const ChatComposer = memo(function ChatComposer({ conversation, state, co
   const mentionsSupported = useFileMentionsSupported()
   const pastedTextSupported = usePastedTextSupported()
   const attached = useComposerImages(draft.images)
+  // What the editor held when it last drew, for a send that resolves later: it may only clear the
+  // draft it took, not what was typed while core was answering.
+  const latestDraft = useRef({ value, images: attached.images })
+  latestDraft.current = { value, images: attached.images }
   useComposerInsertions(id, (insertion) => {
     setValue((current) => appendComposerInsertion(current, insertion))
     attached.setImages((current) => mergeComposerImages(current, insertion.images))
@@ -367,6 +371,21 @@ export const ChatComposer = memo(function ChatComposer({ conversation, state, co
   // The input as the agent reads it, each mention written out.
   const writtenMessage = writeMentionedText(value, handingOff ?? conversation.agent)
   const written = writtenMessage.text
+  // A send that waited on core clears only the draft it took: text, images and quotes typed or
+  // attached meanwhile stay, and what is saved is what actually remains.
+  const clearSent = (submitted: { text: string; images: readonly ChatImage[]; quotes: readonly ChatQuote[] }) => {
+    let current = latestDraft.current.value
+    // The hook's updater reads the text the editor truly holds, including a change not drawn yet.
+    setValue((latest) => { current = latest; return latest })
+    const untouched = current.text === submitted.text
+    if (untouched) setText('')
+    const sent = new Set(submitted.images.map((image) => image.id))
+    const images = latestDraft.current.images.filter((image) => !sent.has(image.id))
+    attached.setImages(images)
+    const left = quotesOf(id)
+    if (untouched && left.length === submitted.quotes.length && left.every((quote, index) => quote.id === submitted.quotes[index]?.id)) setQuotes(id, [])
+    saveComposerDraft(id, { text: untouched ? '' : current.text, mentions: untouched ? [] : current.mentions, images })
+  }
   // steer: into the running turn now; otherwise a message while the agent works waits its turn.
   // The user's own command expands into the input to be read over, rather than going.
   const send = async (steer = false, message = written) => {
@@ -382,12 +401,7 @@ export const ChatComposer = memo(function ChatComposer({ conversation, state, co
     submitting.current = true
     setBusy(true)
     const images = attached.images
-    const clear = () => {
-      setText('')
-      attached.setImages([])
-      if (quoting) setQuotes(id, [])
-      saveComposerDraft(id, EMPTY_DRAFT)
-    }
+    const submitted = { text, images, quotes }
     try {
       if ((queueable && !steer) || !deliveryRefsSupported) {
         const ready = await surface.prepareSend(stopped)
@@ -397,7 +411,7 @@ export const ChatComposer = memo(function ChatComposer({ conversation, state, co
           ...(rpc.features.includes('chat-references') ? { references: messageReferences(writtenMessage, composed) } : {}),
           ...(images.length ? { images: images.map((image) => image.id) } : {})
         }))
-        if (sent) clear()
+        if (sent) clearSent(submitted)
       } else {
         const ref = crypto.randomUUID()
         beginRelay(ref, mentionMenu.inputProps.input.current?.contentDOM ?? null)
@@ -405,7 +419,7 @@ export const ChatComposer = memo(function ChatComposer({ conversation, state, co
           ref, text: composed, images, references: messageReferences(writtenMessage, composed),
           stageId: state?.stageId ?? 'pending', at: Date.now(), ...(steer ? { steer: true } : {})
         })
-        clear()
+        clearSent(submitted)
         await sendChatDelivery(id, ref, surface.prepareSend)
       }
     } finally {
@@ -446,29 +460,23 @@ export const ChatComposer = memo(function ChatComposer({ conversation, state, co
     const quoting = quotes.length > 0 && !written.trim().startsWith('/')
     const composed = quoting ? composeMessage(quotes, written) : written.trim()
     if (!canSendNew || (composed === '' && attached.images.length === 0)) return
+    const submitted = { text, images: attached.images, quotes }
     setBusy(true)
     const went = await sendToNewConversation(conversation, composed, attached.images, messageReferences(writtenMessage, composed))
     setBusy(false)
     if (!went) return
-    setText('')
-    attached.setImages([])
-    if (quoting) setQuotes(id, [])
-    saveComposerDraft(id, EMPTY_DRAFT)
+    clearSent(submitted)
   }
   // The note and images go together in the new agent's first message.
   const handOff = async () => {
     if (busy || starting || switchingPermission || submitting.current || handoff.blocker || attached.uploading > 0 || files.pasting > 0) return
     const quoting = quotes.length > 0
+    const submitted = { text, images: attached.images, quotes }
     submitting.current = true
     setBusy(true)
     const message = quoting ? composeMessage(quotes, written) : written.trim()
     try {
-      if (await handoff.send(message, messageReferences(writtenMessage, message))) {
-        setText('')
-        attached.setImages([])
-        if (quoting) setQuotes(id, [])
-        saveComposerDraft(id, EMPTY_DRAFT)
-      }
+      if (await handoff.send(message, messageReferences(writtenMessage, message))) clearSent(submitted)
     } finally {
       submitting.current = false
       setBusy(false)

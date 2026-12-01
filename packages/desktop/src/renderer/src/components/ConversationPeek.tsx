@@ -14,7 +14,7 @@ import { projectName } from './ProjectPicker'
 const OPEN_DELAY_MS = 500
 const CLOSE_DELAY_MS = 100
 
-type Peek = { id: string; row: DOMRect }
+type Peek = { id: string; row: DOMRect; element: HTMLElement }
 
 // Which row the pointer rests on, once it has rested a moment; moving on to the next row while
 // one is open shows that one at once, as tooltips do. A scroll moves the rows from under it, and
@@ -30,11 +30,18 @@ export function useConversationPeek(): { peek: Peek | null; rowProps: (id: strin
   useEffect(() => {
     if (!peek) return
     const close = () => setPeek(null)
-    document.addEventListener('scroll', close, true)
+    // A scroll that carries the row away closes it; a chat streaming in another pane scrolls its
+    // own list and leaves the row, and this card, where they are.
+    const scrolled = (event: Event) => {
+      const target = event.target
+      if (target === document) { close(); return }
+      if (target instanceof Node && (!peek.element.isConnected || target.contains(peek.element))) close()
+    }
+    document.addEventListener('scroll', scrolled, true)
     document.addEventListener('keydown', close, true)
     window.addEventListener('blur', close)
     return () => {
-      document.removeEventListener('scroll', close, true)
+      document.removeEventListener('scroll', scrolled, true)
       document.removeEventListener('keydown', close, true)
       window.removeEventListener('blur', close)
     }
@@ -42,7 +49,7 @@ export function useConversationPeek(): { peek: Peek | null; rowProps: (id: strin
   return {
     peek,
     rowProps: (id) => ({
-      onPointerEnter: (event) => later({ id, row: event.currentTarget.getBoundingClientRect() }, peek ? 0 : OPEN_DELAY_MS),
+      onPointerEnter: (event) => later({ id, row: event.currentTarget.getBoundingClientRect(), element: event.currentTarget }, peek ? 0 : OPEN_DELAY_MS),
       onPointerLeave: () => later(null, CLOSE_DELAY_MS),
       onPointerDown: () => later(null, 0)
     })

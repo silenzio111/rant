@@ -44,6 +44,9 @@ export function ContextMenu({ at, align = 'start', above = false, trigger, scrol
   const panel = useRef<HTMLDivElement>(null)
   const [place, setPlace] = useState(at)
   const [opener] = useState(() => document.activeElement)
+  // What the menu acts on: the trigger, or whatever sat under a right-click point. A scroll that
+  // does not carry it (a chat following its stream beside a sidebar menu) leaves the menu open.
+  const [anchor] = useState<Element | null>(() => trigger ?? (typeof document === 'undefined' ? null : document.elementFromPoint(at.x, at.y)))
 
   // Flips up or left like a native menu when it would run off the window. Placed again whenever
   // the panel changes size: a menu that fills in after it opens (the project picker fetches its
@@ -75,7 +78,14 @@ export function ContextMenu({ at, align = 'start', above = false, trigger, scrol
       if (outside(event)) onClose()
     }
     const onScroll = (event: Event) => {
-      if (outside(event) && (!scrollBoundary || (event.target instanceof Node && event.target.contains(scrollBoundary)))) onClose()
+      if (!outside(event)) return
+      const target = event.target
+      if (scrollBoundary && target instanceof Node && target.contains(scrollBoundary)) { onClose(); return }
+      // Only a scroll that moves what the menu acts on (its trigger or the row under the point)
+      // should close it. A chat streaming in another pane scrolls its own list on every delta.
+      if (!(target instanceof Node)) return
+      if (!anchor || !anchor.isConnected) { onClose(); return }
+      if (target === document || target.contains(anchor)) onClose()
     }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -103,7 +113,7 @@ export function ContextMenu({ at, align = 'start', above = false, trigger, scrol
       window.removeEventListener('blur', onClose)
       window.removeEventListener('resize', onClose)
     }
-  }, [onClose, opener, trigger, scrollBoundary])
+  }, [onClose, opener, trigger, scrollBoundary, anchor])
 
   return createPortal(
     <div

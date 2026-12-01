@@ -4,7 +4,7 @@ import { getLocale, t, tr } from '../i18n'
 import { HelperTurnCost } from './HelperTurnCost'
 import { addQuote } from '../chat-quotes'
 import { focusChatInput } from '../helper-conversations'
-import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, createContext, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { agentDescriptor, CODEX_IMAGE_GENERATION, cursorProviderError, isBrowserTool, isPlanApproval, isPreviewTool, chatReferencesIn, parseHandoffMessage, toolImagePath, type AgentKind, type ChatItem, type Conversation, type ConversationStage } from '@antumi/protocol'
 import { ChatBrowserTabs, firstBrowserCall, shouldOpenBrowser, useWatchBrowserTabs } from '../browser-state'
 import { ChatBrowserCard, ChatBrowserRun, ChatShotCard } from './ChatBrowserCard'
@@ -418,7 +418,7 @@ function Item({ conversationId, item, completedAt, blockKey }: { conversationId:
       if (isBrowserTool(item.name)) return <ChatBrowserCard item={item} />
       return item.images?.length || toolImagePath(item) || item.name === CODEX_IMAGE_GENERATION ? <ChatShotCard item={item} /> : <ChatToolCard item={item} />
     case 'approval':
-      return isPlanApproval(item) ? <ChatPlanLine item={item} /> : <ChatRequestLine item={item} tool={item.toolItemId ? tools.get(item.toolItemId) : undefined} />
+      return isPlanApproval(item) ? <ChatPlanLine item={item} /> : <ChatRequestLine item={item} tool={item.toolItemId ? tools.get(itemKey({ stageId: item.stageId, id: item.toolItemId })) : undefined} />
     case 'question':
       return <ChatRequestLine item={item} />
     case 'turn':
@@ -497,7 +497,7 @@ function TurnFold({ foldKey, conversationId, turn, blocks, task, replies, steps,
         </button>
         {open && (
           <div className="chat-fold-body">
-            {blocks.map((block, index) => <ActivityBlock key={block.key} conversationId={conversationId} block={block} next={blocks[index + 1]} task={task} replies={replies} />)}
+            {blocks.map((block, index) => <SettledActivityBlock key={block.key} conversationId={conversationId} block={block} next={blocks[index + 1]} task={task} replies={replies} />)}
           </div>
         )}
       </div>
@@ -584,10 +584,81 @@ function TurnChanges({ conversationId, fold, files, turn, reply, collapsible }: 
   )
 }
 
+// A delta rebuilds the blocks and the maps they read, but almost all of them hold exactly what
+// they held before. Keeping those objects lets the memoized block below skip the settled part of
+// the chat and redraw only the reply being written.
+function sameArray<T>(a: readonly T[], b: readonly T[]): boolean {
+  return a.length === b.length && a.every((item, index) => item === b[index])
+}
+
+function sameEntry(a: TimelineEntry, b: TimelineEntry): boolean {
+  if (a === b) return true
+  if (a.kind === 'stage') return b.kind === 'stage' && a.stage === b.stage
+  return b.kind === 'item' && a.item === b.item
+}
+
+function sameFiles(a: readonly TurnFile[], b: readonly TurnFile[]): boolean {
+  return a.length === b.length && a.every((file, index) => {
+    const other = b[index]
+    return other !== undefined && file.path === other.path && file.added === other.added && file.removed === other.removed && file.change === other.change
+  })
+}
+
+function sameBlock(a: ChatBlock, b: ChatBlock): boolean {
+  if (a === b) return true
+  if (a.key !== b.key || a.kind !== b.kind) return false
+  switch (b.kind) {
+    case 'teamDelegation': return a.kind === 'teamDelegation' && sameArray(a.calls, b.calls)
+    case 'delegation': return a.kind === 'delegation' && sameArray(a.calls, b.calls)
+    case 'entry': return a.kind === 'entry' && sameEntry(a.entry, b.entry)
+    case 'tools': return a.kind === 'tools' && sameArray(a.tools, b.tools)
+    case 'browser': return a.kind === 'browser' && sameArray(a.tools, b.tools)
+    case 'agents': return a.kind === 'agents' && sameArray(a.tools, b.tools)
+    case 'previews': return a.kind === 'previews' && sameArray(a.tools, b.tools)
+    case 'edits': return a.kind === 'edits' && a.path === b.path && sameArray(a.tools, b.tools)
+    case 'fold': return a.kind === 'fold' && a.turn === b.turn && a.steps === b.steps && a.workMs === b.workMs && sameBlocks(a.blocks, b.blocks)
+    case 'changes': return a.kind === 'changes' && a.fold === b.fold && a.turn === b.turn && a.reply?.key === b.reply?.key && a.reply?.text === b.reply?.text && a.collapsible === b.collapsible && sameFiles(a.files, b.files)
+  }
+}
+
+function sameBlocks(a: readonly ChatBlock[], b: readonly ChatBlock[]): boolean {
+  return a.length === b.length && a.every((block, index) => {
+    const other = b[index]
+    return other !== undefined && sameBlock(block, other)
+  })
+}
+
+function useStableBlocks(blocks: readonly ChatBlock[]): readonly ChatBlock[] {
+  const previous = useRef<readonly ChatBlock[]>([])
+  const stable = blocks.map((block, index) => {
+    const before = previous.current[index]
+    return before && sameBlock(before, block) ? before : block
+  })
+  if (previous.current.length === stable.length && stable.every((block, index) => block === previous.current[index])) return previous.current
+  previous.current = stable
+  return stable
+}
+
+function useStableMap<K, V>(value: Map<K, V>): Map<K, V> {
+  const previous = useRef(value)
+  if (previous.current.size !== value.size) previous.current = value
+  else for (const [key, item] of value) if (previous.current.get(key) !== item) { previous.current = value; break }
+  return previous.current
+}
+
+function useStableSet<T>(value: Set<T>): Set<T> {
+  const previous = useRef(value)
+  if (previous.current.size !== value.size) previous.current = value
+  else for (const item of value) if (!previous.current.has(item)) { previous.current = value; break }
+  return previous.current
+}
+
 function ActivityBlock({ next, ...props }: Parameters<typeof Block>[0] & { next: ChatBlock | undefined }) {
   const activity = activityOf(props.block)
   return <ChatActivityStep activity={activity} connected={Boolean(activity && next && activityOf(next))}><Block {...props} /></ChatActivityStep>
 }
+
+const SettledActivityBlock = memo(ActivityBlock)
 
 // `fresh` is a block that arrived while the chat was open: it enters with a motion.
 function Block({ conversationId, block, task, replies, fresh }: { conversationId: string; block: ChatBlock; task: boolean; replies: ReadonlyMap<string, number>; fresh?: boolean }) {
@@ -706,18 +777,19 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
   const delegationSupported = useAgentCallsSupported(conversation)
   const { calls } = useAgentCalls(delegationSupported ? id : null)
   const { calls: teamCalls } = useTeamCalls(id)
-  const blocks = useMemo(() => {
+  const groupedBlocks = useMemo(() => {
     const grouped = chatBlocks(entries, { foldTurns: variant === 'compact' || foldTurns })
     const agents = page && calls?.length ? withDelegations(grouped, calls, Boolean(page.before)) : grouped
     return page && teamCalls?.length ? withTeamDelegations(agents, teamCalls, Boolean(page.before)) : agents
   }, [entries, foldTurns, variant, calls, teamCalls, page?.before, Boolean(page), getLocale()])
+  const blocks = useStableBlocks(groupedBlocks)
   for (const key of freshKeys(seen.current, blocks.map((block) => block.key), olderLoaded.current)) entered.current.add(key)
   useEffect(() => {
     if (!page) return
     seen.current = new Set([...(seen.current ?? []), ...blocks.map((block) => block.key)])
     olderLoaded.current = false
   }, [page, blocks])
-  const foldedTurns = useMemo(() => new Set(blocks.flatMap((block) => block.kind === 'fold' ? [itemKey(block.turn)] : [])), [blocks, getLocale()])
+  const foldedTurns = useStableSet(useMemo(() => new Set(blocks.flatMap((block) => block.kind === 'fold' ? [itemKey(block.turn)] : [])), [blocks, getLocale()]))
   const { replies, carried } = useMemo(() => {
     const found = finalReplies(entries)
     const carried = new Set<string>()
@@ -730,6 +802,8 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
     }
     return { replies: found, carried }
   }, [entries, blocks, variant, getLocale()])
+  const stableReplies = useStableMap(replies)
+  const stableCarried = useStableSet(carried)
   // A turn's own line, when it follows the reply it closes and that reply keeps its actions, joins
   // that line instead of standing under it.
   const { endings, mergedTurns } = useMemo(() => {
@@ -738,13 +812,15 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
     blocks.forEach((block, index) => {
       const previous = blocks[index - 1]
       const turn = block.kind === 'entry' && block.entry.kind === 'item' && block.entry.item.kind === 'turn' ? block.entry.item : null
-      if (turn && previous && replies.has(previous.key)) {
+      if (turn && previous && stableReplies.has(previous.key)) {
         endings.set(previous.key, turn)
         mergedTurns.add(block.key)
       }
     })
     return { endings, mergedTurns }
-  }, [blocks, replies, getLocale()])
+  }, [blocks, stableReplies, getLocale()])
+  const stableEndings = useStableMap(endings)
+  const stableMergedTurns = useStableSet(mergedTurns)
   const folds = useMemo<FoldState>(() => ({
     // Opens the turn's work and the cards that edited the file, then brings its diff into view.
     reveal: (key, path) => {
@@ -766,8 +842,8 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
   useEffect(() => {
     if (reveal) folds.reveal(reveal.fold, reveal.path)
   }, [reveal?.seq])
-  const thoughts = useMemo(() => thoughtDurations(items), [items, getLocale()])
-  const todoHistory = useMemo(() => previousTodos(items), [items, getLocale()])
+  const thoughts = useStableMap(useMemo(() => thoughtDurations(items), [items, getLocale()]))
+  const todoHistory = useStableMap(useMemo(() => previousTodos(items), [items, getLocale()]))
   // What the user sent, in order, for the dock's list of them.
   const sent = useMemo(() => blocks.flatMap((block) => {
     if (block.kind !== 'entry' || !isUserEntry(block.entry)) return []
@@ -776,10 +852,10 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
     const { quotes, body } = parseQuotes(saidText(entry.item.text))
     return [{ key: block.key, text: `${quotes.length ? t('ChatComposer.quotes', { value1: quotes.length }) : ''}${body || t('ConversationChat.handoff')}` }]
   }), [blocks, getLocale()])
-  const tools = useMemo(
-    () => new Map(items.flatMap((item) => (item.kind === 'tool' ? [[item.id, item] as const] : []))),
+  const tools = useStableMap(useMemo(
+    () => new Map(items.flatMap((item) => (item.kind === 'tool' ? [[itemKey(item), item] as const] : []))),
     [items, getLocale()]
-  )
+  ))
   const pending = useMemo(
     () => items.filter((item): item is RequestItem => (item.kind === 'approval' || item.kind === 'question') && item.resolution === null),
     [items, getLocale()]
@@ -940,10 +1016,10 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
     <ChatFilesContext.Provider value={fileScope}>
     <ChatRunScope.Provider value={runScope}>
     <Thoughts.Provider value={thoughts}>
-    <Endings.Provider value={endings}>
+    <Endings.Provider value={stableEndings}>
     <ToolItems.Provider value={tools}>
-    <MergedTurns.Provider value={mergedTurns}>
-    <CarriedReplies.Provider value={carried}>
+    <MergedTurns.Provider value={stableMergedTurns}>
+    <CarriedReplies.Provider value={stableCarried}>
     <ChatDisclosureScope.Provider value={id}>
     <ChatFindExpansion.Provider value={find.searching}>
     <Folds.Provider value={folds}>
@@ -979,7 +1055,7 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
           const head = sentAt !== null && (next ? userAt(next) === null : live !== null)
           return (
             <Fragment key={message?.id.startsWith('u:') ? message.id : block.key}>
-              <ActivityBlock conversationId={id} block={block} next={next} task={Boolean(conversation.taskId)} replies={replies} fresh={entering} />
+              <SettledActivityBlock conversationId={id} block={block} next={next} task={Boolean(conversation.taskId)} replies={stableReplies} fresh={entering} />
               {variant !== 'compact' && head && message && <div className="chat-entry" data-fresh={entering || undefined}><TurnHead at={message.at} stageId={message.stageId} messageKey={message.id} live={live} /></div>}
             </Fragment>
           )

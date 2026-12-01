@@ -23,6 +23,8 @@ import { usePreferences } from '../preferences'
 import { resolveMarkdownTheme } from '../markdown-theme-packs'
 
 const FileMarkdown = lazy(() => import('./FileMarkdown').then((module) => ({ default: module.FileMarkdown })))
+// How often a scroll position reaches the tab store, which the tabs and the file tree read.
+const SCROLL_SAVE_MS = 200
 
 const highlight = HighlightStyle.define([
   { tag: tags.keyword, color: 'var(--code-keyword)' },
@@ -198,7 +200,14 @@ export function FileSource({ scope, tab, disk, wrap, writable, preview, ref }: {
       view.scrollDOM.scrollTop = saved?.scrollTop ?? 0
       view.scrollDOM.scrollLeft = saved?.scrollLeft ?? 0
     })
-    const scroll = () => saveFileScroll(key, path, view.scrollDOM.scrollTop, view.scrollDOM.scrollLeft)
+    // The tab store drives the tabs and the file tree: a scroll updates it a few times a second,
+    // not on every frame the editor moves.
+    let scrollTimer: ReturnType<typeof setTimeout> | undefined
+    const saveScroll = () => saveFileScroll(key, path, view.scrollDOM.scrollTop, view.scrollDOM.scrollLeft)
+    const scroll = () => {
+      if (scrollTimer !== undefined) return
+      scrollTimer = setTimeout(() => { scrollTimer = undefined; saveScroll() }, SCROLL_SAVE_MS)
+    }
     view.scrollDOM.addEventListener('scroll', scroll)
     const description = LanguageDescription.matchFilename(languages, path.split(/[\\/]/).at(-1) ?? path)
     if (description) void description.load().then((support) => {
@@ -208,6 +217,8 @@ export function FileSource({ scope, tab, disk, wrap, writable, preview, ref }: {
       releaseDraft()
       current = false
       cancelAnimationFrame(restore)
+      if (scrollTimer !== undefined) clearTimeout(scrollTimer)
+      saveScroll()
       view.scrollDOM.removeEventListener('scroll', scroll)
       // Kept while the tab stays open, so switching tabs or panels loses nothing; a closed tab was confirmed.
       const open = useFileTabs.getState()[key]?.tabs.some((tab) => tab.file.path === path)

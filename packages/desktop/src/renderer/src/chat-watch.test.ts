@@ -18,6 +18,20 @@ function fakeRpc() {
 
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0))
 
+// A client whose watch answers are released by the test, in whatever order it chooses.
+function controlledRpc() {
+  const pending: Array<(before: string) => void> = []
+  const client = createRpcClient((frame) => {
+    const { id, method } = z.object({ id: z.number(), method: z.string() }).parse(JSON.parse(frame))
+    if (method !== 'conversations.watchChat') {
+      queueMicrotask(() => client.receive(JSON.stringify({ jsonrpc: '2.0', id, result: { ok: true } })))
+      return
+    }
+    pending.push((before) => client.receive(JSON.stringify({ jsonrpc: '2.0', id, result: { items: [], before } })))
+  })
+  return { call: client.call, answer: (index: number, before: string) => pending[index]?.(before) }
+}
+
 describe('holding a chat', () => {
   it('watches it once for every holder, and lets go only when the last one does', async () => {
     const rpc = fakeRpc()
@@ -42,6 +56,21 @@ describe('holding a chat', () => {
     first()
     await settled()
     expect(useChat.getState().c2).toBeDefined()
+    second()
+  })
+
+  it('drops a page asked for before the chat was let go, when it comes back after it was taken up again', async () => {
+    const rpc = controlledRpc()
+    const first = holdChat(rpc, 'c4')
+    first()
+    const second = holdChat(rpc, 'c4')
+    // The new hold's page comes first; the earlier hold's answer arrives late.
+    rpc.answer(1, 'new')
+    await settled()
+    expect(useChat.getState().c4?.before).toBe('new')
+    rpc.answer(0, 'old')
+    await settled()
+    expect(useChat.getState().c4?.before).toBe('new')
     second()
   })
 })

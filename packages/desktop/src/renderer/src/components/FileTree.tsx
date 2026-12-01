@@ -44,12 +44,17 @@ export function FileTree({ scope, roots, expanded, active, reveal, refresh, onTo
   useEffect(() => {
     if (!rpc) return
     if (requested.current.refresh !== refresh) requested.current = { refresh, folders: new Set() }
+    const batch = requested.current
     for (const folder of shown) {
-      if (requested.current.folders.has(folder)) continue
-      requested.current.folders.add(folder)
+      if (batch.folders.has(folder)) continue
+      batch.folders.add(folder)
       void rpc.call('files.list', { ...fileScopeParams(scope), path: folder })
         .then((listing): Listing => listing, (): Listing => 'error')
-        .then((listing) => setListings((listings) => ({ ...listings, [folder]: listing })))
+        .then((listing) => {
+          // A refresh or another scope replaced this batch: its answer describes what was shown then.
+          if (requested.current !== batch) return
+          setListings((listings) => ({ ...listings, [folder]: listing }))
+        })
     }
   }, [rpc, key, refresh, shown.join('\0')])
 
@@ -97,11 +102,17 @@ export function FileTree({ scope, roots, expanded, active, reveal, refresh, onTo
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const buttons = [...(list.current?.querySelectorAll<HTMLButtonElement>('.file-tree-row') ?? [])]
-    const index = buttons.findIndex((button) => button === document.activeElement)
-    const row = shownRows[index]
+    const focused = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null
+    const index = focused ? buttons.indexOf(focused) : -1
+    const row = index >= 0 ? shownRows[index] : undefined
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
-      buttons[Math.max(0, Math.min(buttons.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)))]?.focus()
+      // A row that cannot be focused (the "more" placeholder) is stepped over, not stopped on.
+      const enabled = buttons.filter((button) => !button.disabled)
+      const at = focused ? enabled.indexOf(focused) : -1
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      const next = at < 0 ? (step > 0 ? enabled[0] : enabled.at(-1)) : enabled[Math.max(0, Math.min(enabled.length - 1, at + step))]
+      next?.focus()
     } else if (row?.kind === 'directory' && !filter && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
       event.preventDefault()
       if (expanded.includes(row.path) === (event.key === 'ArrowLeft')) onToggle(row.path)

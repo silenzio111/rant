@@ -47,7 +47,7 @@ export function attachTerminalSession({ rpc, term, sessionId, sendSize }: {
     if (exited) term.write(t('SessionTerminal.2mSessionEnded0m'))
     else sendSize()
   }).catch((error: unknown) => {
-    term.write(t('SessionTerminal.cannotConnectToSession', { value1: error instanceof Error ? error.message : String(error) }))
+    if (!disposed) term.write(t('SessionTerminal.cannotConnectToSession', { value1: error instanceof Error ? error.message : String(error) }))
   })
   return () => {
     disposed = true

@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Task } from '@antumi/protocol'
-import { ChatMarkdown } from './ChatMarkdown'
+import { ChatMarkdown, preloadChatHighlight } from './ChatMarkdown'
 import { TaskPlanCard } from './TaskPlanCard'
 import { FileMarkdown } from './FileMarkdown'
 import { usePreferences } from '../preferences'
@@ -23,6 +23,9 @@ vi.mock('../preferences', async (load) => {
 
 const originalPreferences = usePreferences.getState()
 afterEach(() => usePreferences.setState(originalPreferences))
+
+// The highlighter is read on first use in the app; a static render has no effect to wait for.
+await preloadChatHighlight()
 
 const render = (text: string) => renderToStaticMarkup(createElement(ChatMarkdown, { text, highlight: false }))
 const url = 'https://example.com/design'

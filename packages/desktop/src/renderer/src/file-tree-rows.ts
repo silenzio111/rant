@@ -31,6 +31,7 @@ function chainOf(folder: string, listings: Readonly<Record<string, Listing>>): s
 export function treeRows(roots: readonly string[], expanded: readonly string[], listings: Readonly<Record<string, Listing>>): { rows: Row[]; needed: string[] } {
   const rows: Row[] = []
   const needed: string[] = []
+  const open = new Set(expanded)
   const walk = (folder: string, root: string, depth: number) => {
     const listing = listings[folder]
     if (!listing || listing === 'error') return
@@ -42,7 +43,7 @@ export function treeRows(roots: readonly string[], expanded: readonly string[], 
       const chain = chainOf(entry.path, listings)
       const last = chain.at(-1) ?? entry.path
       rows.push({ path: entry.path, name: [entry.name, ...chain.slice(1).map(baseName)].join('/'), kind: entry.kind, depth, root, folder: last })
-      if (expanded.includes(entry.path)) {
+      if (open.has(entry.path)) {
         needed.push(...chain)
         walk(last, root, depth + 1)
       }
@@ -51,7 +52,7 @@ export function treeRows(roots: readonly string[], expanded: readonly string[], 
   }
   for (const root of roots) {
     rows.push({ path: root, name: baseName(root), kind: 'directory', depth: 0, root, folder: root })
-    if (expanded.includes(root)) {
+    if (open.has(root)) {
       needed.push(root)
       walk(root, root, 1)
     }

@@ -3,10 +3,8 @@ import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
 import { selectTask, setSettingsOpen, useCore, useSplitPanes } from './core-store'
 import { InboxEntry } from './components/InboxEntry'
 import { ProjectTrustDialog } from './components/ProjectTrustDialog'
-import { TaskDetail } from './components/TaskDetail'
 import { SquadsEntry } from './components/Squads'
 import { SidebarTasks } from './components/SidebarTasks'
-import { TaskChat } from './components/TaskChat'
 import { ConversationList } from './components/ConversationList'
 import { Sidebar } from './components/Sidebar'
 import { TitleBar } from './components/TitleBar'
@@ -42,6 +40,8 @@ const NewTaskDialog = lazy(() => import('./components/NewTaskDialog').then((modu
 const SourceInboxView = lazy(() => import('./components/SourceInboxView').then((module) => ({ default: module.SourceInboxView })))
 const SourceLoginDialog = lazy(() => import('./components/SourceLoginDialog').then((module) => ({ default: module.SourceLoginDialog })))
 const TaskBoard = lazy(() => import('./components/TaskBoard').then((module) => ({ default: module.TaskBoard })))
+const TaskChat = lazy(() => import('./components/TaskChat').then((module) => ({ default: module.TaskChat })))
+const TaskDetail = lazy(() => import('./components/TaskDetail').then((module) => ({ default: module.TaskDetail })))
 const UtilityPanelDock = lazy(() => import('./components/UtilityPanelDock').then((module) => ({ default: module.UtilityPanelDock })))
 const SearchPalette = lazy(() => import('./components/SearchPalette').then((module) => ({ default: module.SearchPalette })))
 const WorktreeManager = lazy(() => import('./components/WorktreeManager').then((module) => ({ default: module.WorktreeManager })))
@@ -205,9 +205,9 @@ export function App() {
                 conversationDraft ? <ConversationDraft key={draftProfileId ?? conversationDraftFrom?.key ?? 'blank'} /> :
                 <section className="detail-empty"><div className="detail-empty-body">{t('App.chooseOrCreateAConversation')}</div></section>
             ) : selectedId && view === 'chat' ? (
-              <TaskChat key={selectedId} taskId={selectedId} />
+              deferred(<TaskChat key={selectedId} taskId={selectedId} />)
             ) : selectedId ? (
-              <TaskDetail key={selectedId} taskId={selectedId} />
+              deferred(<TaskDetail key={selectedId} taskId={selectedId} />)
             ) : (
               deferred(<TaskBoard />)
             )}

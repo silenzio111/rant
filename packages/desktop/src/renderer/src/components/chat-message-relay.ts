@@ -1,4 +1,4 @@
-import { createContext, useLayoutEffect, useRef, type RefObject } from 'react'
+import { createContext, useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { ChatItem } from '@antumi/protocol'
 import { relayMessage } from '../chat-message-relay'
 
@@ -199,12 +199,14 @@ export function useMessageRelay(view: RefObject<HTMLDivElement | null>, list: Re
     playing.current = playRelay(view.current, list.current, bubble, sent.origin, `u:${sent.ref}`)
   }, [items, view, list])
 
-  return (ref, source) => {
+  // The provider's value must hold still while the chat streams: the composer reads it through
+  // context, and a new function each render would re-render the composer with every delta.
+  return useCallback((ref: string, source: HTMLElement | null) => {
     if (!source || activeConversation.current !== conversationId) return
     playing.current?.()
     if (expiry.current) clearTimeout(expiry.current)
     const sent: PendingRelay = { ref, origin: source.getBoundingClientRect() }
     pending.current = sent
     expiry.current = setTimeout(() => { if (pending.current === sent) pending.current = null }, 10_000)
-  }
+  }, [conversationId])
 }

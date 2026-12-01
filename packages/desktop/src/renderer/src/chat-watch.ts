@@ -19,9 +19,12 @@ export function holdChat(rpc: Pick<RpcConnection, 'call'>, id: string): () => vo
     const refresh = () => { void rpc.call('conversations.watchChat', { id }).catch(() => {}) }
     const browser = typeof window === 'undefined' ? null : window
     browser?.addEventListener('focus', refresh)
-    holders.set(id, { count: 1, stopRefreshing: () => browser?.removeEventListener('focus', refresh) })
+    const entry = { count: 1, stopRefreshing: () => browser?.removeEventListener('focus', refresh) }
+    holders.set(id, entry)
     rpc.call('conversations.watchChat', { id }).then(
-      (result) => holders.has(id) && setChatPage(id, result),
+      // A page asked for before the chat was let go: if it has been taken up again since, this
+      // answer belongs to the earlier hold and must not replace what the new one loaded.
+      (result) => holders.get(id) === entry && setChatPage(id, result),
       () => {}
     )
   }

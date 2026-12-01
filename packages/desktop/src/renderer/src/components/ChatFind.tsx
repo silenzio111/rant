@@ -1,6 +1,6 @@
 import { t, tr } from '../i18n'
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { chatFindRanges, nextFindIndex } from '../chat-find'
+import { chatFindRangesIncremental, nextFindIndex, type ChatFindCacheEntry } from '../chat-find'
 import { isShortcut, recordingShortcut } from '../keyboard-shortcuts'
 import { paneOwnsShortcuts, useConversationPane } from './conversation-pane'
 import { ArrowDownIcon, CloseIcon, SearchIcon } from './icons'
@@ -22,6 +22,31 @@ function ownsShortcut(scope: HTMLElement | null, target: EventTarget | null): bo
   return ![...document.querySelectorAll('dialog[open], [role="dialog"], [role="menu"]')].some((element) => element.getClientRects().length > 0)
 }
 
+// Highlights are one registry for the window, and two chats can be searched side by side: each
+// find bar contributes its ranges, and closing one leaves the other's in place.
+type FindPaint = { owns: () => boolean; ranges: () => Range[]; active: () => Range | undefined }
+const findPaints = new Map<symbol, FindPaint>()
+
+function paintFindHighlights(): void {
+  if (typeof CSS === 'undefined' || !('highlights' in CSS)) return
+  const ranges: Range[] = []
+  let active: Range | undefined
+  let fallback: Range | undefined
+  for (const paint of findPaints.values()) {
+    ranges.push(...paint.ranges())
+    const own = paint.active()
+    if (own) {
+      fallback ??= own
+      if (!active && paint.owns()) active = own
+    }
+  }
+  active ??= fallback
+  CSS.highlights.set('antumi-chat-find', new Highlight(...ranges))
+  const highlight = new Highlight(...(active ? [active] : []))
+  highlight.priority = 1
+  CSS.highlights.set('antumi-chat-find-current', highlight)
+}
+
 export function ChatFind({ state, scope, container, onOpen, loadOlder, hasOlder = false }: {
   state: ReturnType<typeof useChatFindState>
   scope: RefObject<HTMLElement | null>
@@ -37,18 +62,23 @@ export function ChatFind({ state, scope, container, onOpen, loadOlder, hasOlder 
   const previousFocus = useRef<HTMLElement | null>(null)
   const matches = useRef<Range[]>([])
   const current = useRef(0)
+  const cache = useRef(new Map<Element, ChatFindCacheEntry>())
   const [result, setResult] = useState({ index: 0, count: 0 })
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
   const [retry, setRetry] = useState(0)
 
-  const mark = useCallback(() => {
-    if (typeof CSS === 'undefined' || !('highlights' in CSS)) return
-    CSS.highlights.set('antumi-chat-find', new Highlight(...matches.current))
-    const active = matches.current[current.current]
-    const highlight = new Highlight(...(active ? [active] : []))
-    highlight.priority = 1
-    CSS.highlights.set('antumi-chat-find-current', highlight)
+  const mark = useCallback(() => { paintFindHighlights() }, [])
+  // Registered for as long as this find bar is mounted; the ranges are read when anything repaints.
+  const ownsRef = useRef(owns)
+  ownsRef.current = owns
+  useEffect(() => {
+    const token = Symbol('chat-find')
+    findPaints.set(token, { owns: () => ownsRef.current, ranges: () => matches.current, active: () => matches.current[current.current] })
+    return () => {
+      findPaints.delete(token)
+      paintFindHighlights()
+    }
   }, [])
   const scroll = useCallback(() => {
     const range = matches.current[current.current]
@@ -117,12 +147,13 @@ export function ChatFind({ state, scope, container, onOpen, loadOlder, hasOlder 
     matches.current = []
     current.current = 0
     setResult({ index: 0, count: 0 })
+    mark()
     if (!open || !list || !query.trim()) return
     let frame = 0
     let first = true
     const refresh = () => {
       const active = matches.current[current.current]
-      const ranges = chatFindRanges(list, query)
+      const ranges = chatFindRangesIncremental(list, query, cache.current)
       const preserved = active ? ranges.findIndex((range) => range.startContainer === active.startContainer && range.startOffset === active.startOffset) : -1
       current.current = preserved >= 0 ? preserved : Math.min(current.current, Math.max(0, ranges.length - 1))
       matches.current = ranges
@@ -136,15 +167,6 @@ export function ChatFind({ state, scope, container, onOpen, loadOlder, hasOlder 
     const debounce = setTimeout(schedule, 150)
     return () => { clearTimeout(debounce); cancelAnimationFrame(frame); observer.disconnect() }
   }, [open, query, container, mark, scroll])
-
-  useEffect(() => {
-    return () => {
-      if (typeof CSS !== 'undefined' && 'highlights' in CSS) {
-        CSS.highlights.delete('antumi-chat-find')
-        CSS.highlights.delete('antumi-chat-find-current')
-      }
-    }
-  }, [open, query])
 
   useEffect(() => {
     if (!open || !query.trim() || !hasOlder || !loadOlder) { setLoading(false); setFailed(false); return }

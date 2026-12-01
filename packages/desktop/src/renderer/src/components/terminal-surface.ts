@@ -33,8 +33,14 @@ export function createTerminalSurface(element: HTMLElement, rpc: RpcConnection, 
     writeText: (text) => { void navigator.clipboard.writeText(text).catch(() => showError(t('fileActions.copyFailedTryAgain'))) }
   }))
   const unregister = sessionId ? registerTerminal(sessionId, term) : null
+  // A drag of the separator reports size on every frame; core needs only what actually changed.
+  let sentSize = ''
   const sendSize = () => {
-    if (sessionId) void rpc.call('sessions.resize', { sessionId, cols: term.cols, rows: term.rows }).catch(() => {})
+    if (!sessionId) return
+    const size = `${term.cols}x${term.rows}`
+    if (size === sentSize) return
+    sentSize = size
+    void rpc.call('sessions.resize', { sessionId, cols: term.cols, rows: term.rows }).catch(() => { sentSize = '' })
   }
   const stopAppearance = followTerminalAppearance({ term, fit, sendSize })
   const observer = new ResizeObserver(() => { fit.fit(); sendSize() })
