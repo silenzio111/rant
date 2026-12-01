@@ -174,7 +174,8 @@ export const CORE_FEATURES = ['agent-proxy', 'squad-calls', 'mobile', 'source-au
 // discussion-format-suggest: discussions.suggestFormat.
 // agent-call-resume: agentCalls.resume and agentCalls.resumeCheck, AgentCall.attempt and resumedFrom, the antumi_agent_resume tool.
 // delegation-worktree: agentCalls.dispatch takes workspace; a developing member may work in a worktree of its own (AgentCall.workspace, AgentCall.worktree, ManagedWorktree.agentCall).
-// agent-profile-delegation-mode: a developing profile may name the mode it works in when delegated to (AgentProfile.delegationMode).
+// agent-profile-delegation-mode: profiles may carry a mode for delegated work; current cores keep
+// it only as a fallback, since the calling conversation's own mode wins (AgentProfile.delegationMode).
 // mobile-handoff: a phone may hand a free conversation to another agent (conversations.handoff in MOBILE_METHODS).
 // channels: agents answer colleagues from chat platforms, locked down (channels.*, channelTools.call, Conversation.channel; docs/CHANNELS.md).
 // wire-log: core can record what passes between it and chat agents (ChatSettings.wireLog) and serves it (debug.*).

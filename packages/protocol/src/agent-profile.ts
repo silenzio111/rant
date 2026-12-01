@@ -18,8 +18,9 @@ export const AgentProfileFields = z.object({
   effort: z.string().trim().min(1).max(200).nullable().default(null),
   modelProvider: ModelProviderId.nullable().default(null),
   capability: z.enum(['readOnly', 'develop']).default('readOnly'),
-  // What a developing profile works in when delegated to, whatever the caller's mode; null, the
-  // caller's (feature agent-profile-delegation-mode). Only the user sets it: Antumi's MCP tools don't.
+  // Kept for profiles saved by older clients: a member now works in the caller's permission mode,
+  // and this answers only where the caller has none yet. Only the user set it; Antumi's MCP tools
+  // never did.
   delegationMode: DelegationMode.nullable().default(null),
   skills: z.array(SkillRef).max(100).nullable().default(null),
   mcpServers: z.array(z.string().min(1).max(200)).max(100).nullable().default(null),

@@ -3,7 +3,7 @@ import { useEffect, useId, useState } from 'react'
 import { agentDescriptor, AgentProfileFields, DELEGATION_MODES, AGENT_KINDS, forChannels, allowsChannels, type AgentKind, type AgentProfile, type DelegationMode, type SkillRef, type SkillRepo } from '@antumi/protocol'
 import { useAgentCatalog } from '../agent-models'
 import { agentProfileTemplateModel, type AgentProfileTemplate } from '../agent-profile-templates'
-import { perform, useCore, useProfileDelegationModeSupported } from '../core-store'
+import { perform, useCore } from '../core-store'
 import { useInstalledAgents } from '../installed-agents'
 import { agentLabel } from '../labels'
 import { servingProviders } from '../model-provider-choice'
@@ -15,7 +15,6 @@ import { AgentAvatar } from './AgentAvatar'
 import { AgentIcon, CheckIcon, GroupChatIcon, PersonIcon, PlugIcon, SlidersIcon } from './icons'
 import { AgentModelPicker } from './AgentModelPicker'
 import { ChatPicker } from './ChatPicker'
-import { modeOptions } from './ChatOptionsBar'
 import { ProviderPicker } from './ProviderPicker'
 import { GroupedChecklist } from './GroupedChecklist'
 import type { ChecklistGroup } from '../grouped-checklist'
@@ -40,7 +39,6 @@ function skillRefs(ids: readonly string[], repos: readonly SkillRepo[], current:
 
 // The modes a developing profile can be delegated in: those of its agent's that Antumi may pick for it.
 const delegationModes = (agent: AgentKind): DelegationMode[] => DELEGATION_MODES.filter((mode) => mode in agentDescriptor(agent).modes)
-const CALLER_MODE = 'caller'
 
 export function AgentProfileEditor({ profile, seed, template, onSaved }: { profile: AgentProfile | null; seed: AgentProfileFields | null; template: AgentProfileTemplate | null; onSaved: (profile: AgentProfile) => void }) {
   const formId = useId()
@@ -55,7 +53,6 @@ export function AgentProfileEditor({ profile, seed, template, onSaved }: { profi
   const servers = useCore((state) => state.mcpServers)
   const provider = useCore((state) => state.modelProviders.find((item) => item.id === fields.modelProvider) ?? null)
   const hasProviders = useCore((state) => servingProviders(state.modelProviders, fields.agent).length > 0)
-  const modeSupported = useProfileDelegationModeSupported()
   const channels = useChannels()
   const readOnlyUnsupported = !forChannels(fields) && fields.capability !== 'develop' && agentDescriptor(fields.agent).capabilities.readOnly === false
   const catalog = useAgentCatalog(readOnlyUnsupported ? null : fields.agent, true, provider)
@@ -142,14 +139,10 @@ export function AgentProfileEditor({ profile, seed, template, onSaved }: { profi
         <div className="squad-field">{t('AgentModelPicker.model')}<AgentModelPicker catalog={catalog} choice={{ model: fields.model ?? undefined, effort: fields.effort ?? undefined }} size="field" onChange={(choice) => { setModelPending(false); setFields({ ...fields, model: choice.model ?? null, effort: choice.effort ?? null }) }} /></div>
         {hasProviders && <div className="squad-field">{t('ProviderPicker.provider')}<ProviderPicker agent={fields.agent} value={fields.modelProvider ?? null} size="field" placement="below" onChange={(modelProvider) => { setFields({ ...fields, modelProvider, model: null, effort: null }); setModelPending(Boolean(template)) }} /></div>}
         {!toChannels && <div className="squad-field">{t('Squads.capability_1905')}<ChatPicker label={t('Squads.capability_1905')} value={fields.capability ?? 'readOnly'} placeholder="" size="field" placement="below" options={[{ value: 'readOnly', label: t('Squads.readOnlyAnalysis') }, { value: 'develop', label: t('Squads.developmentTesting') }]} onChange={(value) => setFields({ ...fields, ...(value === 'develop' ? { capability: 'develop' } : { capability: 'readOnly', delegationMode: null }) })} /></div>}
-        {modeSupported && !toChannels && fields.capability === 'develop' && <div className="squad-field">{t('AgentProfiles.delegationMode')}<ChatPicker label={t('AgentProfiles.delegationMode')} value={fields.delegationMode ?? CALLER_MODE} placeholder="" size="field" placement="below"
-          options={[{ value: CALLER_MODE, label: t('AgentProfiles.delegationModeCaller') }, ...modeOptions(fields.agent, delegationModes(fields.agent))]}
-          onChange={(value) => setFields({ ...fields, delegationMode: delegationModes(fields.agent).find((mode) => mode === value) ?? null })} /></div>}
       </div>
       {platformUnsupported && <p className="modal-error" role="alert">{t('ProfileEditor.unsupportedPlatformAgent')}</p>}
       {template && <p className="squad-block-hint muted">{t('AgentTemplates.modelHint')}</p>}
-      {toChannels ? <p className="squad-block-hint muted">{t('AgentProfiles.channelsRunHint')}</p> : <p className="squad-block-hint muted" role={readOnlyUnsupported ? 'alert' : undefined}>{t(readOnlyUnsupported ? 'AgentTemplates.readOnlyUnsupported' : fields.capability !== 'develop' ? 'AgentTemplates.readOnlyHint'
-        : !modeSupported || !fields.delegationMode ? 'AgentTemplates.developHint' : fields.delegationMode === 'bypass' ? 'AgentTemplates.developBypassHint' : 'AgentTemplates.developModeHint')}</p>}
+      {toChannels ? <p className="squad-block-hint muted">{t('AgentProfiles.channelsRunHint')}</p> : <p className="squad-block-hint muted" role={readOnlyUnsupported ? 'alert' : undefined}>{t(readOnlyUnsupported ? 'AgentTemplates.readOnlyUnsupported' : fields.capability !== 'develop' ? 'AgentTemplates.readOnlyHint' : 'AgentTemplates.developHint')}</p>}
       </section>
     </div>
     <div hidden={section !== 'tools'}>

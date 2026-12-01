@@ -95,7 +95,7 @@ describe('reusable agent roles and delegated work', () => {
       const developer = profiles.save({ name: 'Antigravity developer', agent: 'antigravity', capability: 'develop', delegationMode: 'acceptEdits', model: 'neon', effort: 'xhigh' })
       expect(profiles.get(developer.id)).toMatchObject({ model: 'neon', effort: 'xhigh' })
       const call = await profiles.dispatch(parentId, developer.id, 'Implement the change')
-      expect(call).toMatchObject({ state: 'queued', permissionMode: 'acceptEdits', readOnly: false, profile: { capability: 'develop', model: 'neon', effort: 'xhigh' } })
+      expect(call).toMatchObject({ state: 'queued', permissionMode: 'ask', readOnly: false, profile: { capability: 'develop', model: 'neon', effort: 'xhigh' } })
       expect(probe).toHaveBeenCalledTimes(1)
       await profiles.cancelForParent(parentId)
     } finally { probe.mockRestore() }
@@ -231,13 +231,14 @@ describe('reusable agent roles and delegated work', () => {
     expect(chats.allowsBypass(call.conversationId)).toBe(true)
     expect((await profiles.dispatch(trusted, reviewer.id, 'Only read')).readOnly).toBe(true)
   })
-  it('lets a developing member work in the mode its profile names, but never edit for a caller that may only read', async () => {
+  it('takes the caller\'s mode over one a profile was saved with, but never edits for a caller that may only read', async () => {
     const trusted = profiles.save({ name: 'Trusted', agent: 'claude', capability: 'develop', delegationMode: 'bypass' })
     const call = await profiles.dispatch(parentId, trusted.id, 'Implement it')
-    expect(call).toMatchObject({ permissionMode: 'bypass', readOnly: false })
-    await waitFor(() => store.call(call.id).state === 'running')
-    expect(chats.allowsBypass(call.conversationId)).toBe(true)
+    expect(call).toMatchObject({ permissionMode: 'ask', readOnly: false })
     await profiles.cancelForParent(parentId)
+    const bypassing = (await chats.create('claude', chats.get(parentId).projectPaths, true, { permissionMode: 'bypass' })).id
+    expect((await profiles.dispatch(bypassing, trusted.id, 'Implement it')).permissionMode).toBe('bypass')
+    await profiles.cancelForParent(bypassing)
     const planning = (await chats.create('claude', chats.get(parentId).projectPaths, false, { permissionMode: 'plan' })).id
     expect(await profiles.dispatch(planning, trusted.id, 'Look first')).toMatchObject({ readOnly: true, permissionMode: 'ask' })
   })
@@ -737,9 +738,14 @@ describe('delegatedMode', () => {
     expect(delegatedMode('bypass', true, ['ask', 'readOnly'])).toBe('ask')
     expect(delegatedMode('bypass', false, all)).toBe('acceptEdits')
   })
-  it('takes the profile\'s mode over the caller\'s, falling down as the caller\'s would', () => {
-    expect(delegatedMode('ask', false, all, 'bypass')).toBe('bypass')
-    expect(delegatedMode('bypass', true, all, 'acceptEdits')).toBe('acceptEdits')
-    expect(delegatedMode('ask', false, ['ask', 'acceptEdits', 'bypass'], 'auto')).toBe('acceptEdits')
+  it('takes the caller\'s mode over a profile\'s, falling down as the caller\'s would', () => {
+    expect(delegatedMode('ask', false, all, 'bypass')).toBe('ask')
+    expect(delegatedMode('bypass', true, all, 'acceptEdits')).toBe('bypass')
+    expect(delegatedMode('ask', false, ['ask', 'acceptEdits', 'bypass'], 'auto')).toBe('ask')
+  })
+  it('uses a profile\'s saved mode only while the caller has none, and never bypass without its leave', () => {
+    expect(delegatedMode(null, false, all, 'auto')).toBe('auto')
+    expect(delegatedMode(null, false, ['ask', 'acceptEdits'], 'bypass')).toBe('acceptEdits')
+    expect(delegatedMode(null, true, all, 'bypass')).toBe('bypass')
   })
 })

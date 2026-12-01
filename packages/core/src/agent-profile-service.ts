@@ -38,11 +38,12 @@ const resetClock = (at: number) => new Date(at).toLocaleString('zh-CN', { month:
 // Most to least left to the agent. Planning and read-only callers never get here: their members read.
 const DEVELOP_MODES = ['bypass', 'auto', 'acceptEdits', 'ask']
 
-// What a developing member works in: the mode the user set on its profile, or else the caller's own,
-// so delegating neither widens nor narrows what the user allowed there. A mode the member's agent
-// lacks falls to the next one down it has.
+// What a developing member works in: the caller's own mode, so delegating neither widens nor
+// narrows what the user allowed there. A mode the member's agent lacks falls to the next one down
+// it has. profileMode (a profile saved by an older client) answers only while the caller has none.
 export function delegatedMode(callerMode: string | null | undefined, callerAllowsBypass: boolean, memberModes: readonly string[], profileMode: string | null = null): string {
-  const mode = profileMode ?? (callerMode === 'bypass' && !callerAllowsBypass ? 'acceptEdits' : callerMode ?? 'ask')
+  const wanted = callerMode ?? profileMode
+  const mode = wanted === 'bypass' && !callerAllowsBypass ? 'acceptEdits' : wanted ?? 'ask'
   const from = DEVELOP_MODES.indexOf(mode)
   return DEVELOP_MODES.slice(from < 0 ? DEVELOP_MODES.length - 1 : from).find((each) => memberModes.includes(each)) ?? 'ask'
 }

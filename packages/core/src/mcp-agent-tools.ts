@@ -39,7 +39,7 @@ async function catalogsFor(rpc: RpcConnection, targets: readonly DelegationTarge
 }
 const descriptions = {
   list: '查找当前会话可以调用的智能体。带 id 的是用户配置的智能体，返回名称、擅长的工作、所用外部智能体和能力；不带 id 的是本机可直接调用的外部智能体，readOnly 表示能否只读工作，models 是它能用的模型（id、默认的标 default、各自接受的 effort），委派时的 model 和 effort 从这里选，不传就用默认。quota 是委派时会用到的额度：ok 充足，tight 紧张，exhausted 已用完（委派会被拒绝，resetsAt 后恢复），unknown 未知，provider 走模型服务、不计订阅额度。委派前先看额度，紧张时优先选额度充足的。',
-  dispatch: '委派独立子任务，立即返回调用记录。用户配置的智能体传 profileId；外部智能体传 agent，可选 model 和 effort（取 antumi_agent_list 返回的 models 里的 id 和 efforts；简单的活用小模型或低 effort，难的活再用大的），capability 默认 readOnly，需要修改文件时传 develop。二者只传其一。额度已用完的会被拒绝。instruction 须包含目标、必要背景、文件范围和交付要求；子会话不继承聊天历史。ref 为本次工作自定的唯一引用，重试沿用。只读委派派出即开始，开发委派等你这一轮结束才开始；结果都在这一轮结束后送回并自动继续主会话，所以派完没有别的事就结束回合。',
+  dispatch: '委派独立子任务，立即返回调用记录。用户配置的智能体传 profileId；外部智能体传 agent，可选 model 和 effort（取 antumi_agent_list 返回的 models 里的 id 和 efforts；简单的活用小模型或低 effort，难的活再用大的），capability 默认 readOnly，需要修改文件时传 develop。二者只传其一。额度已用完的会被拒绝。开发成员沿用当前会话的权限模式（成员不支持时自动降级；只读委派保持只读）。instruction 须包含目标、必要背景、文件范围和交付要求；子会话不继承聊天历史。ref 为本次工作自定的唯一引用，重试沿用。只读委派派出即开始，开发委派等你这一轮结束才开始；结果都在这一轮结束后送回并自动继续主会话，所以派完没有别的事就结束回合。',
   workspace: 'workspace 默认 shared：成员直接在主会话的目录里改，同目录的开发委派排队。worktree：成员在从当前提交拉出的独立 worktree 和分支上做，几个这样的委派可以并行，主会话也不用等；适合跨很多目录、彼此不重叠的机械性改动。要求主会话只有一个可写项目、是 Git 仓库、没有未提交的改动（未跟踪文件也算）。成员结束时把工作提交到自己的分支，结果里带分支名和提交数，由你合并并在合并后重新验证。每个 worktree 都要跑项目的 setup（可能装依赖），小改动不值得。',
   status: '查看当前会话的委派记录、状态和结果。不要反复轮询，结果会自动投递；在这里已看到的完成结果不会再投递。',
   cancel: '取消当前会话的一项委派，停止其 Agent 和归属命令，保留工作记录和文件。',
