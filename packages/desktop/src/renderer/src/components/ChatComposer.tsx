@@ -1,9 +1,9 @@
 import { appendComposerInsertion, useComposerInsertions } from '../composer-insertions'
 import { useComposerCommandRuns } from '../composer-command-runs'
 import { mergeComposerImages } from '../browser-context'
-import { getLocale, t, tr } from '../i18n'
+import { getLocale, t, tr, useLocale } from '../i18n'
 import { HelperStartOptions } from './HelperModelPicker'
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, memo, type KeyboardEvent, type ReactNode } from 'react'
 import { chatReferencesIn, chatReferencesFor, type ChatReference, agentDescriptor, canReuseConversation, type ChatImage, type ChatItem, type ChatQueued, type Conversation, type SavedChatCommand } from '@antumi/protocol'
 import { perform, useChatImagesSupported, useChatOptionsSupported, useCore, useFileMentionsSupported, usePastedTextSupported, useScheduleImagesSupported, useSchedulesSupported } from '../core-store'
 import { useComposerFiles } from '../composer-files'
@@ -264,7 +264,10 @@ function SendCardRows({ rows, note }: { rows: readonly SendRow[]; note: string |
 // running, it starts one on the same session first. The corner button sends, or stops the turn.
 // Images pasted, dropped or picked from the ＋ below sit above the text until it goes. `state` is
 // the running stage's, for the options row.
-export function ChatComposer({ conversation, state, compact = false }: { conversation: Conversation; state: StateItem | null; compact?: boolean }) {
+// memo: a streaming delta changes the chat around it every frame, not the composer's own inputs.
+export const ChatComposer = memo(function ChatComposer({ conversation, state, compact = false }: { conversation: Conversation; state: StateItem | null; compact?: boolean }) {
+  // A memo skips a parent's re-render, so the language it draws its labels in is its own to follow.
+  useLocale((state) => state.locale)
   const shortcuts = usePreferences((state) => state.panelShortcuts)
   const suggestionKey = useShortcutLabel('accept-suggestion')
   const steerKey = currentShortcutLabel('steer-message', shortcuts)
@@ -636,4 +639,4 @@ export function ChatComposer({ conversation, state, compact = false }: { convers
     </div>
     </>
   )
-}
+})

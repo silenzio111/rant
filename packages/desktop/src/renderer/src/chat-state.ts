@@ -154,8 +154,15 @@ export type TimelineEntry =
 export function timeline(stages: readonly ConversationStage[], items: readonly ChatItem[], redoneAt: readonly number[] = []): TimelineEntry[] {
   const entries: TimelineEntry[] = []
   const known = new Set(stages.map((stage) => stage.id))
-  // A stage's state item feeds the composer; it is not something that happened.
+  // A stage's state item feeds the composer; it is not something that happened. Grouped once, so a
+  // chat with many stages does not filter every item once per stage.
   const flow = items.filter((item) => item.kind !== 'state')
+  const byStage = new Map<string, ChatItem[]>()
+  for (const item of flow) {
+    const group = byStage.get(item.stageId)
+    if (group) group.push(item)
+    else byStage.set(item.stageId, [item])
+  }
   let previous: ConversationStage | null = null
   for (const stage of stages) {
     // An idle agent goes and the next message starts it again: no divider for that, only where the
@@ -165,7 +172,7 @@ export function timeline(stages: readonly ConversationStage[], items: readonly C
     const restarted = previous !== null && !redone && previous.agent === stage.agent && Boolean(previous.planOnly) === Boolean(stage.planOnly)
     if (!restarted) entries.push({ kind: 'stage', stage })
     previous = stage
-    flow.filter((item) => item.stageId === stage.id).forEach((item) => entries.push({ kind: 'item', item }))
+    for (const item of byStage.get(stage.id) ?? []) entries.push({ kind: 'item', item })
   }
   // A stage that began after the list was read.
   flow.filter((item) => !known.has(item.stageId)).forEach((item) => entries.push({ kind: 'item', item }))
@@ -202,13 +209,19 @@ export function previousTodos(items: readonly ChatItem[]): Map<string, ChatTodo[
 }
 
 // How long each finished thought took: from when it began to when the next thing in its stage did.
+// Read backwards once, so a long chat does not walk every thought's tail.
 export function thoughtDurations(items: readonly ChatItem[]): Map<string, number> {
   const durations = new Map<string, number>()
-  items.forEach((item, index) => {
-    if (item.kind !== 'reasoning' || item.streaming) return
-    const next = items.slice(index + 1).find((each) => each.stageId === item.stageId && each.kind !== 'state')
-    if (next && next.at >= item.at) durations.set(itemKey(item), next.at - item.at)
-  })
+  const next = new Map<string, ChatItem>()
+  for (let index = items.length - 1; index >= 0; index--) {
+    const item = items[index]!
+    if (item.kind === 'state') continue
+    if (item.kind === 'reasoning' && !item.streaming) {
+      const following = next.get(item.stageId)
+      if (following && following.at >= item.at) durations.set(itemKey(item), following.at - item.at)
+    }
+    next.set(item.stageId, item)
+  }
   return durations
 }
 

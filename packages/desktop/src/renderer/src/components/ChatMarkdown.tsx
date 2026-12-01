@@ -1,5 +1,5 @@
-import { t, tr } from '../i18n'
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { getLocale, t, tr } from '../i18n'
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import Markdown, { defaultUrlTransform, type Components, type ExtraProps } from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
@@ -91,7 +91,7 @@ function LocalImageStrip({ images }: { images: readonly LocalImage[] }) {
         ) : (
           <span key={image.src} className="chat-image">
             <button type="button" className="chat-image-button" data-file-path={image.path} title={image.path} aria-label={t('ChatMarkdown.viewImage', { value1: image.path })} onClick={() => setViewing(index)}>
-              <img src={image.src} alt="" draggable={false} onError={() => setMissing((current) => new Set(current).add(image.src))} />
+              <img src={image.src} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setMissing((current) => new Set(current).add(image.src))} />
             </button>
           </span>
         )
@@ -239,15 +239,17 @@ function SettledDiagram({ source, code }: { source: string; code: ReactNode }) {
 export function ChatMarkdown({ text, highlight = true, runnable = false, visualization }: { text: string; highlight?: boolean; runnable?: boolean; visualization?: VisualizationScope }) {
   const theme = usePreferences((state) => state.markdownTheme)
   const packs = usePreferences((state) => state.markdownThemePacks)
-  return (
-    <MarkdownSurface theme={theme} packs={packs}>
-      <ChatRunnable.Provider value={runnable}>
-        <ChatSettled.Provider value={highlight}>
-          {(visualization ? codexVisualizations(text, !highlight) : [{ kind: 'markdown' as const, text }]).map((part, index) => part.kind === 'visualization' && visualization
-            ? <ChatVisualization key={`${index}:${part.reference.path}`} scope={visualization} reference={part.reference} />
-            : part.kind === 'markdown' ? <Markdown key={index} remarkPlugins={chatRemarkPlugins} rehypePlugins={highlight ? rehypePlugins : []} components={components} urlTransform={urlTransform}>{part.text}</Markdown> : null)}
-        </ChatSettled.Provider>
-      </ChatRunnable.Provider>
-    </MarkdownSurface>
-  )
+  // A reply's tree is the chat's largest render cost, and a streaming delta re-renders the whole
+  // chat once a frame: keeping the tree while the text and its options hold still leaves only the
+  // reply being written to parse again.
+  const content = useMemo(() => (
+    <ChatRunnable.Provider value={runnable}>
+      <ChatSettled.Provider value={highlight}>
+        {(visualization ? codexVisualizations(text, !highlight) : [{ kind: 'markdown' as const, text }]).map((part, index) => part.kind === 'visualization' && visualization
+          ? <ChatVisualization key={`${index}:${part.reference.path}`} scope={visualization} reference={part.reference} />
+          : part.kind === 'markdown' ? <Markdown key={index} remarkPlugins={chatRemarkPlugins} rehypePlugins={highlight ? rehypePlugins : []} components={components} urlTransform={urlTransform}>{part.text}</Markdown> : null)}
+      </ChatSettled.Provider>
+    </ChatRunnable.Provider>
+  ), [text, highlight, runnable, visualization, getLocale()])
+  return <MarkdownSurface theme={theme} packs={packs}>{content}</MarkdownSurface>
 }

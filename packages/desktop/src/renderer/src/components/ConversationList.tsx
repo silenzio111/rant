@@ -1,8 +1,8 @@
 import { SourceUpdatesPanel, SourceCommentBadge } from './SourceUpdatesPanel'
 import { PullRequestChip } from './PullRequestChip'
 import { livePullRequests, usePullRequests } from '../pull-requests'
-import { localized, t, tr } from '../i18n'
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { getLocale, localized, t, tr } from '../i18n'
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { sourceLabel, type Conversation, type Discussion, type Task } from '@antumi/protocol'
 import { openBeside, selectConversation, selectDiscussion, selectTask, useCore, useDiscussionsSupported, useSplitPanes, useTaskRowsSupported } from '../core-store'
 import { arrangeItems, conversationItem, discussionItem, GROUP_LIMIT, itemArchived, itemConversation, itemMatches, itemShown, shownRows, sortItems, taskItem, type ItemGroup, type ListItem } from '../conversation-list-items'
@@ -289,19 +289,19 @@ export function ConversationList() {
   const kinds = kindChoices.includes(savedKinds) ? savedKinds : 'all'
   // A task's chat is listed as the task's row; a routine's conversation is reached from the
   // routine's history; a group chat member's from the group chat.
-  const free = [
+  const free = useMemo(() => [
     ...Object.values(conversations).filter(isListedConversation).map(conversationItem),
     ...(discussionsSupported ? Object.values(discussions).map(discussionItem) : []),
     ...(tasksListed ? Object.values(tasks).flatMap((task) => {
       const conversation = task.conversationId ? conversations[task.conversationId] : undefined
       return conversation ? [taskItem(task, conversation)] : []
     }) : [])
-  ].filter((item) => itemShown(item, kinds))
-  const byId = new Map(free.map((item) => [item.id, item]))
+  ].filter((item) => itemShown(item, kinds)), [conversations, discussions, tasks, discussionsSupported, tasksListed, kinds])
+  const byId = useMemo(() => new Map(free.map((item) => [item.id, item])), [free])
   // Archived ones are out of the list unless asked for in the view menu, then in a group of their
   // own at the end; a search finds them either way.
-  const all = free.filter((item) => !itemArchived(item))
-  const archivedAll = sortItems(free.filter(itemArchived), sortBy)
+  const all = useMemo(() => free.filter((item) => !itemArchived(item)), [free])
+  const archivedAll = useMemo(() => sortItems(free.filter(itemArchived), sortBy), [free, sortBy, getLocale()])
   const showArchived = usePreferences((p) => p.showArchivedConversations)
   const [archivedOpen, setArchivedOpen] = useState(true)
   // Null while the search box is closed. Groups left empty by a search drop out.
@@ -312,11 +312,10 @@ export function ConversationList() {
   // Null until core has answered this query. Only conversations and tasks' chats are searched by
   // what was said; a hit names the chat, which a task's row holds.
   const snippets = messageHits.query === needle ? messageHits.snippets : null
-  const snippetOf = (item: ListItem) => snippets?.get(itemConversation(item)?.id ?? '')
-  const found = (item: ListItem) => itemMatches(item, needle) || snippetOf(item) !== undefined
-  const visible = searching ? all.filter(found) : all
-  const groups = arrangeItems(visible, groupBy, sortBy)
-  const archived = searching ? archivedAll.filter(found) : showArchived ? archivedAll : []
+  const found = useCallback((item: ListItem) => itemMatches(item, needle) || snippets?.get(itemConversation(item)?.id ?? '') !== undefined, [needle, snippets])
+  const visible = useMemo(() => searching ? all.filter(found) : all, [all, searching, found])
+  const groups = useMemo(() => arrangeItems(visible, groupBy, sortBy), [visible, groupBy, sortBy, getLocale()])
+  const archived = useMemo(() => searching ? archivedAll.filter(found) : showArchived ? archivedAll : [], [archivedAll, searching, found, showArchived])
   // The open one, a conversation, a group chat or a task, stays in sight in its group.
   const current = section === 'conversations' ? selected : section === 'discussions' ? selectedDiscussion : section === 'tasks' ? selectedTask : null
   // A search opens every group, so nothing it found is folded away.

@@ -371,7 +371,8 @@ function AssistantReply({ conversationId, item, completedAt, ending, blockKey }:
   const compact = useContext(ChatVariant) === 'compact'
   const { byStage, current } = useContext(ChatAgent)
   const replyAgent = byStage.get(item.stageId)?.agent ?? current.agent
-  const visualization = agentDescriptor(replyAgent).inlineVisualizations === 'codex' ? { conversationId, stageId: item.stageId } : undefined
+  // Stable, so the reply's markdown tree survives the chat re-rendering on every delta.
+  const visualization = useMemo(() => agentDescriptor(replyAgent).inlineVisualizations === 'codex' ? { conversationId, stageId: item.stageId } : undefined, [replyAgent, conversationId, item.stageId])
   const foldedTurns = useContext(FoldedTurns)
   // A stored reply can still end in Cursor's raw transport error. Say what happened instead.
   const failure = item.streaming ? null : cursorProviderError(item.text, getLocale())
