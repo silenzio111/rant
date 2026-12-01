@@ -1,45 +1,19 @@
 import { FitAddon } from '@xterm/addon-fit'
 import { Terminal } from '@xterm/xterm'
+import '@xterm/xterm/css/xterm.css'
 import type { RpcConnection } from '@antumi/protocol'
 import { onThemeChange } from '../appearance'
 import { codeFontStack } from '../code-font'
 import { usePreferences } from '../preferences'
-import { pastedCommand } from '../terminal-commands'
 import { showError } from '../core-store'
 import { t } from '../i18n'
 import { terminalCopyHandler } from './terminal-copy'
+import { registerTerminal } from './terminal-registry'
 import { terminalTheme } from './terminal-theme'
 
-// Each session's terminal on screen, so a control outside it can type into it or read what is selected.
-const shown = new Map<string, Terminal>()
-
-// Typed as a paste would be, so a shell with bracketed paste takes every line at its prompt
-// before Enter runs them.
-export function typeIntoTerminal(sessionId: string, command: string, run: boolean): boolean {
-  const term = shown.get(sessionId)
-  if (!term) return false
-  term.paste(pastedCommand(command, term.modes.bracketedPasteMode))
-  if (run) term.input('\r')
-  term.focus()
-  return true
-}
-
-// Resolves once the session's terminal is on screen and its shell has printed something, its prompt
-// most likely, so what is typed next lands at that prompt; false if neither comes in time.
-export async function terminalReady(sessionId: string, timeoutMs = 3000): Promise<boolean> {
-  const started = Date.now()
-  while (Date.now() - started < timeoutMs) {
-    const term = shown.get(sessionId)
-    const buffer = term?.buffer.active
-    if (buffer && (buffer.length > 1 || buffer.cursorX > 0)) return true
-    await new Promise((resolve) => setTimeout(resolve, 50))
-  }
-  return shown.has(sessionId)
-}
-
-export function terminalSelection(sessionId: string): string {
-  return shown.get(sessionId)?.getSelection() ?? ''
-}
+// The surface itself is here; the registry a control outside the terminal uses is kept apart, so
+// running a code block does not bring the emulator into the chat's chunk.
+export { terminalReady, terminalSelection, typeIntoTerminal } from './terminal-registry'
 
 export function createTerminalSurface(element: HTMLElement, rpc: RpcConnection, sessionId: string | null) {
   const preferences = usePreferences.getState()
@@ -58,7 +32,7 @@ export function createTerminalSurface(element: HTMLElement, rpc: RpcConnection, 
     getSelection: () => term.getSelection(),
     writeText: (text) => { void navigator.clipboard.writeText(text).catch(() => showError(t('fileActions.copyFailedTryAgain'))) }
   }))
-  if (sessionId) shown.set(sessionId, term)
+  const unregister = sessionId ? registerTerminal(sessionId, term) : null
   const sendSize = () => {
     if (sessionId) void rpc.call('sessions.resize', { sessionId, cols: term.cols, rows: term.rows }).catch(() => {})
   }
@@ -70,7 +44,7 @@ export function createTerminalSurface(element: HTMLElement, rpc: RpcConnection, 
     dispose: () => {
       stopAppearance()
       observer.disconnect()
-      if (sessionId && shown.get(sessionId) === term) shown.delete(sessionId)
+      unregister?.()
       term.dispose()
     }
   }

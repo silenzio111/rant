@@ -1,17 +1,17 @@
 import { SupportActions } from './ContactAuthor'
 import { getLocale, localized, t, tr } from '../i18n'
 import { useEffect, useMemo, useState } from 'react'
-import { openTerminal, selectConversation, selectTask, setWorktreesOpen, showError, useCore } from '../core-store'
+import { openTerminal, selectConversation, selectTask, setWorktreesOpen, useCore } from '../core-store'
 import { timeAgo } from '../conversation-state'
 import { canRevealFile, revealFile } from '../desktop-bridge'
 import { reasonText, STATUS_LABEL } from '../labels'
 import { formatBytes, groupWorktrees, worktreeRows, worktreeState, worktreeSummary, type WorktreeGroupId, type WorktreeRow } from '../worktree-groups'
-import { cleanWorktrees, refreshWorktrees, useWorktrees } from '../worktree-store'
-import { cleanOneByOne, type CleanProgress } from '../worktree-cleaning'
+import { refreshWorktrees, useWorktrees } from '../worktree-store'
+import type { CleanProgress } from '../worktree-cleaning'
+import { cleanWithConfirm } from '../worktree-clean-confirm'
 import { CheckIcon, CloseIcon, FolderIcon, TerminalIcon } from './icons'
 import { Spinner } from './Spinner'
 import { projectName } from './ProjectPicker'
-import { askConfirm } from '../confirm-dialog'
 
 const GROUP_TEXT: Record<WorktreeGroupId, { title: string; note: string }> = localized(() => ({
   cleanable: { title: t('WorktreeManager.cleanable'), note: t('WorktreeManager.taskCompletedOrCancelledWithNoUncommittedChanges') },
@@ -24,17 +24,6 @@ const GROUP_TEXT: Record<WorktreeGroupId, { title: string; note: string }> = loc
 const FREED_SHOWN_MS = 6_000
 
 const CLEAN_NOTE = () => t('WorktreeManager.branchesAndCommitsAreKeptWorktreesAreRecreated')
-
-// Asks first, then says what was kept and why; what went needs no word. Null when the user declined.
-export async function cleanWithConfirm(paths: readonly string[], subject: string, onProgress?: (progress: CleanProgress) => void): Promise<CleanProgress | null> {
-  if (paths.length === 0 || !await askConfirm({ message: t('WorktreeManager.clean', { subject: subject, CLEAN_NOTE: CLEAN_NOTE() }), confirm: t('SettingsPage.cleanup'), danger: true })) return null
-  const progress = await cleanOneByOne(paths, (path) => cleanWorktrees([path]), onProgress)
-  if (progress.failed.size > 0) {
-    const reasons = [...new Set([...progress.failed.values()].map((reason) => reasonText(reason, reason)))]
-    showError(t('WorktreeManager.worktreesWereNotCleaned', { value1: progress.failed.size, value2: reasons.join('；') }))
-  }
-  return progress
-}
 
 // Where a row stands in a clean under way: queued, going now, or gone (folding away).
 type RowCleaning = 'waiting' | 'current' | 'removed'

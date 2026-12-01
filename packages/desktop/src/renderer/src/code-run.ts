@@ -1,7 +1,7 @@
 import { t } from './i18n'
 import { openTerminal, showError, showTerminal, useCore } from './core-store'
 import { runsAtOnce } from './code-commands'
-import { terminalReady, typeIntoTerminal } from './components/terminal-surface'
+import { terminalReady, typeIntoTerminal } from './components/terminal-registry'
 
 // Where a conversation's code blocks run: its own shell tab, opened in its folder the first time,
 // so a `cd` in one block holds for the next. Kept while the window stays open.

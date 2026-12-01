@@ -39,6 +39,17 @@ export default defineConfig({
   plugins: [react(), productionCsp(), communityThemePackages()],
   build: {
     outDir: fileURLToPath(new URL('./out/renderer/', import.meta.url)),
-    emptyOutDir: true
+    emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        // A tool's heavy library stays with that tool: Rollup otherwise folds a shared dependency
+        // into a chunk the entry preloads, so an unused terminal's emulator would be parsed anyway.
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined
+          if (id.includes('@xterm')) return 'vendor-xterm'
+          if (id.includes('material-icon-theme')) return 'vendor-file-icons'
+        }
+      }
+    }
   }
 })

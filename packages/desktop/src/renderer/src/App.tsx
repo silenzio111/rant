@@ -1,15 +1,9 @@
-import { AgentsView } from './components/AgentProfiles'
 import { t, useLocale } from './i18n'
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
 import { selectTask, setSettingsOpen, useCore, useSplitPanes } from './core-store'
-import { NewTaskDialog } from './components/NewTaskDialog'
-import { SettingsPage } from './components/SettingsPage'
-import { SourceInboxView } from './components/SourceInboxView'
 import { InboxEntry } from './components/InboxEntry'
-import { SourceLoginDialog } from './components/SourceLoginDialog'
 import { ProjectTrustDialog } from './components/ProjectTrustDialog'
 import { TaskDetail } from './components/TaskDetail'
-import { TaskBoard } from './components/TaskBoard'
 import { SquadsEntry } from './components/Squads'
 import { SidebarTasks } from './components/SidebarTasks'
 import { TaskChat } from './components/TaskChat'
@@ -21,34 +15,47 @@ import { COLLAPSED_NAVIGATION_WIDTH } from './sidebar-width'
 import { ConversationView } from './components/ConversationView'
 import { ConversationSplit } from './components/ConversationSplit'
 import { ConversationDraft } from './components/ConversationDraft'
+import { DiscussionDraft } from './components/DiscussionDraft'
 import { EnvironmentNotice } from './components/EnvironmentNotice'
 import { BackendLocationNotice } from './components/BackendLocationNotice'
 import { StatusBar } from './components/StatusBar'
-import { UtilityPanelDock } from './components/UtilityPanelDock'
-import { SearchPalette } from './components/SearchPalette'
-import { WorktreeManager } from './components/WorktreeManager'
-import { RoutinesView } from './components/RoutinesView'
+import { ReleaseNotesDialog } from './components/ReleaseNotesDialog'
 import { RoutinesEntry } from './components/RoutinesEntry'
 import { PluginPageEntries } from './components/PluginPageEntries'
-import { PluginPageStack } from './components/PluginPageStack'
-import { DiscussionView } from './components/DiscussionView'
-import { DiscussionDraft } from './components/DiscussionDraft'
 import { OverviewEntry } from './components/OverviewEntry'
-import { OverviewView } from './components/OverviewView'
-import { GuideView } from './components/GuideView'
-import { SetupGuide } from './components/SetupGuide'
 import { useFirstRunSetup } from './setup-controller'
 import { WindowBrand } from './components/WindowBrand'
 import { ErrorToast } from './components/ErrorToast'
-import { TaskLaunchDialog } from './components/TaskLaunchDialog'
 import { usePreferences } from './preferences'
 import { usePortPolling } from './port-state'
 import { useUpdateFeed } from './update-state'
 import { useMaintenancePolling } from './maintenance-updates'
-import { ReleaseNotesDialog } from './components/ReleaseNotesDialog'
 import { useBackendLocationFeed } from './backend-location-state'
 import { AppPet } from './components/AppPet'
 import { recordingPanelShortcut, usePanelShortcuts } from './panel-shortcuts'
+
+// Pages, panels and dialogs a start does not need load the first time they are shown, so opening
+// the app parses the conversation it starts on rather than every surface there is.
+const AgentsView = lazy(() => import('./components/AgentProfiles').then((module) => ({ default: module.AgentsView })))
+const SettingsPage = lazy(() => import('./components/SettingsPage').then((module) => ({ default: module.SettingsPage })))
+const NewTaskDialog = lazy(() => import('./components/NewTaskDialog').then((module) => ({ default: module.NewTaskDialog })))
+const SourceInboxView = lazy(() => import('./components/SourceInboxView').then((module) => ({ default: module.SourceInboxView })))
+const SourceLoginDialog = lazy(() => import('./components/SourceLoginDialog').then((module) => ({ default: module.SourceLoginDialog })))
+const TaskBoard = lazy(() => import('./components/TaskBoard').then((module) => ({ default: module.TaskBoard })))
+const UtilityPanelDock = lazy(() => import('./components/UtilityPanelDock').then((module) => ({ default: module.UtilityPanelDock })))
+const SearchPalette = lazy(() => import('./components/SearchPalette').then((module) => ({ default: module.SearchPalette })))
+const WorktreeManager = lazy(() => import('./components/WorktreeManager').then((module) => ({ default: module.WorktreeManager })))
+const RoutinesView = lazy(() => import('./components/RoutinesView').then((module) => ({ default: module.RoutinesView })))
+const PluginPageStack = lazy(() => import('./components/PluginPageStack').then((module) => ({ default: module.PluginPageStack })))
+const DiscussionView = lazy(() => import('./components/DiscussionView').then((module) => ({ default: module.DiscussionView })))
+const OverviewView = lazy(() => import('./components/OverviewView').then((module) => ({ default: module.OverviewView })))
+const GuideView = lazy(() => import('./components/GuideView').then((module) => ({ default: module.GuideView })))
+const SetupGuide = lazy(() => import('./components/SetupGuide').then((module) => ({ default: module.SetupGuide })))
+const TaskLaunchDialog = lazy(() => import('./components/TaskLaunchDialog').then((module) => ({ default: module.TaskLaunchDialog })))
+
+// A page's chunk is read from local disk: drawing nothing for the moment it takes keeps the
+// surrounding chrome in place.
+const deferred = (page: ReactNode) => <Suspense fallback={null}>{page}</Suspense>
 
 // Esc goes from a task back to the board, unless it is meant for what has the focus:
 // typing (the composer interrupts the agent with it), a terminal, or a menu or dialog, which close first.
@@ -105,6 +112,10 @@ export function App() {
   const search = useCore((s) => s.search)
   const utilityPanelOrder = useCore((s) => s.utilityPanelOrder)
   const menuCollapsed = usePreferences((s) => s.sidebarMenuCollapsed)
+  const setupActive = usePreferences((s) => s.setup.status === 'active')
+  // The plugin stack keeps what it loaded across switches once opened, but is not loaded before.
+  const [pluginPagesOpened, setPluginPagesOpened] = useState(false)
+  useEffect(() => { if (pluginPage) setPluginPagesOpened(true) }, [pluginPage])
   const maximizedUtility = browserPanelOpen && browserMaximized
     ? 'browser'
     : terminalPanelOpen && terminalMaximized
@@ -154,7 +165,7 @@ export function App() {
     <div className="app" data-framed={framed || undefined} style={{ '--sidebar-navigation-width': `${menuCollapsed ? COLLAPSED_NAVIGATION_WIDTH : 0}px` }}>
       <main className="workspace" data-utility-maximized={maximizedUtility}>
         {settingsOpen ? (
-          <SettingsPage />
+          deferred(<SettingsPage />)
         ) : (
           <>
             <Sidebar>
@@ -171,21 +182,21 @@ export function App() {
               <ConversationList />
             </Sidebar>
             {overviewOpen ? (
-              guideOpen ? <GuideView /> : <OverviewView />
+              guideOpen ? deferred(<GuideView />) : deferred(<OverviewView />)
             ) : inboxOpen ? (
-              <SourceInboxView />
+              deferred(<SourceInboxView />)
             ) : worktreesOpen ? (
-              <WorktreeManager />
+              deferred(<WorktreeManager />)
             ) : routinesOpen ? (
-              <RoutinesView />
+              deferred(<RoutinesView />)
             ) : section === 'squads' ? (
-              <AgentsView />
+              deferred(<AgentsView />)
             ) : section === 'plugin' ? (
               // Drawn by PluginPageStack below, which keeps it loaded across these switches.
               pluginPage ? null :
                 <section className="detail-empty"><div className="detail-empty-body">{t('App.chooseOrCreateAConversation')}</div></section>
             ) : section === 'discussions' ? (
-              selectedDiscussionId ? <DiscussionView key={selectedDiscussionId} id={selectedDiscussionId} /> :
+              selectedDiscussionId ? deferred(<DiscussionView key={selectedDiscussionId} id={selectedDiscussionId} />) :
                 <section className="detail-empty"><div className="detail-empty-body">{t('App.chooseOrCreateAGroupChat')}</div></section>
             ) : section === 'conversations' ? (
               splitPanes && selectedConversationId ? <ConversationSplit panes={splitPanes} active={selectedConversationId} /> :
@@ -198,30 +209,32 @@ export function App() {
             ) : selectedId ? (
               <TaskDetail key={selectedId} taskId={selectedId} />
             ) : (
-              <TaskBoard />
+              deferred(<TaskBoard />)
             )}
           </>
         )}
-        <PluginPageStack open={!settingsOpen && !overviewOpen && !inboxOpen && !worktreesOpen && !routinesOpen && section === 'plugin' ? pluginPage : null} />
+        {pluginPagesOpened && deferred(<PluginPageStack open={!settingsOpen && !overviewOpen && !inboxOpen && !worktreesOpen && !routinesOpen && section === 'plugin' ? pluginPage : null} />)}
         {(portsPanelOpen || browserPanelOpen || terminalPanelOpen || filesPanelOpen || gitPanelOpen) && (
-          <UtilityPanelDock
-            open={{ browser: browserPanelOpen, terminal: terminalPanelOpen, ports: portsPanelOpen, files: filesPanelOpen, git: gitPanelOpen }}
-            maximized={maximizedUtility}
-            order={utilityPanelOrder}
-          />
+          deferred(
+            <UtilityPanelDock
+              open={{ browser: browserPanelOpen, terminal: terminalPanelOpen, ports: portsPanelOpen, files: filesPanelOpen, git: gitPanelOpen }}
+              maximized={maximizedUtility}
+              order={utilityPanelOrder}
+            />
+          )
         )}
       </main>
-      <SetupGuide />
+      {setupActive && deferred(<SetupGuide />)}
       <ReleaseNotesDialog />
       {/* After the workspace: where drag regions overlap, the later one wins, and the sidebar and
           pane headers under it are drag regions. */}
       {framed && <TitleBar />}
       {!settingsOpen && !maximizedUtility && <WindowBrand />}
       <StatusBar panelsInTitleBar={framed} />
-      {search && <SearchPalette initial={search} />}
-      {newTaskOpen && <NewTaskDialog />}
-      {taskLaunchId && <TaskLaunchDialog key={taskLaunchId} taskId={taskLaunchId} />}
-      {loginOpen && <SourceLoginDialog />}
+      {search && deferred(<SearchPalette initial={search} />)}
+      {newTaskOpen && deferred(<NewTaskDialog />)}
+      {taskLaunchId && deferred(<TaskLaunchDialog key={taskLaunchId} taskId={taskLaunchId} />)}
+      {loginOpen && deferred(<SourceLoginDialog />)}
       <ProjectTrustDialog />
       {error && !newTaskOpen && !taskLaunchId && <ErrorToast message={error} />}
       <AppPet />

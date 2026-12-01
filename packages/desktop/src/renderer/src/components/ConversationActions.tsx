@@ -1,4 +1,4 @@
-import { editAgentProfile, openAgentProfile } from './AgentProfiles'
+import { editAgentProfile, openAgentProfile } from './agent-profile-editor-state'
 import { t } from '../i18n'
 import { canReuseConversation, ChatPermissionMode, type AgentKind, type ChatReference, type ChatImage, type ChatItem, type Conversation } from '@antumi/protocol'
 import { openBeside, openConversationDraft, perform, selectConversation, selectTask, showView, useConversationArchiveSupported, useConversationPinSupported, useCore } from '../core-store'

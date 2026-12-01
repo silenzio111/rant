@@ -1,8 +1,7 @@
 import { useId, useState } from 'react'
-import { create } from 'zustand'
-import type { AgentProfileFields, AgentProfile } from '@antumi/protocol'
+import type { AgentProfile } from '@antumi/protocol'
 import { agentProfileTemplateSeed, type AgentProfileTemplate } from '../agent-profile-templates'
-import { perform, selectSquad, useCore } from '../core-store'
+import { perform, useCore } from '../core-store'
 import { useInstalledAgents } from '../installed-agents'
 import { agentLabel } from '../labels'
 import { t } from '../i18n'
@@ -19,21 +18,9 @@ import { channelPlatform, forChannels, allowsChannels } from '@antumi/protocol'
 import { usePreferences } from '../preferences'
 import { newAgentConversation, pinAgent } from '../pinned-agents'
 import { AgentProfileEditor } from './AgentProfileEditor'
+import { useProfileEditor } from './agent-profile-editor-state'
 import './agent-profiles.css'
 
-const useProfileEditor = create<{ editorKey: string; view: 'list' | 'editor'; templatesOpen: boolean; profile: AgentProfile | null; seed: AgentProfileFields | null; template: AgentProfileTemplate | null }>(() => ({ editorKey: crypto.randomUUID(), view: 'list', templatesOpen: false, profile: null, seed: null, template: null }))
-export function openAgentProfile(id: string): void {
-  const profile = useCore.getState().agentProfiles[id]
-  if (!profile) return
-  selectSquad(null)
-  useCore.setState({ agentProfilesTab: 'profiles' })
-  useProfileEditor.setState({ editorKey: crypto.randomUUID(), view: 'editor', templatesOpen: false, profile, seed: null, template: null })
-}
-export function editAgentProfile(seed: AgentProfileFields): void {
-  selectSquad(null)
-  useCore.setState({ agentProfilesTab: 'profiles' })
-  useProfileEditor.setState({ editorKey: crypto.randomUUID(), view: 'editor', templatesOpen: false, profile: null, seed, template: null })
-}
 export function AgentsView() {
   const supported = useCore((state) => state.rpc?.features.includes('agent-profiles') ?? false)
   const squadsSupported = useCore((state) => state.rpc?.features.includes('squads') ?? false)

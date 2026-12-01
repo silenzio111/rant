@@ -1,5 +1,5 @@
 import { t } from '../i18n'
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { Fragment, Suspense, lazy, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { UTILITY_PANEL_NAME, visibleUtilityPanelOrder, type UtilityPanelKind, type UtilityPanelsOpen } from '../utility-panel-order'
 import { BrowserSidePanel } from './BrowserSidePanel'
 import { PanelSeparator } from './PanelSeparator'
@@ -11,10 +11,13 @@ import {
   clampStackedPanelRatio,
   stackedPanelRatioAtPointer
 } from './side-panel-size'
-import { TerminalPanel } from './TerminalPanel'
-import { PortsPanel } from './PortsPanel'
-import { FilesPanel } from './FilesPanel'
-import { GitPanel } from './GitPanel'
+
+// Each tool is read when opened: a terminal brings its emulator, files their editor, and neither is
+// needed by a window that never shows them.
+const TerminalPanel = lazy(() => import('./TerminalPanel').then((module) => ({ default: module.TerminalPanel })))
+const PortsPanel = lazy(() => import('./PortsPanel').then((module) => ({ default: module.PortsPanel })))
+const FilesPanel = lazy(() => import('./FilesPanel').then((module) => ({ default: module.FilesPanel })))
+const GitPanel = lazy(() => import('./GitPanel').then((module) => ({ default: module.GitPanel })))
 
 function StackedPanelSeparator({ ratio, upperPanel, lowerPanel, onRatioChange }: {
   ratio: number
@@ -125,7 +128,9 @@ export function UtilityPanelDock({ open, maximized, order }: {
                 onRatioChange={setUpperRatio}
               />
             )}
-            {panel === 'browser' ? <BrowserSidePanel /> : panel === 'terminal' ? <TerminalPanel /> : panel === 'files' ? <FilesPanel /> : panel === 'git' ? <GitPanel /> : <PortsPanel />}
+            <Suspense fallback={null}>
+              {panel === 'browser' ? <BrowserSidePanel /> : panel === 'terminal' ? <TerminalPanel /> : panel === 'files' ? <FilesPanel /> : panel === 'git' ? <GitPanel /> : <PortsPanel />}
+            </Suspense>
           </Fragment>
         ))}
       </section>

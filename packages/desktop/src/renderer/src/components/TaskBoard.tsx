@@ -26,16 +26,6 @@ import { useTaskActivity } from '../work-activity'
 import { PullRequestChip } from './PullRequestChip'
 import { livePullRequests, usePullRequests } from '../pull-requests'
 
-// The way back from a task to the board, at the start of its header; Esc goes there too.
-export function BoardCrumb() {
-  return (
-    <span className="board-crumb">
-      <button type="button" className="board-crumb-link" data-tooltip={t('TaskBoard.backToTaskBoardEsc')} onClick={() => selectTask(null)}>{t('GitInspector.task')}</button>
-      <span className="board-crumb-sep" aria-hidden="true">/</span>
-    </span>
-  )
-}
-
 const SORT_LABEL: Record<TaskSort, string> = localized(() => ({ recent: t('TaskBoard.byRecentActivity'), created: t('TaskBoard.byCreationTime'), title: t('TaskBoard.byTitle') }))
 
 // Kept while a task is open, so going back finds the board as it was left.

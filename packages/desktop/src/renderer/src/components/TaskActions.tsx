@@ -40,7 +40,7 @@ import { livePullRequests, openPullRequest, refreshPullRequests, unlinkPullReque
 import { pinConversation } from './ConversationActions'
 import { taskArchived } from '../conversation-list-items'
 import { Popover } from './Popover'
-import { cleanWithConfirm } from './WorktreeManager'
+import { cleanWithConfirm } from '../worktree-clean-confirm'
 import { TaskExecutorPicker } from './TaskExecutorPicker'
 import { SchedulePicker } from './SchedulePicker'
 import { StatusIcon } from './StatusIcon'
