@@ -102,8 +102,8 @@ export function sortItems(items: readonly ListItem[], sort: SortBy): ListItem[] 
 }
 
 // Groups keep a fixed order where there is one (running first, agents as listed, group chats after
-// them); projects go by name, with what has no project last. An item belongs to its primary project,
-// where its agents work; the others only lend it folders.
+// them); projects follow the chosen sort, with what has no project last. An item belongs to its
+// primary project, where its agents work; the others only lend it folders.
 export function groupOf(item: ListItem, by: Exclude<GroupBy, 'none'>): { label: string; rank: number } {
   switch (by) {
     case 'project': {
@@ -121,7 +121,8 @@ export function groupOf(item: ListItem, by: Exclude<GroupBy, 'none'>): { label: 
 
 // `project`: the primary project a project's group stands for, where its ＋ starts a conversation.
 // `agent`: the agent an agent's group stands for, whose mark its heading carries for its rows.
-export type ItemGroup = { key: string; label: string | null; rank: number; items: ListItem[]; project?: string; agent?: AgentKind; discussions?: true }
+// `activity` and `created`: the newest of its rows, by which projects are ordered.
+export type ItemGroup = { key: string; label: string | null; rank: number; items: ListItem[]; project?: string; agent?: AgentKind; discussions?: true; activity?: number; created?: number }
 
 // Pinned ones come first, in a group of their own, whatever the grouping.
 export function arrangeItems(items: readonly ListItem[], by: GroupBy, sort: SortBy): ItemGroup[] {
@@ -133,15 +134,29 @@ export function arrangeItems(items: readonly ListItem[], by: GroupBy, sort: Sort
   const groups = new Map<string, ItemGroup>()
   for (const item of rest) {
     const { label, rank } = groupOf(item, by)
-    const project = by === 'project' ? fields(item).projectPaths[0] : undefined
+    const { projectPaths, updatedAt, createdAt } = fields(item)
+    const project = by === 'project' ? projectPaths[0] : undefined
     // A project is its folder, not its label: two folders named the same are two projects.
     const groupKey = project ?? label
     const mark = by === 'agent' ? (item.kind !== 'discussion' ? { agent: item.conversation.agent } : { discussions: true as const }) : {}
     const group = groups.get(groupKey) ?? { key: `group:${groupKey}`, label, rank, items: [], ...(project ? { project } : {}), ...mark }
+    if (by === 'project') {
+      group.activity = Math.max(group.activity ?? 0, updatedAt)
+      group.created = Math.max(group.created ?? 0, createdAt)
+    }
     group.items.push(item)
     groups.set(groupKey, group)
   }
-  return [...top, ...[...groups.values()].sort((a, b) => a.rank - b.rank || (a.label ?? '').localeCompare(b.label ?? '', getLocale()))]
+  return [...top, ...[...groups.values()].sort((a, b) => {
+    if (a.rank !== b.rank) return a.rank - b.rank
+    // A project's place follows the sort the user chose; agents and run statuses keep their order.
+    if (by === 'project' && sort !== 'title') {
+      const at = sort === 'recent' ? a.activity ?? 0 : a.created ?? 0
+      const bt = sort === 'recent' ? b.activity ?? 0 : b.created ?? 0
+      if (at !== bt) return bt - at
+    }
+    return (a.label ?? '').localeCompare(b.label ?? '', getLocale())
+  })]
 }
 
 // A group shows its first few rows, and a few more each time it is asked; the open one stays in

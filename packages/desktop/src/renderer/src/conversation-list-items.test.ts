@@ -85,6 +85,15 @@ describe('conversation list items', () => {
     expect(groups.flatMap((each) => each.items.map((item) => item.id)).sort()).toEqual([id(1), id(2)])
   })
 
+  it('orders project groups by the chosen sort, while agents and statuses keep their own', () => {
+    const antumi = chat(1, { projectPaths: ['/code/antumi'], createdAt: 100, updatedAt: 10 })
+    const lobehub = chat(2, { projectPaths: ['/code/lobehub'], createdAt: 5, updatedAt: 30 })
+    const labels = (sort: 'recent' | 'created' | 'title') => arrangeItems([antumi, lobehub], 'project', sort).map((each) => each.label)
+    expect(labels('recent')).toEqual(['lobehub', 'antumi'])
+    expect(labels('created')).toEqual(['antumi', 'lobehub'])
+    expect(labels('title')).toEqual(['antumi', 'lobehub'])
+  })
+
   it('sorts both kinds together, pinned ones first in the chosen order', () => {
     const groups = arrangeItems([chat(1), group(2), chat(3, { pinnedAt: 1 }), group(4, { pinnedAt: 9 }), chat(5, { pinnedAt: 5 })], 'none', 'recent')
     expect(groups.map((each) => each.items.map((item) => item.id))).toEqual([[id(5), id(4), id(3)], [id(2), id(1)]])
