@@ -278,7 +278,6 @@ button.island-compact:focus-visible { outline: 2px solid var(--focus); outline-o
 .agent-status-mark[data-glyph='unseen'] .agent-status-ring { border-color: var(--accent); border-style: dotted; }
 .agent-status-mark[data-glyph='failed'] .agent-status-ring { border-color: var(--danger); }
 .agent-status-mark[data-glyph='awaiting'] .agent-status-ring { border-color: var(--warning); }
-.conversation-row:has(> .agent-status-mark:not([data-glyph='idle'])) { --mark-clearance: 4px; }
 .conversation-row:has(> .agent-status-mark[data-glyph='awaiting']) { position: relative; isolation: isolate; }
 /* Behind the row's content and above its hover/selection fill, without moving either. */
 .conversation-row:has(> .agent-status-mark[data-glyph='awaiting'])::after {

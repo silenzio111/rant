@@ -795,24 +795,30 @@ body.stacked-panel-resizing * {
 .conversation-group-signal[data-state='failed'] { color: var(--danger); }
 .conversation-group-signal[data-state='running'] { color: var(--status-running); }
 .conversation-group-signal .chat-spinner { width: 12px; height: 12px; }
-/* The rows keep their place, titles in line with the folder's name: the guide runs down their icon
-   column, each row's mark sits on it, and it breaks around the mark. `--row-pad` is the row's top
-   padding, where the mark starts. */
-.conversation-group[data-tree] .conversation-row { position: relative; padding-left: 11px; --row-pad: 8px; }
-.conversation-list[data-density='compact'] .conversation-group[data-tree] .conversation-row { --row-pad: 5px; }
-.conversation-group[data-tree] .conversation-row::before {
+/* A project's rows are one level in: the guide and its branches belong to the row's place in the
+   list, and the row itself is the card to their right, so a selected or hovered row never covers
+   the indent. `--tree-row-pad` is the row's top padding, where its mark starts. */
+.conversation-group[data-tree] > ul > li { position: relative; --tree-row-pad: 8px; }
+.conversation-list[data-density='compact'] .conversation-group[data-tree] > ul > li { --tree-row-pad: 5px; }
+.conversation-group[data-tree] > ul > li::before {
   content: '';
   position: absolute;
   top: -1px;
   bottom: -1px;
   left: 19px;
   width: 1px;
-  background:
-    linear-gradient(var(--border), var(--border)) top / 1px max(0px, calc(var(--row-pad) + 2px - var(--mark-clearance, 0px))) no-repeat,
-    linear-gradient(var(--border), var(--border)) bottom / 1px max(0px, calc(100% - var(--row-pad) - 20px - var(--mark-clearance, 0px))) no-repeat;
+  background: var(--border);
 }
-/* The row in view floats above the guide, so its card covers it. */
-.conversation-group[data-tree] .conversation-row[aria-current='true']::before { display: none; }
+.conversation-group[data-tree] > ul > li:has(> .conversation-row)::after {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: calc(var(--tree-row-pad) + 11px);
+  width: 6px;
+  height: 1px;
+  background: var(--border);
+}
+.conversation-group[data-tree] .conversation-row { margin-left: 25px; width: calc(100% - 25px); padding-left: 8px; }
 /* A project's group starts a conversation there; shown while the heading is pointed at, under the
    section's own ＋. */
 .conversation-group-new { margin-right: 4px; opacity: 0; }
@@ -826,6 +832,9 @@ body.stacked-panel-resizing * {
 .conversation-group-more-row { display: flex; }
 /* Show less beside show more: only as wide as its word. */
 .conversation-group-more[data-beside] { width: auto; flex-shrink: 0; padding-left: 12px; }
+/* Under a tree, the more line keeps to the rows' card, not the guide. */
+.conversation-group[data-tree] .conversation-group-more { width: calc(100% - 25px); margin-left: 25px; padding-left: 34px; }
+.conversation-group[data-tree] .conversation-group-more[data-beside] { width: auto; margin-left: 0; padding-left: 12px; }
 /* Centered in the row's 16px icon column, on the title's first line, like a task's status icon. */
 /* The mark before a conversation's name: a ring when nothing is going on, a spinner while its agent
    works, a dot for what wants the user: amber and pulsing when it waits on them, red when it failed,
