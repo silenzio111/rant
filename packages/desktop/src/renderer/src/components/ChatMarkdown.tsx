@@ -150,6 +150,14 @@ export function preloadChatHighlight(): Promise<void> {
   syntaxLoading ??= import('rehype-highlight').then((module) => { loadedSyntax = module.default })
   return syntaxLoading
 }
+// KaTeX and its stylesheet are large; a reply brings them in when it first shows a formula.
+type ChatMath = typeof import('../markdown-math')
+let loadedMath: ChatMath | null = null
+let mathLoading: Promise<void> | null = null
+export function preloadChatMath(): Promise<void> {
+  mathLoading ??= import('../markdown-math').then((module) => { loadedMath = module })
+  return mathLoading
+}
 const chatRemarkPlugins = [...remarkPlugins, remarkChatLinks]
 
 // Whether the text is final: a reply still streaming draws no diagram, it would redraw at every delta.
@@ -249,12 +257,19 @@ export function ChatMarkdown({ text, highlight = true, runnable = false, visuali
   const packs = usePreferences((state) => state.markdownThemePacks)
   // A function initial state would be read as a lazy initializer; the plugin is the state itself.
   const [syntax, setSyntax] = useState<RehypeHighlight | null>(() => loadedSyntax)
+  const [math, setMath] = useState<ChatMath | null>(() => loadedMath)
   useEffect(() => {
     if (!highlight || syntax || !CODE.test(text)) return
     let current = true
     void preloadChatHighlight().then(() => { if (current) setSyntax(() => loadedSyntax) }, () => {})
     return () => { current = false }
   }, [highlight, syntax, text])
+  useEffect(() => {
+    if (math || !text.includes('$')) return
+    let current = true
+    void preloadChatMath().then(() => { if (current) setMath(() => loadedMath) }, () => {})
+    return () => { current = false }
+  }, [math, text])
   // A reply's tree is the chat's largest render cost, and a streaming delta re-renders the whole
   // chat once a frame: keeping the tree while the text and its options hold still leaves only the
   // reply being written to parse again.
@@ -263,9 +278,9 @@ export function ChatMarkdown({ text, highlight = true, runnable = false, visuali
       <ChatSettled.Provider value={highlight}>
         {(visualization ? codexVisualizations(text, !highlight) : [{ kind: 'markdown' as const, text }]).map((part, index) => part.kind === 'visualization' && visualization
           ? <ChatVisualization key={`${index}:${part.reference.path}`} scope={visualization} reference={part.reference} />
-          : part.kind === 'markdown' ? <Markdown key={index} remarkPlugins={chatRemarkPlugins} rehypePlugins={highlight && syntax ? [syntax] : []} components={components} urlTransform={urlTransform}>{part.text}</Markdown> : null)}
+          : part.kind === 'markdown' ? <Markdown key={index} remarkPlugins={math ? [...math.mathRemarkPlugins, ...chatRemarkPlugins] : chatRemarkPlugins} rehypePlugins={[...(highlight && syntax ? [syntax] : []), ...(math ? math.mathRehypePlugins : [])]} components={components} urlTransform={urlTransform}>{part.text}</Markdown> : null)}
       </ChatSettled.Provider>
     </ChatRunnable.Provider>
-  ), [text, highlight, runnable, visualization, syntax, getLocale()])
+  ), [text, highlight, runnable, visualization, syntax, math, getLocale()])
   return <MarkdownSurface theme={theme} packs={packs}>{content}</MarkdownSurface>
 }

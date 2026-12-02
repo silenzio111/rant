@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Task } from '@antumi/protocol'
-import { ChatMarkdown, preloadChatHighlight } from './ChatMarkdown'
+import { ChatMarkdown, preloadChatHighlight, preloadChatMath } from './ChatMarkdown'
 import { TaskPlanCard } from './TaskPlanCard'
 import { FileMarkdown } from './FileMarkdown'
 import { usePreferences } from '../preferences'
@@ -24,8 +24,8 @@ vi.mock('../preferences', async (load) => {
 const originalPreferences = usePreferences.getState()
 afterEach(() => usePreferences.setState(originalPreferences))
 
-// The highlighter is read on first use in the app; a static render has no effect to wait for.
-await preloadChatHighlight()
+// The highlighter and KaTeX are read on first use in the app; a static render has no effect to wait for.
+await Promise.all([preloadChatHighlight(), preloadChatMath()])
 
 const render = (text: string) => renderToStaticMarkup(createElement(ChatMarkdown, { text, highlight: false }))
 const url = 'https://example.com/design'
@@ -43,6 +43,19 @@ describe('inline visualization replies', () => {
     expect(html).toContain('<p>After</p>')
     expect(html).toContain('code__pre')
     expect(html.match(/visualize/g)?.length).toBe(1)
+  })
+})
+
+describe('LaTeX in replies', () => {
+  it('renders inline and display formulas', () => {
+    const text = String.raw`Inline $a^2+b^2=c^2$.
+
+$$
+\int_0^1 x\,dx
+$$`
+    const html = renderToStaticMarkup(createElement(ChatMarkdown, { text }))
+    expect(html).toContain('class="katex"')
+    expect(html).toContain('katex-display')
   })
 })
 
