@@ -1,7 +1,7 @@
 {
   "name": "@antumi/desktop",
   "productName": "Rant",
-  "version": "0.23.3",
+  "version": "0.23.4",
   "private": true,
   "description": "React desktop interface for Rant",
   "repository": {
