@@ -377,6 +377,8 @@ export class ChannelService {
   }
 
   private onGateway(message: ChannelGatewayToCore): void {
+    // A delivery in flight when the service stops must not reach a store that is closing.
+    if (this.stopping) return
     switch (message.type) {
       case 'state': {
         const channel = this.store.channel(message.channelId)
