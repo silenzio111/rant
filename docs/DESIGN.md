@@ -85,7 +85,7 @@ Antumi 是内容优先的 Agent 工作台：会话、代码、diff 和 Agent 的
 
 ## Material Design 2
 
-设置 → 外观 →「Material Design 2 主题」是一套完整的可选界面语言，不是第六套配色。打开后：
+设置 → 外观 →「界面设计 → Material Design 2」是一套完整的可选界面语言，不是第六套配色。打开后：
 
 - 用 Material 2 自己的浅色/深色配色替换当前配色，配色选择器暂时隐藏；关闭后恢复原来选择的配色。
 - 用 Roboto（中文回退到系统字体）、4px 圆角、Material elevation 阴影；浅色/深色各自使用 Material 的 surface 层级，深色下卡片、菜单和对话框逐级提亮，不只靠阴影。
@@ -94,6 +94,19 @@ Antumi 是内容优先的 Agent 工作台：会话、代码、diff 和 Agent 的
 - 布局、信息密度、侧栏和检查器结构不动，仍是桌面版 Rant；不引入 FAB、底部导航这类移动端结构。
 
 规则只写在 [`styles/09-md2.css`](../packages/desktop/src/renderer/src/styles/09-md2.css)，根选择器是 `[data-design='md2']`。默认仍是 Rant；选择会随偏好保存，下次启动继续使用。要让新安装默认打开 MD2，把 `preferences.ts` 里 `design` 的 `.catch('rant')` 改成 `.catch('md2')`。MD2 打开时，上文的「一个色相只给动作」「层次靠面不靠阴影」等 Rant 规则让位于这套完整主题；关闭后照旧。
+
+## Apple Design
+
+设置 → 外观 →「界面设计 → Apple Design」是按 Apple Human Interface Guidelines 做的 macOS 原生界面语言，不是第七套配色。打开后：
+
+- 用 macOS 系统语义色替换当前配色，配色选择器暂时隐藏；浅色窗口 `#ECECEC`、卡片 `#FFFFFF`，深色窗口 `#1C1C1E`、卡片 `#242426` 与 `#2C2C2E`。正文三级灰在两种外观下都不低于 4.9:1；系统蓝只给动作，主按钮白字 5.6:1（浅）/ 6.0:1（深）。
+- 用 SF Pro 系统字体（中文 PingFang SC），正文 13px、小字 11px，不低于 10px；代码用 SF Mono / Menlo。控件按 macOS 桌面尺寸：默认 28px、最小 20px，6px 圆角；主按钮实色、次按钮描边、破坏性动作红色。
+- 分段控件是一段浮起的白色（深色为 `#48484A`）选中段；开关、复选框、单选、滑块和键盘焦点环使用系统强调蓝；标签页用同样的浮起选中段。
+- 只有功能层（侧栏、工具栏、状态栏、菜单、对话框、浮层）使用半透明材质和背景模糊；内容层（卡片、聊天、代码）保持不透明。WebView 提供减少透明度设置时退回不透明背景，增加对比度时加深文字和分隔线。
+- 侧栏是两级的 macOS 源列表：选中的会话和页面用系统蓝实底白字，图标只在导航入口使用强调色。聊天输入是 12px 圆角的浮起输入卡，发送键是唯一的实色动作。
+- 布局、信息密度、侧栏和检查器结构不动，仍是桌面版 Rant。
+
+规则只写在 [`styles/10-apple.css`](../packages/desktop/src/renderer/src/styles/10-apple.css)，根选择器是 `[data-design='apple']`。选择随偏好保存。取值依据 HIG 的 macOS 默认字号（`typography.md › macOS built-in text styles`）、控件尺寸（`accessibility.md › Mobility`）、按钮层级（`buttons.md › Style`）、功能层材质（`materials.md › Liquid Glass`、`liquid-glass.md › The two layers`）和两级侧栏（`sidebars.md › Best practices`）。HIG 建议 App 不另设外观开关；Rant 保留全局的浅色/深色/跟随系统设置，Apple Design 在两种外观下都完整定义。
 
 ## 字体与字号
 

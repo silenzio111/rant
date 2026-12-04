@@ -137,9 +137,9 @@ function AppearancePreview({ section, comparing, onCompare, draft }: { section: 
     : typeface
   return (
     <aside className="appearance-preview" aria-label={t('SettingsPage.livePreview')}>
-      <div className="appearance-preview-heading"><h3>{t('SettingsPage.livePreview')}</h3><span>{section === 'markdown' ? resolveMarkdownTheme(markdownSelection, markdownPacks).name : design === 'md2' ? 'Material Design 2' : backdrop.kind === 'none' ? PALETTE_LABEL[palette].name : `${PALETTE_LABEL[palette].name} · ${backdrop.kind === 'preset' ? BACKDROP_LABEL[backdrop.preset] : t('Backdrop.modeImage')}`}</span></div>
+      <div className="appearance-preview-heading"><h3>{t('SettingsPage.livePreview')}</h3><span>{section === 'markdown' ? resolveMarkdownTheme(markdownSelection, markdownPacks).name : design === 'md2' ? 'Material Design 2' : design === 'apple' ? 'Apple Design' : backdrop.kind === 'none' ? PALETTE_LABEL[palette].name : `${PALETTE_LABEL[palette].name} · ${backdrop.kind === 'preset' ? BACKDROP_LABEL[backdrop.preset] : t('Backdrop.modeImage')}`}</span></div>
       {section !== 'language' && <button type="button" className="button appearance-compare" disabled={!comparing && !(section === 'markdown' && draft) && changedAppearancePreferences(current, DEFAULT_PREFERENCES, section).length === 0} aria-pressed={comparing} onClick={onCompare}>{comparing ? t('SettingsPage.showCurrent') : t('SettingsPage.compareDefaults')}</button>}
-      <div className="appearance-preview-window" data-palette={palette} data-design={design === 'md2' ? 'md2' : undefined} data-backdrop={backdrop.kind === 'none' ? undefined : backdrop.kind === 'preset' ? backdrop.preset : 'custom'} data-backdrop-scope={backdrop.kind === 'none' ? undefined : backdrop.scope} data-section={section} data-comparing={comparing || undefined} style={{ colorScheme: scheme, ...{ '--md-color-scheme': scheme }, ...backdropCssVariables(preview, canManageWallpaper()) }}>
+      <div className="appearance-preview-window" data-palette={palette} data-design={design === 'rant' ? undefined : design} data-backdrop={backdrop.kind === 'none' ? undefined : backdrop.kind === 'preset' ? backdrop.preset : 'custom'} data-backdrop-scope={backdrop.kind === 'none' ? undefined : backdrop.scope} data-section={section} data-comparing={comparing || undefined} style={{ colorScheme: scheme, ...{ '--md-color-scheme': scheme }, ...backdropCssVariables(preview, canManageWallpaper()) }}>
         <div className="appearance-preview-toolbar"><ChatIcon /><span>Rant</span><span className="appearance-preview-sample">{t('SettingsPage.sample')}</span></div>
         {section === 'markdown' ? <MarkdownThemePreview theme={markdownSelection} packs={markdownPacks} reading={preview} /> : <>
         <div className="appearance-preview-chat chat-view" {...previewTypeface}>
@@ -203,9 +203,13 @@ export function AppearanceSettings() {
         <SettingsGroup title={t('SettingsPage.colors')} icon={<ContrastIcon />}>
           <ThemePicker />
           <SettingsRow
-            label={t('SettingsPage.materialDesign2')}
-            description={t('SettingsPage.materialDesign2Description')}
-            control={(labelId) => <Toggle labelId={labelId} checked={design === 'md2'} onChange={(next) => setPreference('design', next ? 'md2' : 'rant')} />}
+            label={t('SettingsPage.design')}
+            description={t('SettingsPage.designDescription')}
+            control={(labelId) => <Segmented labelId={labelId} value={design} onChange={(value) => setPreference('design', value)} options={[
+              { value: 'rant', label: t('SettingsPage.designRant') },
+              { value: 'md2', label: 'Material 2' },
+              { value: 'apple', label: 'Apple' }
+            ]} />}
           />
           {design === 'rant' ? (
             <SettingsRow
@@ -214,7 +218,7 @@ export function AppearanceSettings() {
               control={(labelId) => <PalettePicker labelId={labelId} />}
             />
           ) : (
-            <p className="settings-note">{t('SettingsPage.materialDesign2PaletteNote')}</p>
+            <p className="settings-note">{design === 'md2' ? t('SettingsPage.materialDesign2PaletteNote') : t('SettingsPage.appleDesignPaletteNote')}</p>
           )}
         </SettingsGroup>
         <SettingsGroup title={t('Backdrop.title')} icon={<ImageIcon />}>

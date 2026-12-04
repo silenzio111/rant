@@ -7867,6 +7867,22 @@ export const MESSAGES = {
     "zh": "Material Design 2 使用自己的固定配色，关闭后恢复之前选择的配色。",
     "en": "Material Design 2 uses its own fixed palette. Turning it off restores the palette you had chosen."
   },
+  "SettingsPage.design": {
+    "zh": "界面设计",
+    "en": "Interface design"
+  },
+  "SettingsPage.designDescription": {
+    "zh": "选择整套界面语言。配色只在默认设计中可选。",
+    "en": "Choose the interface language. The palette applies to the default design."
+  },
+  "SettingsPage.designRant": {
+    "zh": "默认",
+    "en": "Default"
+  },
+  "SettingsPage.appleDesignPaletteNote": {
+    "zh": "Apple Design 使用系统字体、macOS 语义色、原生控件尺度和半透明侧栏，并跟随浅色或深色外观。",
+    "en": "Apple Design uses the system font, macOS semantic colors, native control sizes and a translucent sidebar, following the light or dark appearance."
+  },
   "SettingsPage.colorsForTheEntireInterfaceWithLightAnd": {
     "zh": "整套界面颜色，随主题切换浅色或深色；色卡左浅右深。",
     "en": "Colors for the entire interface, with light and dark variants. Swatches show light on the left, dark on the right."

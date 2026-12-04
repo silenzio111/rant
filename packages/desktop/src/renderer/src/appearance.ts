@@ -12,8 +12,8 @@ function apply(preferences: Preferences): void {
   const root = document.documentElement
   if (preferences.theme === 'system') delete root.dataset.theme
   else root.dataset.theme = preferences.theme
-  if (preferences.design === 'md2') root.dataset.design = 'md2'
-  else delete root.dataset.design
+  if (preferences.design === 'rant') delete root.dataset.design
+  else root.dataset.design = preferences.design
   root.dataset.palette = preferences.palette
   setNativeTheme(preferences.theme)
 

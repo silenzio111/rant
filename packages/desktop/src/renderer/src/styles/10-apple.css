@@ -1,0 +1,765 @@
+/* Apple Design as a complete alternate interface language for the macOS app. It follows the
+   Human Interface Guidelines this repository's design review used: macOS semantic colours with
+   light and dark variants (`color.md › Desktop (macOS)`), the macOS type ramp
+   (`typography.md › macOS built-in text styles`), 28 px controls (`accessibility.md › Mobility`),
+   push-button hierarchy (`buttons.md › Style`), a material only on the functional layer
+   (`materials.md › Liquid Glass`, `liquid-glass.md › The two layers`), and a two-level sidebar
+   (`sidebars.md › Best practices`). The default Rant look stays in docs/DESIGN.md.
+   Like data-palette, the attribute retints the element it is on, which is how the settings preview
+   follows the chosen design. */
+[data-design='apple'] {
+  /* System blue is the one action colour. A separate fill keeps white button text at 5.6:1 in
+     light and 6.0:1 in dark, where the text-safe blue would be too light for a filled control
+     (`accessibility.md › Vision`: 4.5:1 up to 17 pt). */
+  --apple-accent-fill: light-dark(#0066cc, #0a5bd6);
+  --apple-selection: var(--apple-accent-fill);
+
+  --palette-bg: light-dark(#ececec, #1c1c1e);
+  --palette-surface: light-dark(#ffffff, #242426);
+  --palette-border: light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 10%));
+  --palette-border-2: light-dark(rgb(0 0 0 / 18%), rgb(255 255 255 / 18%));
+  --bg: var(--palette-bg);
+  --surface: var(--palette-surface);
+  --surface-elevated: light-dark(#ffffff, #2c2c2e);
+  --surface-sticky: var(--surface);
+  --surface-float: light-dark(#ffffff, #2c2c2e);
+  --border: var(--palette-border);
+  --border-2: var(--palette-border-2);
+  --surface-muted: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 8%));
+  --fill: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 6%));
+  --fill-2: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 12%));
+  --text: light-dark(#1d1d1f, #f5f5f7);
+  --text-muted: light-dark(#515154, #a1a1a6);
+  /* 5.1:1 on the window and 6.0:1 on a card in light; 5.2:1 and 4.9:1 in dark. */
+  --text-3: light-dark(#636366, #98989d);
+  --accent: light-dark(#0066cc, #64a8ff);
+  --accent-text: #ffffff;
+  --accent-bg: light-dark(rgb(0 102 204 / 10%), rgb(100 168 255 / 16%));
+  --focus: light-dark(rgb(0 102 204 / 35%), rgb(100 168 255 / 45%));
+  --info: var(--accent);
+  --danger: light-dark(#d70015, #ff6961);
+  --warning: light-dark(#ab4c00, #ff9f0a);
+  --status-pending: light-dark(#6e6e73, #8e8e93);
+  --status-abandoned: light-dark(#aeaeb2, #636366);
+  --status-running: var(--accent);
+  --status-done: light-dark(#1e7a36, #30d158);
+  --mark-mono: var(--text);
+
+  /* Big Sur's concentric family: 4 for marks, 6 for controls, 8 for rows and popovers, 12 for
+     sheets and cards. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  /* Content depth comes from surface lightness; shadows only lift the functional layer. */
+  --shadow: 0 1px 2px light-dark(rgb(0 0 0 / 6%), transparent);
+  --shadow-float: 0 10px 30px light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 45%));
+
+  /* SF Pro is the macOS system font; SF Mono is the developer tool face, Menlo the always-present
+     fallback. PingFang and YaHei keep Chinese in the platform's own face. */
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --mono: 'SF Mono', Menlo, 'Geist Mono Variable', 'PingFang SC', 'Microsoft YaHei', monospace;
+
+  /* The unified system colours, in their text-safe variants (`color.md › Specifications`). */
+  --project-blue: light-dark(#0066cc, #64a8ff);
+  --project-green: light-dark(#1e7a36, #30d158);
+  --project-teal: light-dark(#007c89, #40c8e0);
+  --project-yellow: light-dark(#8a6100, #ffd60a);
+  --project-orange: light-dark(#b25000, #ff9f0a);
+  --project-red: light-dark(#d70015, #ff6961);
+  --project-pink: light-dark(#a11b63, #ff64b0);
+  --project-purple: light-dark(#6b3fa0, #bf8cff);
+
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+}
+
+/* Text selection is the system's accent wash, not a solid block of colour. */
+:root[data-design='apple'] ::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text);
+}
+
+/* macOS body text is 13 pt with 16 pt leading; small text is 11 pt, never below 10
+   (`typography.md › Ensuring legibility`). The chat keeps the reader's own size. */
+:root[data-design='apple'] body {
+  font: 13px/1.5 var(--font);
+  letter-spacing: -0.003em;
+}
+:root[data-design='apple'] :is(.window-brand-name, .detail-header h1, .settings h2, .image-viewer-title, .chat-preview-title, .git-panel-title) {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root[data-design='apple'] .settings-subsection-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Push buttons are 28 pt high with a 6 pt corner; the primary role alone carries the accent
+   (`buttons.md › Style`: one or two prominent buttons per view). */
+:root[data-design='apple'] .button {
+  height: 28px;
+  padding: 0 11px;
+  border-color: var(--border-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+  box-shadow: 0 0.5px 1px light-dark(rgb(0 0 0 / 6%), transparent);
+  font-size: 13px;
+  font-weight: 400;
+  transition: background 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.15s, box-shadow 0.15s;
+}
+:root[data-design='apple'] .button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--surface-elevated) 90%, var(--text));
+  border-color: var(--border-2);
+}
+:root[data-design='apple'] .button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--surface-elevated) 82%, var(--text));
+}
+:root[data-design='apple'] .button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:root[data-design='apple'] .button.primary {
+  border-color: transparent;
+  background: var(--apple-accent-fill);
+  color: var(--accent-text);
+  font-weight: 500;
+  box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 14%), rgb(0 0 0 / 30%));
+}
+:root[data-design='apple'] .button.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--apple-accent-fill) 88%, var(--text));
+  border-color: transparent;
+}
+:root[data-design='apple'] .button.primary:active:not(:disabled) {
+  background: color-mix(in srgb, var(--apple-accent-fill) 78%, var(--text));
+}
+/* An unavailable primary keeps its explanation; it must not look like the view's main action. */
+:root[data-design='apple'] .button.primary[aria-disabled='true'],
+:root[data-design='apple'] .button.primary[aria-disabled='true']:hover:not(:disabled) {
+  border-color: var(--border-2);
+  background: var(--fill);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+:root[data-design='apple'] .button[aria-disabled='true'] {
+  border-color: var(--border-2);
+  background: var(--fill);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+/* A ghost button stays borderless; only its label and a quiet wash on hover carry it. */
+:root[data-design='apple'] .button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+}
+:root[data-design='apple'] .button.ghost:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--fill);
+  color: var(--text);
+}
+:root[data-design='apple'] .button.split-button-toggle {
+  border-inline-start-color: transparent;
+  box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 25%, transparent);
+}
+/* A destructive action keeps its role's colour even when it is the likely one (`buttons.md › Role`). */
+:root[data-design='apple'] .button.danger {
+  border-color: color-mix(in srgb, var(--danger) 32%, transparent);
+  background: color-mix(in srgb, var(--danger) 9%, var(--surface-elevated));
+  color: var(--danger);
+}
+:root[data-design='apple'] .button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 16%, var(--surface-elevated));
+}
+
+/* Toolbar items are in-content icon buttons, not square focusable blocks with a hard edge. */
+:root[data-design='apple'] :is(.tool-button, .icon-button) {
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  transition: background 0.15s, color 0.15s;
+}
+:root[data-design='apple'] :is(.tool-button, .icon-button):hover:not(:disabled),
+:root[data-design='apple'] .tool-button[aria-expanded='true'],
+:root[data-design='apple'] .tool-button[aria-pressed='true'] {
+  background: var(--fill);
+  color: var(--text);
+}
+:root[data-design='apple'] :is(.tool-button, .icon-button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A segmented control is a filled track with the selected segment raised on a surface
+   (`segmented-controls.md`; the desktop size keeps the 28 pt control height). */
+:root[data-design='apple'] .segmented {
+  padding: 2px;
+  border-radius: var(--radius);
+  background: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 10%));
+  gap: 2px;
+}
+:root[data-design='apple'] .segmented button {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+:root[data-design='apple'] .segmented button:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+:root[data-design='apple'] .segmented button[aria-checked='true'] {
+  background: light-dark(#ffffff, #48484a);
+  font-weight: 500;
+  box-shadow: 0 0 0 0.5px light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 30%)), 0 1px 2px light-dark(rgb(0 0 0 / 12%), rgb(0 0 0 / 35%));
+}
+:root[data-design='apple'] .segmented button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Toggles keep their compact shape; only the track and knob take the system treatment. */
+:root[data-design='apple'] .switch-track {
+  background: var(--fill-2);
+  box-shadow: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
+  transition: background 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-design='apple'] .switch input:checked + .switch-track {
+  background: var(--apple-accent-fill);
+}
+:root[data-design='apple'] .switch-track::after {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%), 0 0 0 0.5px rgb(0 0 0 / 8%);
+}
+:root[data-design='apple'] .switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Text fields are inset surfaces with a hairline; focus adds the system's accent ring rather than
+   recolouring the whole border (`text-fields.md › Best practices`). */
+:root[data-design='apple'] :is(.input:not(.title-input), .modal-input, .modal-textarea) {
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  border-color: var(--border-2);
+  background: var(--surface-elevated);
+  font-size: 13px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+:root[data-design='apple'] :is(.input:not(.title-input), .modal-input, .modal-textarea):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--border-2) 70%, var(--text-muted));
+}
+:root[data-design='apple'] :is(.input:not(.title-input), .modal-input, .modal-textarea):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus);
+}
+:root[data-design='apple'] :is(.input:not(.title-input), .modal-input, .modal-textarea)::placeholder {
+  color: var(--text-3);
+}
+/* A dialog's single-line field is still a 28 pt desktop control, not the taller one the base
+   theme uses for prominent entry. */
+:root[data-design='apple'] .modal-input {
+  height: 28px;
+  padding: 0 9px;
+}
+
+/* Menus are the functional layer over content: regular material, 8 pt corners, and the system's
+   accent highlight on the row under the pointer (`menus.md`; `liquid-glass.md › Which variant`). */
+:root[data-design='apple'] .menu {
+  padding: 5px;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface-float) 82%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  backdrop-filter: blur(28px) saturate(1.5);
+  box-shadow: var(--shadow-float);
+  font-size: 13px;
+}
+:root[data-design='apple'] .menu-item {
+  min-height: 24px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  transition: background 0.1s, color 0.1s;
+}
+:root[data-design='apple'] .menu-item:hover,
+:root[data-design='apple'] .menu-item:focus-visible {
+  background: var(--apple-selection);
+  color: var(--accent-text);
+  outline: none;
+}
+:root[data-design='apple'] .menu-item:disabled,
+:root[data-design='apple'] .menu-item:disabled:hover {
+  background: transparent;
+  color: var(--text-muted);
+}
+:root[data-design='apple'] .menu-item:hover :is(svg, kbd, .menu-item-path, .menu-item-name, .menu-item-title, .menu-check),
+:root[data-design='apple'] .menu-item:focus-visible :is(svg, kbd, .menu-item-path, .menu-item-name, .menu-item-title, .menu-check) {
+  color: inherit;
+}
+:root[data-design='apple'] .menu-item:hover .menu-item-icon,
+:root[data-design='apple'] .menu-item:focus-visible .menu-item-icon {
+  color: inherit;
+}
+:root[data-design='apple'] .menu-item-danger:hover,
+:root[data-design='apple'] .menu-item-danger:focus-visible {
+  background: var(--danger);
+  color: #ffffff;
+}
+:root[data-design='apple'] .menu-label {
+  padding: 4px 8px 2px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+:root[data-design='apple'] .menu-separator {
+  margin: 4px -5px;
+  background: var(--border);
+}
+:root[data-design='apple'] .menu-form {
+  padding: 5px 8px;
+}
+:root[data-design='apple'] .menu-item.chat-projects-primary:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+/* A menu that opens from the composer follows the same material. */
+:root[data-design='apple'] .chat-send-card {
+  padding: 5px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface-float) 86%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  backdrop-filter: blur(28px) saturate(1.5);
+  color: var(--text);
+  box-shadow: var(--shadow-float);
+}
+:root[data-design='apple'] .chat-send-card-note {
+  color: var(--text-muted);
+}
+:root[data-design='apple'] .chat-send-card-row {
+  min-height: 24px;
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+:root[data-design='apple'] .chat-send-card-row:hover:not(:disabled) {
+  background: var(--apple-selection);
+  color: var(--accent-text);
+}
+:root[data-design='apple'] .chat-send-card-keys kbd {
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+/* Search fields and filter fields are small system fields, not outlined boxes. */
+:root[data-design='apple'] :is(.search-palette-field, .file-tree-filter, .chat-picker) {
+  border: 0.5px solid var(--border-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+:root[data-design='apple'] :is(.search-palette-field, .file-tree-filter):focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus);
+}
+:root[data-design='apple'] :is(.search-palette-field, .file-tree-filter, .diff-comment-draft) input {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* The sidebar and settings navigation are the window's functional layer: a regular material over
+   the content, never a solid painted block (`sidebars.md › Best practices`;
+   `liquid-glass.md › Where the material belongs`). */
+:root[data-design='apple'] :is(.sidebar, .settings-nav) {
+  border-color: color-mix(in srgb, var(--border) 75%, transparent);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  backdrop-filter: blur(30px) saturate(1.5);
+}
+/* The content layer stays opaque; only the functional layer is material. */
+:root[data-design='apple'] :is(.detail, .detail-empty) {
+  background: var(--surface);
+}
+
+/* A sidebar row is 28 pt high, 13 pt, with the system's accent selection and white label. */
+:root[data-design='apple'] :is(.sidebar-conversations > .inbox-entry, .sidebar-conversations .sidebar-tasks .inbox-entry) {
+  min-height: 28px;
+  padding-inline: 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+:root[data-design='apple'] :is(.sidebar-conversations > .inbox-entry, .sidebar-conversations .sidebar-tasks .inbox-entry) > svg {
+  color: var(--accent);
+}
+:root[data-design='apple'] :is(.sidebar-conversations > .inbox-entry, .sidebar-conversations .sidebar-tasks .inbox-entry)[aria-current='true'] {
+  background: var(--apple-selection);
+  color: var(--accent-text);
+  box-shadow: none;
+}
+:root[data-design='apple'] :is(.sidebar-conversations > .inbox-entry, .sidebar-conversations .sidebar-tasks .inbox-entry)[aria-current='true'] > svg {
+  color: inherit;
+}
+/* The collapsed icon rail reuses the same control corner; its selection stays the quieter
+   accent wash, so the open conversation is the one filled selection in the window. */
+:root[data-design='apple'] .sidebar-navigation .inbox-entry {
+  border-radius: var(--radius-sm);
+}
+:root[data-design='apple'] .task-row {
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+}
+:root[data-design='apple'] .task-row .task-row-title,
+:root[data-design='apple'] .conversation-list .task-row-title {
+  font-size: 13px;
+}
+:root[data-design='apple'] .task-row-meta {
+  font-size: 11px;
+}
+:root[data-design='apple'] .task-row:hover {
+  background: var(--fill);
+}
+:root[data-design='apple'] .task-row[aria-current='true'] {
+  border-color: transparent;
+  background: var(--apple-selection);
+  color: var(--accent-text);
+  box-shadow: none;
+}
+:root[data-design='apple'] .task-row[aria-current='true'] :is(.task-row-title, .conversation-title, .conversation-row-title, .title-editor) {
+  color: var(--accent-text);
+}
+:root[data-design='apple'] .task-row[aria-current='true'] .task-row-meta {
+  color: color-mix(in srgb, var(--accent-text) 90%, transparent);
+}
+:root[data-design='apple'] .task-row[aria-current='true'] :is(.task-row-meta svg, .conversation-agent, .conversation-source-icon) {
+  color: inherit;
+}
+:root[data-design='apple'] .task-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+:root[data-design='apple'] .task-list-header {
+  border-bottom: 0.5px solid var(--border);
+  background: transparent;
+}
+:root[data-design='apple'] .conversation-group-title {
+  font-weight: 600;
+}
+:root[data-design='apple'] .conversation-group[data-tree] > .conversation-group-title {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* The toolbar and status bar are material bars with a hairline where content scrolls under them
+   (`layout.md › Visual hierarchy`: a scroll edge, not a solid bar). */
+:root[data-design='apple'] .detail-header,
+:root[data-design='apple'] .titlebar-drag {
+  border-bottom: 0.5px solid color-mix(in srgb, var(--border) 75%, transparent);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+:root[data-design='apple'] .statusbar {
+  border-top: 0.5px solid color-mix(in srgb, var(--border) 75%, transparent);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  font-size: 11px;
+}
+
+/* Grouped content sits on elevated surfaces with a hairline and one soft shadow. Cards are the
+   content layer, so they never take the material. */
+:root[data-design='apple'] :is(.settings-card, .task-card, .usage-card, .maintenance-card, .agent-card, .squad-card, .browser-site-card, .chat-quote-card, .chat-subagent-card, .markdown-community-card, .pet-style-card, .pg-card, .update-card, .wallpaper-card, .overview-panel, .dashboard-panel, .dashboard-kpi, .todo-group, .inbox-list, .task-board-column) {
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow);
+}
+:root[data-design='apple'] :is(.task-card, .agent-card, .squad-card, .browser-site-card, .markdown-community-card, .pet-style-card, .pg-card, .update-card):hover {
+  border-color: var(--border-2);
+  box-shadow: 0 2px 8px light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 30%));
+}
+/* A card inside a settings card is a row group, not a second raised surface. */
+:root[data-design='apple'] .settings .settings-card .settings-card {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Side panels and previews float above the page: regular material with a 10 pt corner. */
+:root[data-design='apple'] .side-panel:not(.utility-panel-dock > .side-panel):not(.panel-window > .side-panel) {
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-elevated) 88%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: var(--shadow-float);
+}
+:root[data-design='apple'] .conversation-peek,
+:root[data-design='apple'] .selection-comment-box,
+:root[data-design='apple'] .pet-bubble {
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-float) 88%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: var(--shadow-float);
+}
+
+/* Sheets and dialogs are the functional layer: 12 pt corners, a dimming backdrop, and standard
+   push buttons in the footer rather than text-only actions (`modality.md`; `alerts.md`). */
+:root[data-design='apple'] .modal {
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 30%);
+}
+:root[data-design='apple'] .modal::backdrop {
+  background: rgb(0 0 0 / 28%);
+}
+:root[data-design='apple'] .modal-header h2,
+:root[data-design='apple'] .confirm-dialog-text h2 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root[data-design='apple'] .modal-body:not(.new-task-body) {
+  padding: 22px 24px;
+}
+
+/* Notifications are small floating surfaces, not inverse snackbars. */
+:root[data-design='apple'] .toast {
+  padding: 8px 12px;
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-float) 88%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  color: var(--text);
+  box-shadow: var(--shadow-float);
+  font-size: 13px;
+}
+:root[data-design='apple'] .toast :is(.icon-button, .tool-button) {
+  color: var(--text-muted);
+}
+
+/* Help tags are the small translucent grey bubble macOS shows after a pause. */
+:root[data-design='apple'] [data-tooltip]::after {
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--text) 84%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--palette-bg);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 16%);
+  font-size: 11px;
+}
+
+/* Tab bars select with a raised white segment, as a segmented control does on macOS, rather than
+   washing the label in the accent. */
+:root[data-design='apple'] :is(.inspector-tabs, .inbox-tabs) [role='tab'],
+:root[data-design='apple'] .search-palette-tab {
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+:root[data-design='apple'] :is(.inspector-tabs, .inbox-tabs) [role='tab'][aria-selected='true'],
+:root[data-design='apple'] .search-palette-tab[aria-selected='true'] {
+  background: light-dark(#ffffff, #48484a);
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: 0 0 0 0.5px light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 30%)), 0 1px 2px light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 30%));
+}
+:root[data-design='apple'] .search-palette-row[aria-selected='true'] {
+  background: var(--apple-selection);
+  color: var(--accent-text);
+}
+:root[data-design='apple'] .search-palette-row[aria-selected='true'] :is(.search-palette-title, .search-palette-icon) {
+  color: inherit;
+}
+:root[data-design='apple'] .settings-nav-item[aria-current='page'] {
+  background: var(--apple-selection);
+  color: var(--accent-text);
+  font-weight: 500;
+}
+:root[data-design='apple'] .settings-nav-item[aria-current='page'] svg {
+  color: inherit;
+}
+
+/* A sent message reads as the grey bubble in Messages: neutral, rounded, with no second colour
+   competing with the interface's one accent. */
+:root[data-design='apple'] .chat-user {
+  max-width: min(80%, 620px);
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: var(--fill);
+}
+:root[data-design='apple'] .chat-input-card {
+  border: 0.5px solid var(--border-2);
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+:root[data-design='apple'] .chat-input-card:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus);
+}
+:root[data-design='apple'] .chat-input-card[data-working] {
+  border-color: color-mix(in srgb, var(--status-running) 40%, var(--border));
+}
+:root[data-design='apple'] .chat-input-card[data-awaiting] {
+  border-color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 6%, var(--surface-elevated));
+}
+/* The send control is the composer's one prominent action, tinted with the system accent. */
+:root[data-design='apple'] .chat-input-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--apple-accent-fill);
+  color: var(--accent-text);
+  transition: background 0.15s, transform 0.1s;
+}
+:root[data-design='apple'] .chat-input-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--apple-accent-fill) 88%, var(--text));
+}
+:root[data-design='apple'] .chat-input-button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+/* Stopping is a quiet companion to the accent send, as the base theme draws it. */
+:root[data-design='apple'] .chat-input-button[data-stop] {
+  background: var(--fill-2);
+  color: var(--text);
+}
+:root[data-design='apple'] .chat-input-button[data-stop]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--fill-2) 80%, var(--text));
+}
+:root[data-design='apple'] .chat-input-button:disabled {
+  background: var(--fill);
+  color: var(--text-3);
+}
+
+/* Chips and steppers take the compact desktop control shapes. */
+:root[data-design='apple'] .chip {
+  border-color: var(--border);
+  border-radius: 999px;
+  background: var(--surface-elevated);
+}
+:root[data-design='apple'] .chip:hover {
+  background: var(--fill);
+}
+:root[data-design='apple'] .stepper {
+  border-color: var(--border-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+}
+:root[data-design='apple'] .stepper button {
+  border-radius: var(--radius-xs);
+}
+:root[data-design='apple'] .stepper button:hover:not(:disabled) {
+  background: var(--fill);
+}
+:root[data-design='apple'] input[type='checkbox']:not([role='switch']),
+:root[data-design='apple'] input[type='radio']:not([role='switch']) {
+  accent-color: var(--accent);
+}
+:root[data-design='apple'] input[type='range'] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Progress is the thin system bar, not a Material track. */
+:root[data-design='apple'] progress {
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-2);
+  overflow: hidden;
+}
+:root[data-design='apple'] progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--fill-2);
+}
+:root[data-design='apple'] progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--accent);
+}
+:root[data-design='apple'] progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+/* File tree selection follows the sidebar, not a tinted wash. */
+:root[data-design='apple'] .file-tree-row[aria-selected='true'] {
+  background: var(--apple-selection);
+  color: var(--accent-text);
+}
+:root[data-design='apple'] .branch-action-button {
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: var(--text-muted);
+}
+:root[data-design='apple'] .branch-action-button:hover:not(:disabled) {
+  background: var(--fill-2);
+  color: var(--text);
+}
+
+/* The appearance preview wears the same shapes, so the picker shows the theme and not only its
+   colours. */
+.appearance-preview-window[data-design='apple'] .appearance-preview-user {
+  border-radius: 18px;
+  background: var(--fill);
+}
+.appearance-preview-window[data-design='apple'] .appearance-preview-composer {
+  border: 0.5px solid var(--border-2);
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow);
+}
+.appearance-preview-window[data-design='apple'] .appearance-preview-composer svg {
+  width: 28px;
+  height: 28px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--apple-accent-fill);
+  color: var(--accent-text);
+}
+
+/* A window's title bar and status bar keep their heights; only the material and type change. */
+:root[data-design='apple'] .window-brand-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Reduce Transparency gets an opaque fallback; Increase Contrast strengthens text and borders
+   (`accessibility.md › Vision`; `liquid-glass.md › Accessibility states`). */
+@media (prefers-contrast: more) {
+  :root[data-design='apple'] {
+    --border: light-dark(rgb(0 0 0 / 26%), rgb(255 255 255 / 26%));
+    --border-2: light-dark(rgb(0 0 0 / 36%), rgb(255 255 255 / 36%));
+    --text-muted: light-dark(#3d3d40, #b8b8bd);
+    --text-3: light-dark(#4f4f52, #a8a8ad);
+  }
+  :root[data-design='apple'] .button {
+    border-width: 1px;
+  }
+}
+/* WebKit on macOS does not expose prefers-reduced-transparency today, so this is the answer for
+   webviews that do; a native host can read the setting and paint an opaque material itself. */
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-design='apple'] :is(.sidebar, .settings-nav, .detail-header, .statusbar, .menu, .toast, .side-panel, .conversation-peek, .selection-comment-box, .pet-bubble, .chat-send-card) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface-elevated);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-design='apple'] :is(.button, .tool-button, .icon-button, .segmented button, .menu-item, .task-row, .switch-track, .chat-input-button, .chat-input-card) {
+    transition: none;
+  }
+}

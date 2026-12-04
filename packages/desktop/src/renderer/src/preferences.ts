@@ -31,9 +31,9 @@ const Preferences = z.object({
   panelShortcuts: ShortcutSettings.catch({ version: 1 }),
   language: LanguagePreference.catch('system'),
   theme: z.enum(['system', 'light', 'dark']).catch('system'),
-  // The interface's visual language: Rant's own, or a complete Material Design 2 theme.
-  // A saved choice wins; this fallback is the built-in default.
-  design: z.enum(['rant', 'md2']).catch('rant'),
+  // The interface's visual language: Rant's own, a complete Material Design 2 theme, or the
+  // Apple Design theme for macOS. A saved choice wins; this fallback is the built-in default.
+  design: z.enum(['rant', 'md2', 'apple']).catch('rant'),
   // The set of colours the interface is drawn in; each has a light and a dark side.
   palette: z.enum(PALETTES).catch('terracotta'),
   projectColors: z.record(z.string(), z.enum(PROJECT_COLORS)).catch({}),

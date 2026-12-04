@@ -39,13 +39,15 @@ it('remembers the release already introduced after restarting', async () => {
 })
 
 describe('the interface design', () => {
-  it('starts with the Rant design and remembers Material Design 2', async () => {
+  it('starts with the Rant design and remembers the chosen one', async () => {
     const { usePreferences, setPreference } = await import('./preferences')
     expect(usePreferences.getState().design).toBe('rant')
-    setPreference('design', 'md2')
-    vi.resetModules()
-    const { usePreferences: reloaded } = await import('./preferences')
-    expect(reloaded.getState().design).toBe('md2')
+    for (const design of ['md2', 'apple'] as const) {
+      setPreference('design', design)
+      vi.resetModules()
+      const { usePreferences: reloaded } = await import('./preferences')
+      expect(reloaded.getState().design).toBe(design)
+    }
   })
 })
 
