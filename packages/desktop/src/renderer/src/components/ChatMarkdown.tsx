@@ -150,7 +150,7 @@ export function preloadChatHighlight(): Promise<void> {
   syntaxLoading ??= import('rehype-highlight').then((module) => { loadedSyntax = module.default })
   return syntaxLoading
 }
-// KaTeX and its stylesheet are large; a reply brings them in when it first shows a formula.
+// KaTeX is large; a reply brings it in when it first shows a formula.
 type ChatMath = typeof import('../markdown-math')
 let loadedMath: ChatMath | null = null
 let mathLoading: Promise<void> | null = null
@@ -278,7 +278,7 @@ export function ChatMarkdown({ text, highlight = true, runnable = false, visuali
       <ChatSettled.Provider value={highlight}>
         {(visualization ? codexVisualizations(text, !highlight) : [{ kind: 'markdown' as const, text }]).map((part, index) => part.kind === 'visualization' && visualization
           ? <ChatVisualization key={`${index}:${part.reference.path}`} scope={visualization} reference={part.reference} />
-          : part.kind === 'markdown' ? <Markdown key={index} remarkPlugins={math ? [...math.mathRemarkPlugins, ...chatRemarkPlugins] : chatRemarkPlugins} rehypePlugins={[...(highlight && syntax ? [syntax] : []), ...(math ? math.mathRehypePlugins : [])]} components={components} urlTransform={urlTransform}>{part.text}</Markdown> : null)}
+          : part.kind === 'markdown' ? <Markdown key={index} remarkPlugins={math ? [...remarkPlugins, ...math.mathRemarkPlugins, remarkChatLinks] : chatRemarkPlugins} rehypePlugins={[...(math ? math.mathRehypePlugins : []), ...(highlight && syntax ? [syntax] : [])]} components={components} urlTransform={urlTransform}>{part.text}</Markdown> : null)}
       </ChatSettled.Provider>
     </ChatRunnable.Provider>
   ), [text, highlight, runnable, visualization, syntax, math, getLocale()])
