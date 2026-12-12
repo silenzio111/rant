@@ -173,7 +173,7 @@ export type ModelOption = PickerOption & { efforts: readonly PickerOption[] }
 // The model and how hard it thinks, as one button: "Opus 5.5 · 高". Its menu lists the models
 // first, then the picked one's efforts as chips pinned to its foot, so a long list cannot scroll
 // them away. Picking a model that has efforts keeps the menu open for them.
-export function ChatModelPicker({ models, model, effort, onModel, onEffort, disabled = false, title, align = 'end', placement, size }: {
+export function ChatModelPicker({ models, model, effort, onModel, onEffort, disabled = false, title, align = 'end', placement, size, footer }: {
   models: readonly ModelOption[]
   model: string | null
   effort: string | null
@@ -184,6 +184,8 @@ export function ChatModelPicker({ models, model, effort, onModel, onEffort, disa
   align?: 'start' | 'end'
   placement?: 'above' | 'below'
   size?: PickerSize
+  // What else the menu offers below the choices, as reading the agent's models again.
+  footer?: (close: () => void) => ReactNode
 }) {
   // A switch a running agent has yet to confirm: its efforts show, but wait for it.
   const [picked, setPicked] = useState<string | null>(null)
@@ -242,6 +244,7 @@ export function ChatModelPicker({ models, model, effort, onModel, onEffort, disa
               </div>
             </div>
           )}
+          {footer && <><div className="menu-separator" role="separator" />{footer(close)}</>}
         </>
       )}
     </PickerShell>

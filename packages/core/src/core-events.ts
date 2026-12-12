@@ -1,4 +1,4 @@
-import type { AgentKind, ChatItem, Conversation, Task } from '@antumi/protocol'
+import type { AgentKind, ChatCatalog, ChatItem, Conversation, Task } from '@antumi/protocol'
 import type { UsageReport } from './usage-source'
 
 export type ConversationChangedPayload = {
@@ -37,6 +37,11 @@ export type ConversationUsagePayload = {
   report: UsageReport
 }
 
+export type ConversationCatalogPayload = {
+  agent: AgentKind
+  catalog?: ChatCatalog
+}
+
 export type ConversationChatDeltaPayload = {
   conversationId: string
   stageId: string
@@ -61,6 +66,7 @@ export type CoreEventMap = {
   'conversation:prompt': ConversationPromptPayload
   'conversation:planApproved': ConversationPlanApprovedPayload
   'conversation:usage': ConversationUsagePayload
+  'conversation:catalog': ConversationCatalogPayload
   'conversation:chatDelta': ConversationChatDeltaPayload
   'task:changed': TaskChangedPayload
   'task:deleted': TaskDeletedPayload

@@ -1,7 +1,7 @@
 import { SupportActions } from './ContactAuthor'
 import { localized, t, tr } from '../i18n'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
-import { agentDescriptor, HOURLY_EVERY, nextOccurrence, RoutineAgent, type AgentKind, type ChatCatalog, type Routine, type RoutineFields, type RoutineSchedule } from '@antumi/protocol'
+import { agentDescriptor, HOURLY_EVERY, nextOccurrence, RoutineAgent, type Routine, type RoutineFields, type RoutineSchedule } from '@antumi/protocol'
 import type { RoutineTemplate } from '../routine-templates'
 import { dismissError, useChatOptionsSupported, useCore } from '../core-store'
 import { useInstalledAgents } from '../installed-agents'
@@ -10,6 +10,7 @@ import { isShortcut, useShortcutLabel } from '../keyboard-shortcuts'
 import { createRoutine, AUTO_AGENT_LABEL, updateRoutine, WEEKDAY_LABEL } from '../routines'
 import { scheduleTime, UNATTENDED_LABEL } from '../schedules'
 import { AgentQuotaHint } from './AgentQuota'
+import { useAgentCatalog } from '../agent-models'
 import { ChatAddMenu, ChatImageStrip, useComposerImages } from './ChatImages'
 import { effortLabel } from './ChatOptionsBar'
 import { ChatModelPicker, ChatPicker } from './ChatPicker'
@@ -56,7 +57,6 @@ export function RoutineEditor({ routine, template = null, onClose }: { routine: 
   const error = useCore((s) => s.error)
   const connected = useCore((s) => s.connection === 'connected')
   const mode = useCore((s) => s.chatSettings?.unattendedMode ?? 'acceptEdits')
-  const rpc = useCore((s) => s.rpc)
   const optionsSupported = useChatOptionsSupported()
   const installed = useInstalledAgents().filter((agent) => agentDescriptor(agent).capabilities.unattended)
   const [title, setTitle] = useState(routine?.title ?? template?.title ?? '')
@@ -65,7 +65,6 @@ export function RoutineEditor({ routine, template = null, onClose }: { routine: 
   const [projectPaths, setProjectPaths] = useState<string[]>(routine?.target.projectPaths ?? [])
   const [model, setModel] = useState<string | null>(routine?.target.model ?? null)
   const [effort, setEffort] = useState<string | null>(routine?.target.effort ?? null)
-  const [catalogs, setCatalogs] = useState<Partial<Record<AgentKind, ChatCatalog | null>>>({})
   const given = routine?.schedule ?? template?.schedule
   const [kind, setKind] = useState<Kind>(given?.kind ?? 'daily')
   const [time, setTime] = useState(given && 'time' in given ? given.time : '09:00')
@@ -87,17 +86,9 @@ export function RoutineEditor({ routine, template = null, onClose }: { routine: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  useEffect(() => {
-    if (agent === 'auto' || !rpc || !optionsSupported || agent in catalogs) return
-    let current = true
-    const settle = (catalog: ChatCatalog | null) => current && setCatalogs((known) => ({ ...known, [agent]: catalog }))
-    rpc.call('conversations.chatCatalog', { agent }).then(settle, () => settle(null))
-    return () => { current = false }
-  }, [agent, rpc, optionsSupported, catalogs])
-
   const schedule = scheduleFrom(kind, time, days, every)
   const next = nextOccurrence(schedule, Date.now())
-  const catalog = agent === 'auto' ? null : catalogs[agent]
+  const catalog = useAgentCatalog(agent === 'auto' ? null : agent, optionsSupported)
   const modelId = model ?? catalog?.models.find((each) => each.isDefault)?.id ?? null
   const efforts = catalog?.models.find((each) => each.id === modelId)?.efforts ?? []
   const chosenEffort = effort && efforts.includes(effort) ? effort : null

@@ -1,12 +1,15 @@
 import { getLocale, localized, t } from '../i18n'
 import { agentDescriptor, agentModeText, helperAllowsMode, isHelper, startModes, type AgentKind, type ChatItem, type ChatModel, type ChatOption, type ChatPermissionMode, type Conversation } from '@antumi/protocol'
 import { perform, setConversationAccount, useCore } from '../core-store'
-import { useAgentCatalog } from '../agent-models'
+import { refreshAgentCatalog, useAgentCatalog } from '../agent-models'
 import { providerFor } from '../model-provider-choice'
 import { beginPermissionSwitch, endPermissionSwitch, usePermissionSwitching } from '../permission-switching'
 import { AccountPicker } from './AccountPicker'
 import { ChatModelPicker, ChatPicker, modelMeta, type PickerOption } from './ChatPicker'
+import { MenuItem } from './ContextMenu'
 import { ContextUsage } from './ContextUsage'
+import { RefreshIcon } from './icons'
+import { useState } from 'react'
 
 type StateItem = Extract<ChatItem, { kind: 'state' }>
 
@@ -79,9 +82,21 @@ export function ChatOptionsBar({ conversation, state, compact = false }: { conve
   const running = conversation.sessionId !== null
   const switchingPermission = usePermissionSwitching(id) !== null
   const providers = useCore((s) => s.modelProviders)
+  const rpc = useCore((s) => s.rpc)
   const activeBackend = useAgentBackend(agent)
-  const catalog = useAgentCatalog(agent, !running && !state?.models.length, providerFor(providers, conversation.modelProvider, agent))
-  const availableModels = state?.models.length ? state.models : running ? [] : catalog?.models ?? []
+  const provider = providerFor(providers, conversation.modelProvider, agent)
+  const catalog = useAgentCatalog(agent, !running, provider)
+  // Since the agent was last started, its own settings may have changed outside Rant; the list it
+  // lists now leads, and the last stage's only until core answers. A running stage's is its own.
+  const availableModels = running ? state?.models ?? [] : catalog?.models.length ? catalog.models : state?.models ?? []
+  // Reading the agent's models again takes its probe; only a stopped chat on its own account can.
+  const [refreshing, setRefreshing] = useState(false)
+  const canRefreshModels = !running && provider === null && (rpc?.features.includes('chat-catalog-refresh') ?? false)
+  const refreshModels = async () => {
+    if (refreshing) return
+    setRefreshing(true)
+    await refreshAgentCatalog(agent).finally(() => setRefreshing(false))
+  }
   // An older core takes options only from a running agent.
   if (!running && !next) return null
   // Work the agent left in the background runs on between turns, which take a new model as well.
@@ -105,8 +120,9 @@ export function ChatOptionsBar({ conversation, state, compact = false }: { conve
     : nextStartModes(agent, state?.permissionModes ?? [], availableModels.find((each) => each.isDefault), activeBackend, Boolean(conversation.planOnly))
   ).filter((mode) => !isHelper(conversation) || helperAllowsMode(mode))
   const model = availableModels.find((each) => each.id === modelId)
+  const currentModel = model ?? (state?.models ?? []).find((each) => each.id === modelId)
   const modes = withCurrent(offered, permissionMode)
-  const models = model || !modelId
+  const models = currentModel || !modelId
     ? availableModels
     : [{ id: modelId, label: modelId, description: null, efforts: [], isDefault: false }, ...availableModels]
   const later = running ? null : t('ChatOptionsBar.appliesWhenYouSendTheNextMessage')
@@ -146,6 +162,14 @@ export function ChatOptionsBar({ conversation, state, compact = false }: { conve
           title={managed ? t(conversation.profile ? 'AgentProfiles.fixedConfig' : 'ChatOptionsBar.useThisSquadSConfiguration') : later ?? (idle ? undefined : t('ChatOptionsBar.changeModelAndReasoningEffortAfterThisTurn'))}
           onModel={(value) => set('model', value)}
           onEffort={(value) => set('effort', value)}
+          footer={canRefreshModels ? (close) => (
+            <MenuItem
+              label={refreshing ? t('ChatOptionsBar.readingModels') : t('ChatOptionsBar.refreshModels')}
+              icon={<RefreshIcon />}
+              disabled={refreshing}
+              onSelect={() => { close(); void refreshModels() }}
+            />
+          ) : undefined}
         />
       )}
       {!compact && state?.context && <ContextUsage context={state.context} />}

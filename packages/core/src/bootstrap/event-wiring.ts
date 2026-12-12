@@ -191,6 +191,10 @@ export function wireCoreEvents(deps: EventWiringDeps): void {
     usage.report(agent, account, report)
   })
 
+  bus.on('conversation:catalog', ({ agent, catalog }) => {
+    getServer()?.broadcast('conversations.catalogChanged', { agent, ...(catalog ? { catalog } : {}) })
+  })
+
   bus.on('conversation:chatDelta', ({ conversationId, stageId, itemId, append }) => {
     const watchers = [...(getServer()?.connections ?? [])].filter((c) => c.watching.has(conversationId))
     watchers.forEach((c) => c.notify('conversations.chatDelta', { conversationId, stageId, itemId, append }))

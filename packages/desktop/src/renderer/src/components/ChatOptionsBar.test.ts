@@ -6,7 +6,7 @@ import { useAgentCatalog } from '../agent-models'
 import { useCore } from '../core-store'
 import { ChatOptionsBar } from './ChatOptionsBar'
 
-vi.mock('../agent-models', () => ({ useAgentCatalog: vi.fn() }))
+vi.mock('../agent-models', () => ({ useAgentCatalog: vi.fn(), refreshAgentCatalog: vi.fn() }))
 
 const conversation: Conversation = {
   id: 'imported', title: 'Imported session', titleLocked: false, agent: 'zcode',
@@ -33,11 +33,18 @@ describe('models before an imported session resumes', () => {
     expect(useAgentCatalog).toHaveBeenCalledWith('zcode', true, null)
   })
 
-  it('keeps a stopped stage’s model list when it already has one', () => {
+  it('shows the models the agent lists now ahead of the last stage’s list', () => {
+    const html = renderToStaticMarkup(createElement(ChatOptionsBar, { conversation, state: { ...state, models: [{ ...model, label: 'Stage model' }] } }))
+    expect(html).toContain('GLM Flash')
+    expect(html).not.toContain('Stage model')
+    expect(useAgentCatalog).toHaveBeenCalledWith('zcode', true, null)
+  })
+
+  it('keeps a stopped stage’s model list until the agent lists some', () => {
+    vi.mocked(useAgentCatalog).mockReturnValue(null)
     const html = renderToStaticMarkup(createElement(ChatOptionsBar, { conversation, state: { ...state, models: [{ ...model, label: 'Stage model' }] } }))
     expect(html).toContain('Stage model')
     expect(html).not.toContain('GLM Flash')
-    expect(useAgentCatalog).toHaveBeenCalledWith('zcode', false, null)
   })
 
   it('takes live model choices only from the running agent', () => {

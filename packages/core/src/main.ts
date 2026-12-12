@@ -182,6 +182,7 @@ const conversations = new ConversationService(
     else if (event.type === 'importedItems') bus.emit('conversation:importedItems', { conversationId: event.conversationId, items: event.items, replaceStage: event.replaceStage })
     else if (event.type === 'planApproved') bus.emit('conversation:planApproved', { taskId: event.taskId, plan: event.plan })
     else if (event.type === 'usage') bus.emit('conversation:usage', { agent: event.agent, account: event.account, report: event.report })
+    else if (event.type === 'catalog') bus.emit('conversation:catalog', { agent: event.agent, ...(event.catalog ? { catalog: event.catalog } : {}) })
     else bus.emit('conversation:chatDelta', { conversationId: event.conversationId, stageId: event.stageId, itemId: event.itemId, append: event.append })
   },
   projects,

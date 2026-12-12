@@ -2840,6 +2840,14 @@ export const MESSAGES = {
     "zh": "切换权限中…",
     "en": "Switching permissions…"
   },
+  "ChatOptionsBar.refreshModels": {
+    "zh": "刷新模型列表",
+    "en": "Refresh model list"
+  },
+  "ChatOptionsBar.readingModels": {
+    "zh": "正在读取模型…",
+    "en": "Reading models…"
+  },
   "ChatPicker.defaultModel": {
     "zh": "默认模型",
     "en": "Default model"

@@ -1832,6 +1832,38 @@ describe('ConversationService', () => {
     } finally { catalog.mockRestore() }
   })
 
+  it('tells clients to drop the list they hold when an agent is asked to list its models again', async () => {
+    const events: ConversationEvent[] = []
+    service = serve((event) => events.push(event))
+    const catalog = vi.spyOn(dsh, 'catalog')
+    try {
+      catalog.mockResolvedValueOnce(null)
+      expect(await service.chatCatalog('dsh')).toBeNull()
+      events.length = 0
+      const model = (id: string) => ({ id, label: id, description: null, efforts: [], isDefault: true })
+      catalog.mockResolvedValueOnce({ models: [model('old')] })
+      expect(await service.chatCatalog('dsh')).toEqual({ models: [model('old')] })
+      // The probe's answer is sent with the models new to clients.
+      expect(events.filter((event) => event.type === 'catalog')).toEqual([{ type: 'catalog', agent: 'dsh', catalog: { models: [model('old')] } }])
+      events.length = 0
+      catalog.mockResolvedValueOnce({ models: [model('current')] })
+      expect(await service.chatCatalog('dsh', undefined, true)).toEqual({ models: [model('current')] })
+      // Empty first, for a picker to ask again, then the list it found.
+      expect(events.filter((event) => event.type === 'catalog')).toEqual([
+        { type: 'catalog', agent: 'dsh' },
+        { type: 'catalog', agent: 'dsh', catalog: { models: [model('current')] } }
+      ])
+      events.length = 0
+      catalog.mockResolvedValueOnce({ models: [model('current')] })
+      expect(await service.chatCatalog('dsh', undefined, true)).toEqual({ models: [model('current')] })
+      // An explicit refresh always drops the stale list, then tells clients what it read.
+      expect(events.filter((event) => event.type === 'catalog')).toEqual([
+        { type: 'catalog', agent: 'dsh' },
+        { type: 'catalog', agent: 'dsh', catalog: { models: [model('current')] } }
+      ])
+    } finally { catalog.mockRestore() }
+  })
+
   it('hands off to the model and effort picked, refusing one the agent does not list before stopping anything', async () => {
     const created = await service.create('claude', [])
     const codex = await codexOpens(service.handoff(created.id, 'codex', '', false))

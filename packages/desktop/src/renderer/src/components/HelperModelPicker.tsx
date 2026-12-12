@@ -1,25 +1,19 @@
 import { t } from '../i18n'
-import { useEffect, useState } from 'react'
 import { helperAllowsMode, type AgentKind, type ChatCatalog, type ChatPermissionMode, type Conversation } from '@antumi/protocol'
 import { perform, useCore } from '../core-store'
+import { useAgentCatalog } from '../agent-models'
 import { helperProvider } from '../helper-conversations'
+import { providerFor } from '../model-provider-choice'
 import { ChatModelPicker, ChatPicker } from './ChatPicker'
 import { effortLabel, modeOptions, modeTone, startModes, useAgentBackend } from './ChatOptionsBar'
 
 // providerId: the model provider the helper runs on (helperProvider), whose models it picks from.
 export function useHelperCatalog(agent: AgentKind, providerId?: string): ChatCatalog | null | undefined {
-  const rpc = useCore((state) => state.rpc)
-  const key = `${agent}|${providerId ?? ''}`
-  const [result, setResult] = useState<{ key: string; catalog: ChatCatalog | null } | null>(null)
-  useEffect(() => {
-    if (!rpc) return
-    let current = true
-    void rpc.call('conversations.chatCatalog', { agent, ...(providerId ? { modelProvider: providerId } : {}) }).then((catalog) => {
-      if (current) setResult({ key, catalog })
-    }).catch(() => { if (current) setResult({ key, catalog: null }) })
-    return () => { current = false }
-  }, [rpc, agent, providerId, key])
-  return result?.key === key ? result.catalog : undefined
+  const providers = useCore((state) => state.modelProviders)
+  const supported = useCore((state) => state.rpc !== null)
+  const provider = providerFor(providers, providerId, agent)
+  // A provider the list has yet to name would otherwise read as the agent's own account.
+  return useAgentCatalog(agent, supported && (!providerId || provider !== null), provider)
 }
 
 export function HelperModelPicker({ catalog, model, effort, disabled = false, onModel, onEffort }: {

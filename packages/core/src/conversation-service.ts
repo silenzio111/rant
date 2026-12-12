@@ -59,6 +59,8 @@ export type ConversationEvent =
   | { type: 'planApproved'; taskId: string; plan: { markdown: string; agent: AgentKind; stageId: string; requestId: string } }
   // A running chat agent reported its account's limits.
   | { type: 'usage'; agent: AgentKind; account: string; report: UsageReport }
+  // What an agent just listed; without a catalog, the list clients hold is stale.
+  | { type: 'catalog'; agent: AgentKind; catalog?: ChatCatalog }
 
 type UnattendedRun = { mode: UnattendedMode; permission: ChatPermissionMode; reads?: 'allow' | 'only' }
 type AutomaticInvestigationHooks = { owns(id: string): boolean; takeover(id: string): void; unattended?(id: string): UnattendedRun | null }
@@ -199,6 +201,8 @@ export class ConversationService {
   private readonly freshCatalogs = new Set<AgentKind>()
   private readonly catalogs = new Map<AgentKind, Promise<ChatCatalog | null>>()
   private readonly catalogProblems = new Map<AgentKind, { reason: string; message: string }>()
+  // The list last told to clients, so the same one is not told again.
+  private readonly catalogSignatures = new Map<AgentKind, string>()
   private readonly chats: ChatHost
   private readonly titles: ConversationTitles
   // Sessions being stopped on purpose: their exit reads as a stop, not a crash.
@@ -1771,7 +1775,20 @@ export class ConversationService {
     return this.get(id)
   }
 
-  invalidateCli(agent: AgentKind): void { this.catalogs.delete(agent); this.freshCatalogs.add(agent) }
+  invalidateCli(agent: AgentKind): void {
+    this.catalogs.delete(agent)
+    this.freshCatalogs.add(agent)
+    this.catalogSignatures.delete(agent)
+    // Clients drop the list they hold and ask again; the probe they share is this one.
+    this.emit({ type: 'catalog', agent })
+  }
+
+  private announceCatalog(agent: AgentKind, catalog: ChatCatalog): void {
+    const signature = JSON.stringify(catalog.models)
+    if (this.catalogSignatures.get(agent) === signature) return
+    this.catalogSignatures.set(agent, signature)
+    this.emit({ type: 'catalog', agent, catalog })
+  }
 
   // What a new chat can pick from before its agent starts: the models the agent listed last,
   // kept as each chat stage reports them, read back from the newest stage after a restart, and
@@ -1809,8 +1826,12 @@ export class ConversationService {
     // A probe that failed is tried again next time rather than remembered.
     void catalog.then((result) => {
       if (this.catalogs.get(agent) !== catalog) return
-      if (result) this.freshCatalogs.delete(agent)
-      else this.catalogs.delete(agent)
+      if (result) {
+        this.freshCatalogs.delete(agent)
+        this.announceCatalog(agent, result)
+      } else {
+        this.catalogs.delete(agent)
+      }
     })
     return catalog
   }
@@ -1843,7 +1864,9 @@ export class ConversationService {
     if (this.store.activeStage(conversationId)?.route) return
     const catalog = catalogOf(items)
     const agent = this.store.get(conversationId)?.agent
-    if (catalog && agent && !adapterOf(agent).partialStageCatalog) this.catalogs.set(agent, Promise.resolve(catalog))
+    if (!catalog || !agent || adapterOf(agent).partialStageCatalog) return
+    this.catalogs.set(agent, Promise.resolve(catalog))
+    this.announceCatalog(agent, catalog)
   }
 
   // Lists read a small saved summary instead of replaying every conversation's chat log.

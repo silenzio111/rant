@@ -1,12 +1,13 @@
 import { SupportActions } from './ContactAuthor'
 import { useEffect, useId, useRef, useState } from 'react'
-import { AgentKind, AutoInvestigationConfig, ChatPermissionMode, DEFAULT_INVESTIGATION_PROMPT, agentDescriptor, type AutoInvestigationInfo, type AutoInvestigationRun, type ChatCatalog } from '@antumi/protocol'
+import { AgentKind, AutoInvestigationConfig, ChatPermissionMode, DEFAULT_INVESTIGATION_PROMPT, agentDescriptor, type AutoInvestigationInfo, type AutoInvestigationRun } from '@antumi/protocol'
 import { t, getLocale } from '../i18n'
 import { perform, selectConversation, useCore } from '../core-store'
 import { useInstalledAgents } from '../installed-agents'
 import { useOccludesBrowser } from '../browser-occlusion'
 import { agentLabel } from '../labels'
-import { resolveModel } from '../agent-models'
+import { resolveModel, useAgentCatalog } from '../agent-models'
+import { providerFor } from '../model-provider-choice'
 import { AgentModelPicker } from './AgentModelPicker'
 import { modeOptions, modeTone, startModes, useAgentBackend } from './ChatOptionsBar'
 import { ChatPicker } from './ChatPicker'
@@ -114,21 +115,16 @@ export function AutoInvestigationSettings({ provider, instance, info, connected 
   const [draft, setDraft] = useState(saved)
   const [busy, setBusy] = useState(false)
   const [history, setHistory] = useState(false)
-  const [catalog, setCatalog] = useState<ChatCatalog | null>()
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved)
   const savedKey = JSON.stringify(saved)
   const lastSaved = useRef(savedKey)
   useEffect(() => {
     if (lastSaved.current !== savedKey) { lastSaved.current = savedKey; setDraft(saved) }
   }, [savedKey])
-  useEffect(() => {
-    if (!rpc || !draft.agent) { setCatalog(null); return }
-    let live = true
-    setCatalog(undefined)
-    rpc.call('conversations.chatCatalog', { agent: draft.agent, ...(draft.modelProvider ? { modelProvider: draft.modelProvider } : {}) })
-      .then((value) => { if (live) setCatalog(value) }, () => { if (live) setCatalog(null) })
-    return () => { live = false }
-  }, [rpc, draft.agent, draft.modelProvider])
+  const providers = useCore((s) => s.modelProviders)
+  const agent = draft.agent ?? null
+  // Its own account's list, or the provider's it runs on; either changes where the user changes it.
+  const catalog = useAgentCatalog(agent, true, providerFor(providers, draft.modelProvider, agent))
   if (!rpc?.features.includes('source-auto-investigation')) return null
   // Unpicked, it only reads, as it did before the mode could be picked.
   const autoFix = draft.autoFix ?? { enabled: false }

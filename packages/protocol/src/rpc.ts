@@ -1075,6 +1075,9 @@ export const rpcNotifications = {
   'discussions.posts': z.object({ discussionId: z.string(), posts: z.array(DiscussionPost) }),
   'conversations.changed': z.object({ conversation: Conversation }),
   'conversations.deleted': ConversationRef,
+  // An agent's model list after it listed new models. Without one, the list clients hold is no
+  // longer trusted and they ask again.
+  'conversations.catalogChanged': z.object({ agent: AgentKind, catalog: ChatCatalog.optional() }),
   // A conversation's to-dos as they now stand; to every connection, as they are few and short.
   'todos.changed': z.object({ conversationId: z.string(), groups: TodoList }),
   // Items added or changed, newest revision each; only to connections watching the conversation.

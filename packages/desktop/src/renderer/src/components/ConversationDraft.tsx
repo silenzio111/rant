@@ -3,7 +3,7 @@ import { mergeComposerImages } from '../browser-context'
 import { useShortcutLabel } from '../keyboard-shortcuts'
 import { getLocale, t, tr } from '../i18n'
 import { useEffect, useMemo, useState } from 'react'
-import { agentDescriptor, ChatPermissionMode, type AgentKind, type ChatCatalog } from '@antumi/protocol'
+import { agentDescriptor, ChatPermissionMode, type AgentKind } from '@antumi/protocol'
 import { closeConversationDraft, perform, selectConversation, switchDraftMode, useChatImagesSupported, useChatOptionsSupported, useConversationWorktreesSupported, useCore, useDiscussionModelProvidersSupported, useDiscussionsSupported, useFileMentionsSupported, usePastedTextSupported, useSourceInvestigateSupported, useStartBranchSupported } from '../core-store'
 import { keepHeldPastes, lostPastes, useComposerFiles } from '../composer-files'
 import { OtherProjectsHint } from './OtherProjectsHint'
@@ -30,7 +30,8 @@ import { DraftBranchPicker, useNonGitProjects, useProjectBranches } from './Draf
 import { composerDraft, EMPTY_DRAFT, saveComposerDraft } from '../composer-drafts'
 import { inboxKey, investigationMode, rememberInvestigationProjects } from '../source-inboxes'
 import { rememberedPick, type DraftChoice } from '../draft-choices'
-import { catalogKey, providerFor } from '../model-provider-choice'
+import { cachedAgentCatalog, useAgentCatalog } from '../agent-models'
+import { providerFor } from '../model-provider-choice'
 import { ProviderPicker } from './ProviderPicker'
 import { AccountPicker } from './AccountPicker'
 import { ModelsUnavailableNote } from './ModelsUnavailableNote'
@@ -89,9 +90,6 @@ export function ConversationDraft() {
   const providerOf = (kind: AgentKind | null) => providerFor(providers, providerId, kind)
   // The account picked for each agent, kept for the conversation; unpicked follows the active one.
   const [accountPicks, setAccountPicks] = useState<Partial<Record<AgentKind, string>>>({})
-  // Each agent's models (a provider's where it runs on one), asked for once it is picked; absent
-  // while asking, null when core cannot say.
-  const [catalogs, setCatalogs] = useState<Record<string, ChatCatalog | null>>({})
   const rpc = useCore((s) => s.rpc)
   const deferStart = rpc?.features.includes('deferred-conversation-start') ?? false
   const optionsSupported = useChatOptionsSupported()
@@ -136,17 +134,7 @@ export function ConversationDraft() {
   const written = writtenMessage.text
 
   const provider = providerOf(agent)
-  const key = agent ? catalogKey(agent, provider) : null
-  useEffect(() => {
-    if (!agent || !key || !rpc || !optionsSupported || key in catalogs) return
-    let current = true
-    const settle = (catalog: ChatCatalog | null) => current && setCatalogs((known) => ({ ...known, [key]: catalog }))
-    // Not through perform: an older core without the method just offers no models.
-    rpc.call('conversations.chatCatalog', { agent, ...(provider ? { modelProvider: provider.id } : {}) }).then(settle, () => settle(null))
-    return () => { current = false }
-  }, [agent, key, provider, rpc, optionsSupported, catalogs])
-
-  const catalog = key ? catalogs[key] : null
+  const catalog = useAgentCatalog(agent, optionsSupported, provider)
   // A page starts where the agent was last started from it; a provider's models are its own.
   const draftChoices = usePreferences((s) => s.draftChoices)
   const remembered = agent && !provider && !profile ? draftChoices[agent] : undefined
@@ -166,7 +154,7 @@ export function ConversationDraft() {
   const canSend = agent !== null && !busy && !settingsLoading && attached.uploading === 0 && (issue !== null || text.trim() !== '' || attached.images.length > 0)
   // The model a start would run, as quota windows name models; unknown until its catalog is in.
   const modelFor = (kind: AgentKind) => {
-    const models = catalogs[catalogKey(kind, providerOf(kind))]?.models ?? []
+    const models = cachedAgentCatalog(rpc, kind, providerOf(kind))?.models ?? []
     const id = (kind === agent ? pick.model : picks[kind]?.model) ?? models.find((each) => each.isDefault)?.id
     return modelText(models.find((each) => each.id === id))
   }
