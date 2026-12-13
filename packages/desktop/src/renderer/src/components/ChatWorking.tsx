@@ -1,5 +1,5 @@
 import { localized, t, tr } from '../i18n'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ChatItem } from '@antumi/protocol'
 import { formatTokens, isSubagent, workedFor } from '../chat-tools'
 import { useTick } from '../chat-motion'
@@ -10,6 +10,26 @@ import { Popover } from './Popover'
 import { BackgroundStopButton } from './BackgroundStopButton'
 
 type ToolItem = Extract<ChatItem, { kind: 'tool' }>
+
+// The count climbs on every delta. Shown on every one, its rise restarts before it has played and
+// the number shivers; settled a few times a second, each change lands whole.
+const COUNT_MS = 400
+
+function useSettledCount(value: number | null): number | null {
+  const [shown, setShown] = useState<number | null>(value)
+  const latest = useRef(value)
+  latest.current = value
+  const active = value !== null
+  useEffect(() => {
+    if (!active) return
+    const timer = setInterval(() => setShown(latest.current), COUNT_MS)
+    return () => clearInterval(timer)
+  }, [active])
+  useEffect(() => {
+    if (!active) setShown(null)
+  }, [active])
+  return active ? shown ?? value : null
+}
 
 // What kind of thing the agent is at, when nothing more specific is known.
 export type WorkingPhase = 'tools' | 'thinking' | 'replying' | 'waiting' | 'asking' | 'working'
@@ -139,10 +159,11 @@ export function ChatWorking({ phase, tokens, background, since, onReveal }: {
       </span>
     )
   // The count of tokens ticks up as the agent writes: each change lands with a small motion.
-  const tick = useTick(tokens)
+  const count = useSettledCount(tokens)
+  const tick = useTick(count)
   const parts = [
     workedFor(Math.max(0, now - (since ?? started))),
-    ...(tokens !== null && tokens > 0 ? [<>↓ <span key={tick ?? 0} className="chat-working-tick">{formatTokens(tokens)}</span></>] : [])
+    ...(count !== null && count > 0 ? [<>↓ <span key={tick ?? 0} className="chat-working-tick">{formatTokens(count)}</span></>] : [])
   ]
   return (
     <div className="chat-working" role="status">

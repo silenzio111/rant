@@ -975,6 +975,13 @@
   animation-range: 0 var(--chat-fade-head), calc(100% - var(--chat-fade)) 100%;
 }
 
+.chat-list-content {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: inherit;
+}
+
 @property --chat-fade-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --chat-fade-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @keyframes chat-fade-top { from { --chat-fade-top: 0px; } to { --chat-fade-top: var(--chat-fade-head); } }

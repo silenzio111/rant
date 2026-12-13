@@ -5,6 +5,7 @@ import { HelperTurnCost } from './HelperTurnCost'
 import { addQuote } from '../chat-quotes'
 import { focusChatInput } from '../helper-conversations'
 import { Fragment, createContext, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { shallow } from 'zustand/shallow'
 import { agentDescriptor, CODEX_IMAGE_GENERATION, cursorProviderError, isBrowserTool, isPlanApproval, isPreviewTool, chatReferencesIn, parseHandoffMessage, toolImagePath, type AgentKind, type ChatItem, type Conversation, type ConversationStage } from '@antumi/protocol'
 import { ChatBrowserTabs, firstBrowserCall, shouldOpenBrowser, useWatchBrowserTabs } from '../browser-state'
 import { ChatBrowserCard, ChatBrowserRun, ChatShotCard } from './ChatBrowserCard'
@@ -49,6 +50,7 @@ import { effortLabel } from './ChatOptionsBar'
 import { ChatMessageRelay, useMessageRelay } from './chat-message-relay'
 import { useChatTypeface } from '../chat-typeface'
 import { freshKeys, useJustFinished } from '../chat-motion'
+import { ChatStream, createChatStream, useStreamingText } from '../stream-text'
 import { acknowledgeInitialMessage, sendInitialMessage, useInitialMessages, type InitialMessage } from '../initial-messages'
 import { acknowledgeChatDeliveries, discardChatDelivery, NO_DELIVERIES, useChatDeliveries, withChatDeliveries, type ChatDelivery } from '../chat-deliveries'
 import { sendChatDelivery } from '../chat-delivery-send'
@@ -66,8 +68,8 @@ import { ChatActivityStep } from './ChatActivityStep'
 type ToolItem = Extract<ChatItem, { kind: 'tool' }>
 const NO_ITEMS: ChatItem[] = []
 const InvestigationPrompt = createContext<{ source: NonNullable<Conversation['source']>; title: string; messageKey: string } | null>(null)
-// Within this many pixels of the bottom, new output keeps the list scrolled to the end.
-const PINNED_SLACK = 48
+// scrollTop can be fractional even when the list is at the bottom.
+const PINNED_SLACK = 2
 // Scrolled back further than this, the list offers a way down to the latest.
 const AWAY_SLACK = 240
 // A message this close under the top edge already counts as the one in view.
@@ -139,12 +141,13 @@ function Reasoning({ item }: { item: ReasoningItem }) {
   }, [item.streaming])
   const open = kept || streaming
   const label = item.streaming ? t('ConversationChat.thinking') : took !== undefined ? t('ConversationChat.thoughtFor', { value1: thoughtFor(took) }) : t('ConversationChat.reasoning')
+  const rendered = useStreamingText(item.text, item.streaming && open)
   // While it streams, the thought keeps its newest line in view, as the agent writes it.
   const text = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const element = text.current
     if (item.streaming && element) element.scrollTop = element.scrollHeight
-  }, [item.text, item.streaming, open])
+  }, [rendered, item.streaming, open])
   return (
     <div className="chat-reasoning">
       <button
@@ -162,7 +165,7 @@ function Reasoning({ item }: { item: ReasoningItem }) {
       </button>
       {open && (
         <div className="chat-reasoning-body" data-streaming={item.streaming || undefined}>
-          <div ref={text} className="chat-reasoning-text">{item.text}</div>
+          <div ref={text} className="chat-reasoning-text">{rendered}</div>
         </div>
       )}
     </div>
@@ -383,9 +386,10 @@ function AssistantReply({ conversationId, item, completedAt, ending, blockKey }:
   const carried = useContext(CarriedReplies).has(blockKey)
   const translated = useTranslated(conversationId, blockKey, text, (completedAt !== undefined || carried) && !item.streaming, box)
   const { shown } = translated
+  const rendered = useStreamingText(shown, item.streaming)
   return (
     <div ref={box} className="chat-assistant" data-streaming={item.streaming || undefined} data-translated={shown !== text || undefined}>
-      {shown && <ChatMarkdown text={shown} highlight={!item.streaming} runnable={!item.streaming} visualization={visualization} />}
+      {rendered && <ChatMarkdown text={rendered} highlight={!item.streaming} runnable={!item.streaming} visualization={visualization} />}
       {failure && <div className="chat-notice" data-level="warning">{failure.detail}</div>}
       {(completedAt !== undefined || (parentId && !item.streaming)) && text && (
         <div className="chat-message-actions">
@@ -639,10 +643,16 @@ function useStableBlocks(blocks: readonly ChatBlock[]): readonly ChatBlock[] {
   return stable
 }
 
-function useStableMap<K, V>(value: Map<K, V>): Map<K, V> {
+function useStableMap<K, V>(value: ReadonlyMap<K, V>, equal: (a: V, b: V) => boolean = Object.is): ReadonlyMap<K, V> {
   const previous = useRef(value)
   if (previous.current.size !== value.size) previous.current = value
-  else for (const [key, item] of value) if (previous.current.get(key) !== item) { previous.current = value; break }
+  else for (const [key, item] of value) {
+    const before = previous.current.get(key)
+    if (before === undefined || !equal(before, item)) {
+      previous.current = value
+      break
+    }
+  }
   return previous.current
 }
 
@@ -706,7 +716,10 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
   const page = useChat((s) => s[id])
   const [stages, setStages] = useState<ConversationStage[]>([])
   const list = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const stream = useMemo(() => createChatStream(), [id])
   const pinned = useRef(true)
+  const followedTo = useRef<number | null>(null)
   const find = useChatFindState(id)
   const findOpened = useCallback(() => { pinned.current = false }, [])
   const olderRequest = useRef<{ id: string; promise: Promise<ChatHistoryResult> } | null>(null)
@@ -720,6 +733,11 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
   useEffect(() => {
     seen.current = null
     entered.current = new Set()
+  }, [id])
+  useLayoutEffect(() => {
+    pinned.current = true
+    followedTo.current = null
+    setAway(false)
   }, [id])
 
   // Watching makes core send this conversation's item changes to this window until it lets go.
@@ -769,7 +787,7 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
       if (entry.kind !== 'item') return [entry]
       const { item } = entry
       if (plans.has(itemKey(item))) return []
-      if (item.kind === 'assistant' && limitWords.has(`${item.stageId}\n${item.text.trim()}`)) return []
+      if (limitWords.size && item.kind === 'assistant' && limitWords.has(`${item.stageId}\n${item.text.trim()}`)) return []
       return item.kind === 'turn' && limited.has(itemKey(item)) ? [{ kind: 'item', item: { ...item, error: null } }] : [entry]
     })
   }, [stages, items, redoneAt, getLocale()])
@@ -886,24 +904,22 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
     showBrowser()
   }, [browserCall, conversation.id, showBrowser])
 
-  // The working line comes and goes with the turn, below the entries: pinned to the end, the list
-  // follows it too, or the line (and the relay's dot that runs to it) sits just under the edge.
-  const turnState = conversation.chat?.turn
+  // Follow changes to the rendered height, including buffered text, images and the dock.
   useLayoutEffect(() => {
     const element = list.current
-    if (element && !find.open && pinned.current) element.scrollTop = element.scrollHeight
-  }, [entries, turnState, find.open])
-
-  // A request docking below makes the list shorter; one pinned to the end stays there.
-  useEffect(() => {
-    const element = list.current
-    if (!element) return
-    const observer = new ResizeObserver(() => {
-      if (!find.open && pinned.current) element.scrollTop = element.scrollHeight
-    })
+    const body = content.current
+    if (!element || !body || find.open) return
+    const follow = () => {
+      if (!pinned.current) return
+      element.scrollTop = element.scrollHeight
+      followedTo.current = element.scrollTop
+    }
+    follow()
+    const observer = new ResizeObserver(follow)
     observer.observe(element)
+    observer.observe(body)
     return () => observer.disconnect()
-  }, [find.open])
+  }, [id, find.open])
 
   // Scrolls to the nearest of the user's messages above what is in view.
   const previous = () => {
@@ -989,13 +1005,21 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
   }, [items, turn, getLocale()])
   // The model as the stage runs it, or as the next stage would start; by its label where the agent gives one.
   const modelId = state?.model ?? conversation.chatOptions?.model ?? null
+  const model = modelId ? (state?.models.find((each) => each.id === modelId)?.label ?? modelId) : null
   // The effort the same way; left out where the agent runs its default without saying which.
   const effort = state?.effort ?? conversation.chatOptions?.effort ?? null
+  const { agent, route } = conversation
+  const provider = route?.reason === 'served' ? route.name : null
+  const latestStage = stages.at(-1)
+  const account = latestStage?.agent === agent ? latestStage.account ?? null : null
+  const latest = latestStage?.id ?? null
+  // Text deltas leave the stage's labels alone. Keep the context stable for earlier replies.
+  const byStage = useStableMap(useMemo(() => stageAgents(stages, items), [stages, items]), shallow)
   const agentInfo = useMemo(() => ({
-    current: { agent: conversation.agent, model: modelId ? (state?.models.find((each) => each.id === modelId)?.label ?? modelId) : null, effort, provider: conversation.route?.reason === 'served' ? conversation.route.name : null, account: stages.at(-1)?.agent === conversation.agent ? stages.at(-1)?.account ?? null : null },
-    byStage: stageAgents(stages, items),
-    latest: stages.at(-1)?.id ?? null
-  }), [conversation.agent, conversation.route, modelId, state?.models, effort, stages, items, getLocale()])
+    current: { agent, model, effort, provider, account },
+    byStage,
+    latest
+  }), [agent, model, effort, provider, account, byStage, latest, getLocale()])
   // A turn runs from the message that set it going.
   const since = useMemo(() => items.findLast((item) => item.kind === 'user')?.at ?? null, [items, getLocale()])
   const beginRelay = useMessageRelay(view, list, items, id)
@@ -1026,6 +1050,7 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
     <TodoHistory.Provider value={todoHistory}>
     <JumpToEntry.Provider value={jumpTo}>
     <ChatMessageRelay.Provider value={beginRelay}>
+    <ChatStream.Provider value={stream}>
     <div className="chat-view" data-variant={variant} data-conversation-id={id} ref={view} data-searching={find.searching || undefined} data-width={width} {...typeface}>
       {variant !== 'compact' && <ChatFind key={id} state={find} scope={view} container={list} onOpen={findOpened} hasOlder={Boolean(page?.before)} loadOlder={loadOlder} />}
       <div
@@ -1034,52 +1059,66 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
         onContextMenu={contextMenu.onContextMenu}
         onKeyDown={contextMenu.onKeyDown}
         onPointerDownCapture={contextMenu.onPointerDown}
+        onWheelCapture={(event) => {
+          if (!event.ctrlKey && event.deltaY < 0) stream.scrolled()
+        }}
         onScroll={(event) => {
           const element = event.currentTarget
-          const below = element.scrollHeight - element.scrollTop - element.clientHeight
-          pinned.current = !find.open && below < PINNED_SLACK
-          setAway(below > AWAY_SLACK)
+          const top = element.scrollTop
+          // A follow scroll can arrive after more content has grown under it.
+          if (top === followedTo.current) return
+          followedTo.current = null
+          const below = element.scrollHeight - top - element.clientHeight
+          pinned.current = !find.open && below <= PINNED_SLACK
+          if (below > PINNED_SLACK) stream.scrolled()
+          const isAway = below > AWAY_SLACK
+          if (isAway !== away) setAway(isAway)
         }}
       >
-        {page?.before && <button type="button" className="link-button chat-older" onClick={() => void loadOlder()}>{t('ConversationChat.loadEarlierMessages')}</button>}
-        {!page && !initialMessage && deliveries.length === 0 && !conversation.preparing && <ChatSkeleton />}
-        {blocks.map((block, index) => {
-          const next = blocks[index + 1]
-          const message = userItem(block)
-          const sentAt = message?.at ?? null
-          const entering = entered.current.has(block.key)
-          // The head under the latest message is the running turn's, while it runs.
-          const live = (turn === 'running' || turn === 'awaiting') && block.key === lastUserKey ? turn : null
-          // A message's answer opens with the agent's head, under the message: as soon as it is sent
-          // and the turn runs, before the agent has said anything, and kept in place once it does.
-          const head = sentAt !== null && (next ? userAt(next) === null : live !== null)
-          return (
-            <Fragment key={message?.id.startsWith('u:') ? message.id : block.key}>
-              <SettledActivityBlock conversationId={id} block={block} next={next} task={Boolean(conversation.taskId)} replies={stableReplies} fresh={entering} />
-              {variant !== 'compact' && head && message && <div className="chat-entry" data-fresh={entering || undefined}><TurnHead at={message.at} stageId={message.stageId} messageKey={message.id} live={live} /></div>}
-            </Fragment>
-          )
-        })}
-        {initialMessage && !items.some((item) => item.kind === 'user' && item.id === `u:${initialMessage.ref}`) && (
-          <InitialMessageEntry id={id} agent={conversation.agent} message={initialMessage} />
-        )}
-        {conversation.preparing && <InvestigationPreparing conversation={conversation} />}
-        {(turn === 'running' || turn === 'awaiting') && (
-          <ChatWorking
-            phase={running.phase}
-            tokens={state?.turnUsage?.output ?? null}
-            background={running.background}
-            since={since}
-            onReveal={revealTool}
-          />
-        )}
+        <div ref={content} className="chat-list-content">
+          {page?.before && <button type="button" className="link-button chat-older" onClick={() => void loadOlder()}>{t('ConversationChat.loadEarlierMessages')}</button>}
+          {!page && !initialMessage && deliveries.length === 0 && !conversation.preparing && <ChatSkeleton />}
+          {blocks.map((block, index) => {
+            const next = blocks[index + 1]
+            const message = userItem(block)
+            const sentAt = message?.at ?? null
+            const entering = entered.current.has(block.key)
+            // The head under the latest message is the running turn's, while it runs.
+            const live = (turn === 'running' || turn === 'awaiting') && block.key === lastUserKey ? turn : null
+            // A message's answer opens with the agent's head, under the message: as soon as it is sent
+            // and the turn runs, before the agent has said anything, and kept in place once it does.
+            const head = sentAt !== null && (next ? userAt(next) === null : live !== null)
+            return (
+              <Fragment key={message?.id.startsWith('u:') ? message.id : block.key}>
+                <SettledActivityBlock conversationId={id} block={block} next={next} task={Boolean(conversation.taskId)} replies={stableReplies} fresh={entering} />
+                {variant !== 'compact' && head && message && <div className="chat-entry" data-fresh={entering || undefined}><TurnHead at={message.at} stageId={message.stageId} messageKey={message.id} live={live} /></div>}
+              </Fragment>
+            )
+          })}
+          {initialMessage && !items.some((item) => item.kind === 'user' && item.id === `u:${initialMessage.ref}`) && (
+            <InitialMessageEntry id={id} agent={conversation.agent} message={initialMessage} />
+          )}
+          {conversation.preparing && <InvestigationPreparing conversation={conversation} />}
+          {(turn === 'running' || turn === 'awaiting') && (
+            <ChatWorking
+              phase={running.phase}
+              tokens={state?.turnUsage?.output ?? null}
+              background={running.background}
+              since={since}
+              onReveal={revealTool}
+            />
+          )}
+        </div>
         {away && (
           <button
             type="button"
             className="chat-latest"
             onClick={() => {
-              pinned.current = true
-              list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' })
+              pinned.current = !find.open
+              const element = list.current
+              if (!element) return
+              element.scrollTop = element.scrollHeight
+              setAway(false)
             }}
           >{tr('ConversationChat.jumpToLatest', { value1: <ArrowDownIcon /> })}</button>
         )}
@@ -1098,6 +1137,7 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
       />}
       {contextMenu.menu}
     </div>
+    </ChatStream.Provider>
     </ChatMessageRelay.Provider>
     </JumpToEntry.Provider>
     </TodoHistory.Provider>
