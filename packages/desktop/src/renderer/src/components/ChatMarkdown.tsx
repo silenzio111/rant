@@ -1,9 +1,10 @@
 import { getLocale, t, tr } from '../i18n'
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import Markdown, { defaultUrlTransform, type Components, type ExtraProps } from 'react-markdown'
 import { remarkPlugins } from '../markdown-syntax'
 import { remarkChatLinks } from '../markdown-links'
+import { rehypeStreamFade } from '../markdown-stream-fade'
 import { perform, showError, useFindFileSupported } from '../core-store'
 import { canRevealFile, revealFile } from '../desktop-bridge'
 import { fileCandidates, fileReference, isAbsolutePath, isImagePath, linkTarget, previewUrl, type FileReference, type LinkTarget } from '../file-links'
@@ -206,6 +207,10 @@ function languageOf(code: HastElement | undefined): string | null {
 // opens a new window, which main hands to the browser for http(s) and refuses otherwise; a file's
 // link and image are Antumi's to show. A code block carries its language and a copy button above it.
 const components: Components = {
+  span: ({ node, ...props }) => {
+    const from = node?.properties.dataChatStreamFrom
+    return typeof from === 'number' ? <span key={from} className="chat-stream-new">{props.children}</span> : <span {...props} />
+  },
   a: ({ node: _node, href, title, className, children }) => <ChatLink href={href} title={title} className={className}>{children}</ChatLink>,
   img: ({ node: _node, src, alt }) => <ReplyImage src={typeof src === 'string' ? src : undefined} alt={alt} />,
   p: ({ node, ...props }) => (
@@ -252,12 +257,17 @@ function SettledDiagram({ source, code }: { source: string; code: ReactNode }) {
 
 // A reply still streaming is left uncoloured: it would be highlighted again at every delta.
 // runnable: its shell blocks may be run in the conversation's terminal (see ChatRunScope).
-export function ChatMarkdown({ text, highlight = true, runnable = false, visualization }: { text: string; highlight?: boolean; runnable?: boolean; visualization?: VisualizationScope }) {
+export function ChatMarkdown({ text, highlight = true, runnable = false, visualization, streaming = false }: { text: string; highlight?: boolean; runnable?: boolean; visualization?: VisualizationScope; streaming?: boolean }) {
   const theme = usePreferences((state) => state.markdownTheme)
   const packs = usePreferences((state) => state.markdownThemePacks)
   // A function initial state would be read as a lazy initializer; the plugin is the state itself.
   const [syntax, setSyntax] = useState<RehypeHighlight | null>(() => loadedSyntax)
   const [math, setMath] = useState<ChatMath | null>(() => loadedMath)
+  const previous = useRef(text)
+  const appendFrom = useMemo(() => streaming && text.startsWith(previous.current) ? previous.current.length : text.length, [streaming, text])
+  useLayoutEffect(() => {
+    previous.current = text
+  }, [text])
   useEffect(() => {
     if (!highlight || syntax || !CODE.test(text)) return
     let current = true
@@ -276,11 +286,24 @@ export function ChatMarkdown({ text, highlight = true, runnable = false, visuali
   const content = useMemo(() => (
     <ChatRunnable.Provider value={runnable}>
       <ChatSettled.Provider value={highlight}>
-        {(visualization ? codexVisualizations(text, !highlight) : [{ kind: 'markdown' as const, text }]).map((part, index) => part.kind === 'visualization' && visualization
-          ? <ChatVisualization key={`${index}:${part.reference.path}`} scope={visualization} reference={part.reference} />
-          : part.kind === 'markdown' ? <Markdown key={index} remarkPlugins={math ? [...remarkPlugins, ...math.mathRemarkPlugins, remarkChatLinks] : chatRemarkPlugins} rehypePlugins={[...(math ? math.mathRehypePlugins : []), ...(highlight && syntax ? [syntax] : [])]} components={components} urlTransform={urlTransform}>{part.text}</Markdown> : null)}
+        {(visualization ? codexVisualizations(text, !highlight) : [{ kind: 'markdown' as const, text }]).map((part, index, parts) => {
+          if (part.kind === 'visualization') return visualization && <ChatVisualization key={`${index}:${part.reference.path}`} scope={visualization} reference={part.reference} />
+          const fade = appendFrom < text.length && index === parts.length - 1 && text.endsWith(part.text)
+          const rehypePlugins: NonNullable<Parameters<typeof Markdown>[0]['rehypePlugins']> = [
+            ...(math ? math.mathRehypePlugins : []),
+            ...(highlight && syntax ? [syntax] : [])
+          ]
+          if (fade) rehypePlugins.push([rehypeStreamFade, part.text, Math.max(0, appendFrom - (text.length - part.text.length))])
+          return <Markdown
+            key={index}
+            remarkPlugins={math ? [...remarkPlugins, ...math.mathRemarkPlugins, remarkChatLinks] : chatRemarkPlugins}
+            rehypePlugins={rehypePlugins}
+            components={components}
+            urlTransform={urlTransform}
+          >{part.text}</Markdown>
+        })}
       </ChatSettled.Provider>
     </ChatRunnable.Provider>
-  ), [text, highlight, runnable, visualization, syntax, math, getLocale()])
+  ), [text, highlight, runnable, visualization, syntax, math, appendFrom, getLocale()])
   return <MarkdownSurface theme={theme} packs={packs}>{content}</MarkdownSurface>
 }

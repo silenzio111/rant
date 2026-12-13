@@ -1,5 +1,6 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import Markdown from 'react-markdown'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Task } from '@antumi/protocol'
 import { ChatMarkdown, preloadChatHighlight, preloadChatMath } from './ChatMarkdown'
@@ -7,6 +8,7 @@ import { TaskPlanCard } from './TaskPlanCard'
 import { FileMarkdown } from './FileMarkdown'
 import { usePreferences } from '../preferences'
 import { MARKDOWN_THEMES } from '../markdown-themes'
+import { rehypeStreamFade } from '../markdown-stream-fade'
 import { MarkdownThemePack } from '../markdown-theme-packs'
 
 vi.hoisted(() => {
@@ -29,6 +31,22 @@ await Promise.all([preloadChatHighlight(), preloadChatMath()])
 
 const render = (text: string) => renderToStaticMarkup(createElement(ChatMarkdown, { text, highlight: false }))
 const url = 'https://example.com/design'
+
+describe('streaming reply fade', () => {
+  const renderAppend = (before: string, append: string) => {
+    const text = before + append
+    return renderToStaticMarkup(createElement(Markdown, { children: text, rehypePlugins: [[rehypeStreamFade, text, before.length]] }))
+  }
+
+  it('marks only appended text, including text inside Markdown emphasis', () => {
+    expect(renderAppend('已有正文', '；**新内容**')).toBe('<p>已有正文<span data-chat-stream-from="4">；</span><strong><span data-chat-stream-from="7">新内容</span></strong></p>')
+  })
+
+  it('leaves code and large catch-up batches alone', () => {
+    expect(renderAppend('```js\n', 'const x = 1\n```')).not.toContain('data-chat-stream-from')
+    expect(renderAppend('已有正文', '新'.repeat(241))).not.toContain('data-chat-stream-from')
+  })
+})
 
 describe('inline visualization replies', () => {
   const text = '\uE200visualize\uE202{"path":"/work/status-preview.html"}\uE201'

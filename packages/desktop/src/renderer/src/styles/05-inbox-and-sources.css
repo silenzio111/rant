@@ -1138,6 +1138,26 @@
   50% { opacity: 0.2; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .chat-stream-new {
+    animation: chat-stream-in var(--motion-quick) var(--ease-out) both;
+  }
+  .chat-assistant[data-stream-ended] .chat-markdown > :last-child::after {
+    content: '▍';
+    position: absolute;
+    color: var(--accent);
+    pointer-events: none;
+    animation: chat-caret-out var(--motion-exit) var(--ease-in) both;
+  }
+}
+@keyframes chat-stream-in {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+@keyframes chat-caret-out {
+  to { opacity: 0; }
+}
+
 .chat-markdown > :first-child { margin-top: 0; }
 .chat-markdown > :last-child { margin-bottom: 0; }
 .chat-markdown p,

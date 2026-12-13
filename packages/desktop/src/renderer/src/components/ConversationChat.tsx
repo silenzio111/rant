@@ -387,9 +387,10 @@ function AssistantReply({ conversationId, item, completedAt, ending, blockKey }:
   const translated = useTranslated(conversationId, blockKey, text, (completedAt !== undefined || carried) && !item.streaming, box)
   const { shown } = translated
   const rendered = useStreamingText(shown, item.streaming)
+  const justFinished = useJustFinished(item.streaming)
   return (
-    <div ref={box} className="chat-assistant" data-streaming={item.streaming || undefined} data-translated={shown !== text || undefined}>
-      {rendered && <ChatMarkdown text={rendered} highlight={!item.streaming} runnable={!item.streaming} visualization={visualization} />}
+    <div ref={box} className="chat-assistant" data-streaming={item.streaming || undefined} data-stream-ended={justFinished && !item.streaming || undefined} data-translated={shown !== text || undefined}>
+      {(rendered || item.streaming) && <ChatMarkdown text={rendered} highlight={!item.streaming} runnable={!item.streaming} visualization={visualization} streaming={item.streaming} />}
       {failure && <div className="chat-notice" data-level="warning">{failure.detail}</div>}
       {(completedAt !== undefined || (parentId && !item.streaming)) && text && (
         <div className="chat-message-actions">
