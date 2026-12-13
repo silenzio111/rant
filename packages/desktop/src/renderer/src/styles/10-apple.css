@@ -107,7 +107,7 @@
   box-shadow: 0 0.5px 1px light-dark(rgb(0 0 0 / 6%), transparent);
   font-size: 13px;
   font-weight: 400;
-  transition: background 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.15s, box-shadow 0.15s;
+  transition: background var(--motion-quick) var(--ease-standard), border-color var(--motion-quick) var(--ease-standard), box-shadow var(--motion-quick) var(--ease-standard);
 }
 :root[data-design='apple'] .button:hover:not(:disabled) {
   background: color-mix(in srgb, var(--surface-elevated) 90%, var(--text));
@@ -178,7 +178,7 @@
 :root[data-design='apple'] :is(.tool-button, .icon-button) {
   border-radius: var(--radius-sm);
   color: var(--text-muted);
-  transition: background 0.15s, color 0.15s;
+  transition: background var(--motion-quick) var(--ease-standard), color var(--motion-quick) var(--ease-standard);
 }
 :root[data-design='apple'] :is(.tool-button, .icon-button):hover:not(:disabled),
 :root[data-design='apple'] .tool-button[aria-expanded='true'],
@@ -206,7 +206,7 @@
   color: var(--text);
   font-size: 13px;
   font-weight: 400;
-  transition: background 0.15s, box-shadow 0.15s;
+  transition: background var(--motion-quick) var(--ease-standard), box-shadow var(--motion-quick) var(--ease-standard);
 }
 :root[data-design='apple'] .segmented button:hover {
   background: color-mix(in srgb, var(--text) 5%, transparent);
@@ -225,7 +225,7 @@
 :root[data-design='apple'] .switch-track {
   background: var(--fill-2);
   box-shadow: inset 0 0 0 0.5px light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
-  transition: background 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: background var(--motion-enter) var(--ease-standard);
 }
 :root[data-design='apple'] .switch input:checked + .switch-track {
   background: var(--apple-accent-fill);
@@ -247,7 +247,7 @@
   border-color: var(--border-2);
   background: var(--surface-elevated);
   font-size: 13px;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color var(--motion-quick) var(--ease-standard), box-shadow var(--motion-quick) var(--ease-standard);
 }
 :root[data-design='apple'] :is(.input:not(.title-input), .modal-input, .modal-textarea):hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--border-2) 70%, var(--text-muted));
@@ -284,7 +284,7 @@
   padding: 3px 8px;
   border-radius: 5px;
   font-size: 13px;
-  transition: background 0.1s, color 0.1s;
+  transition: background var(--motion-quick) var(--ease-standard), color var(--motion-quick) var(--ease-standard);
 }
 :root[data-design='apple'] .menu-item:hover,
 :root[data-design='apple'] .menu-item:focus-visible {
@@ -359,7 +359,7 @@
   border: 0.5px solid var(--border-2);
   border-radius: var(--radius-sm);
   background: var(--surface-elevated);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color var(--motion-quick) var(--ease-standard), box-shadow var(--motion-quick) var(--ease-standard);
 }
 :root[data-design='apple'] :is(.search-palette-field, .file-tree-filter):focus-within {
   border-color: var(--accent);
@@ -603,7 +603,7 @@
   border-radius: 12px;
   background: var(--surface-elevated);
   box-shadow: var(--shadow);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color var(--motion-quick) var(--ease-standard), box-shadow var(--motion-quick) var(--ease-standard);
 }
 :root[data-design='apple'] .chat-input-card:focus-within {
   border-color: var(--accent);
@@ -623,7 +623,7 @@
   border-radius: 50%;
   background: var(--apple-accent-fill);
   color: var(--accent-text);
-  transition: background 0.15s, transform 0.1s;
+  transition: background var(--motion-quick) var(--ease-standard), transform var(--motion-quick) var(--ease-standard);
 }
 :root[data-design='apple'] .chat-input-button:hover:not(:disabled) {
   background: color-mix(in srgb, var(--apple-accent-fill) 88%, var(--text));

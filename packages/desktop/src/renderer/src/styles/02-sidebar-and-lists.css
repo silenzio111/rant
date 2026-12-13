@@ -154,7 +154,7 @@ button.task-tag:hover {
   transform-box: view-box;
   transform-origin: 13px 3px;
   transform: scale(0);
-  transition: transform 0.2s ease-out;
+  transition: transform var(--motion-enter) var(--ease-out);
 }
 
 .status-icon[data-blocked] .status-blocker {
@@ -447,7 +447,7 @@ button.task-tag:hover {
   white-space: normal;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.12s;
+  transition: opacity var(--motion-quick) var(--ease-standard);
 }
 
 [data-tooltip]:hover::after,
@@ -1148,7 +1148,17 @@ button.task-tag:hover {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+  animation: menu-in var(--motion-quick) var(--ease-out);
 }
+
+/* A menu arrives in place rather than sliding: a fade and the smallest lift, from the side it
+   opened towards. A submenu or context menu has no anchor edge to come from, so it only fades. */
+@keyframes menu-in { from { opacity: 0; transform: translateY(-2px); } }
+@keyframes menu-in-up { from { opacity: 0; transform: translateY(2px); } }
+@keyframes menu-fade { from { opacity: 0; } }
+.menu.menu-up { animation-name: menu-in-up; }
+.context-menu,
+.submenu { animation-name: menu-fade; }
 
 .menu.menu-end {
   left: auto;

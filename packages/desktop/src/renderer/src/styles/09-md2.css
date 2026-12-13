@@ -107,7 +107,7 @@
   font-weight: 500;
   letter-spacing: 1.25px;
   text-transform: uppercase;
-  transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background var(--motion-enter) cubic-bezier(0.4, 0, 0.2, 1), border-color var(--motion-enter) cubic-bezier(0.4, 0, 0.2, 1), box-shadow var(--motion-enter) cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :root[data-design='md2'] .button:hover:not(:disabled) {
@@ -229,7 +229,7 @@
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--fill);
   box-shadow: none;
-  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition: background var(--motion-quick) var(--ease-standard), border-color var(--motion-quick) var(--ease-standard), box-shadow var(--motion-quick) var(--ease-standard);
 }
 
 :root[data-design='md2'] .input:not(.title-input):hover:not(:disabled),
@@ -715,7 +715,7 @@
 :root[data-design='md2'] .tool-button {
   border-radius: 50%;
   color: var(--text-muted);
-  transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background var(--motion-enter) cubic-bezier(0.4, 0, 0.2, 1), color var(--motion-enter) cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :root[data-design='md2'] .tool-button:hover,
@@ -905,7 +905,7 @@
 }
 
 :root[data-design='md2'] :is(.settings-card, .task-card, .usage-card, .maintenance-card, .agent-card, .squad-card, .browser-site-card, .chat-quote-card, .chat-subagent-card, .markdown-community-card, .pet-style-card, .pg-card, .update-card, .wallpaper-card) {
-  transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: box-shadow var(--motion-enter) cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -943,7 +943,7 @@
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--fill);
   box-shadow: none;
-  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition: background var(--motion-quick) var(--ease-standard), border-color var(--motion-quick) var(--ease-standard), box-shadow var(--motion-quick) var(--ease-standard);
 }
 
 :root[data-design='md2'] input:not(.input):where(:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):not([type='hidden']):not([type='button']):not([type='submit']):not([type='reset']):not(.chat-input)):hover:not(:disabled),
@@ -1153,7 +1153,7 @@
   height: 34px;
   border-radius: 50%;
   box-shadow: var(--md2-elevation-2);
-  transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: box-shadow var(--motion-enter) cubic-bezier(0.4, 0, 0.2, 1), background var(--motion-enter) cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :root[data-design='md2'] .chat-input-button:hover:not(:disabled) {

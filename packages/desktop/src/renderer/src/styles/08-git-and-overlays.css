@@ -172,7 +172,7 @@ button.island-compact:focus-visible { outline: 2px solid var(--focus); outline-o
 }
 /* Opening: what unfolds settles in from just above, as the window has already grown to fit it;
    folding is at once, so the island is out of the way as soon as the pointer leaves. */
-:root[data-island] .request-popup-frame[data-expanded='true'] .island > * { animation: island-unfold 160ms ease-out; }
+:root[data-island] .request-popup-frame[data-expanded='true'] .island > * { animation: island-unfold var(--motion-enter) var(--ease-out); }
 @keyframes island-unfold {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: none; }
@@ -386,7 +386,7 @@ button.island-compact:focus-visible { outline: 2px solid var(--focus); outline-o
 .discussion-msg:not([data-mine]) { padding-right: 46px; }
 .discussion-openings[data-side-by-side] .discussion-msg { padding-right: 0; }
 .discussion-reply-foot { display: flex; justify-content: flex-end; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-2); font-size: var(--chat-font-small); }
-.discussion-msg-actions { display: flex; gap: 2px; height: 22px; margin: -2px 0 0 -6px; opacity: 0; transition: opacity 0.12s; }
+.discussion-msg-actions { display: flex; gap: 2px; height: 22px; margin: -2px 0 0 -6px; opacity: 0; transition: opacity var(--motion-quick) var(--ease-standard); }
 .discussion-msg[data-mine] .discussion-msg-actions { margin: -2px -6px 0 0; }
 .discussion-msg:hover .discussion-msg-actions, .discussion-msg-actions:focus-within { opacity: 1; }
 .discussion-msg-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: var(--chat-font-small); color: var(--text-3); }
@@ -467,7 +467,7 @@ button.island-compact:focus-visible { outline: 2px solid var(--focus); outline-o
 .discussion-draft-format-flow b { font-weight: 500; color: var(--text-muted); }
 .discussion-draft-settings { border-radius: var(--radius-lg); background: var(--fill); }
 .discussion-draft-settings-toggle { display: flex; align-items: center; gap: 6px; width: 100%; padding: 8px 12px; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
-.discussion-draft-settings-toggle svg { width: 12px; height: 12px; transform: rotate(-90deg); transition: transform 0.15s; }
+.discussion-draft-settings-toggle svg { width: 12px; height: 12px; transform: rotate(-90deg); transition: transform var(--motion-quick) var(--ease-standard); }
 .discussion-draft-settings[data-open] .discussion-draft-settings-toggle svg { transform: none; }
 .discussion-draft-settings-body { display: flex; flex-direction: column; gap: 12px; padding: 0 12px 12px; }
 .discussion-draft-readonly { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--fill-2); color: var(--text-muted); font-size: 12px; }
@@ -580,7 +580,7 @@ button.squad-member-main { cursor: pointer; }
 .squad-tag[data-kind='leader'] { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--text); }
 .squad-tag[data-kind='develop'] { background: var(--accent-bg); color: var(--accent); }
 .squad-member-toggle { display: grid; place-items: center; width: 18px; height: 18px; margin-right: -4px; padding: 0; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--text-3); cursor: pointer; flex-shrink: 0; }
-.squad-member-toggle svg { width: 12px; height: 12px; transition: transform 0.12s ease; }
+.squad-member-toggle svg { width: 12px; height: 12px; transition: transform var(--motion-quick) var(--ease-standard); }
 .squad-member-edit[data-open] .squad-member-toggle svg { transform: rotate(90deg); }
 .squad-member-actions { display: flex; gap: 12px; flex-shrink: 0; font-size: 12px; }
 .squad-member-fields { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 4px 12px 14px 60px; border: 0; min-width: 0; }
@@ -755,8 +755,8 @@ button.squad-member-main { cursor: pointer; }
 /* The app's confirm box (ConfirmDialog): the question as the title, what it means under it, the
    actions on the right. A destructive one gets a warning mark and a danger-tinted button. */
 .confirm-dialog { width: min(420px, calc(100vw - 32px)); border-radius: var(--radius-lg); }
-.confirm-dialog[open] { animation: confirm-dialog-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.confirm-dialog[open]::backdrop { animation: confirm-dialog-fade 0.16s ease-out; }
+.confirm-dialog[open] { animation: confirm-dialog-in var(--motion-enter) var(--ease-standard); }
+.confirm-dialog[open]::backdrop { animation: confirm-dialog-fade var(--motion-quick) var(--ease-out); }
 .confirm-dialog-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -817,7 +817,7 @@ button.squad-member-main { cursor: pointer; }
 .server-folder-footer .button { min-width: 76px; }
 .server-folder-hidden { display: flex; align-items: center; gap: 6px; margin-right: auto; font-size: 13px; color: var(--text-muted); }
 .server-folder-hidden input { margin: 0; accent-color: var(--accent); }
-.server-folder-dialog[open] { animation: confirm-dialog-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.server-folder-dialog[open] { animation: confirm-dialog-in var(--motion-enter) var(--ease-standard); }
 @media (prefers-reduced-motion: reduce) { .server-folder-dialog[open] { animation: none; } }
 
 /* Lined up with the composer under it (.chat-dock). */
@@ -1266,7 +1266,7 @@ button.squad-member-main { cursor: pointer; }
   opacity: var(--backdrop-opacity, 0.65);
   filter: blur(var(--backdrop-blur, 0px));
   transform: scale(var(--backdrop-scale, 1));
-  transition: opacity 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+  transition: opacity var(--motion-enter) var(--ease-standard), filter var(--motion-enter) var(--ease-standard), transform var(--motion-enter) var(--ease-standard);
 }
 :root[data-backdrop]:not([data-window='request-popup']) .app::after {
   content: '';
@@ -1275,7 +1275,7 @@ button.squad-member-main { cursor: pointer; }
   z-index: -1;
   pointer-events: none;
   background: color-mix(in srgb, var(--palette-bg) var(--backdrop-scrim-alpha, 46%), transparent);
-  transition: background-color 0.2s ease;
+  transition: background-color var(--motion-enter) var(--ease-standard);
 }
 :root[data-backdrop][data-backdrop-scope='frame']:not([data-window='request-popup']) .app::after { backdrop-filter: blur(var(--backdrop-glass-blur, 12px)); }
 :root[data-backdrop][data-backdrop-scope='full']:not([data-window='request-popup']) {

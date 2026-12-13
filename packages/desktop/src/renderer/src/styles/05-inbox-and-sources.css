@@ -626,7 +626,7 @@
   width: 14px;
   height: 14px;
   transform: rotate(-90deg);
-  transition: transform 0.15s;
+  transition: transform var(--motion-quick) var(--ease-standard);
 }
 
 .snapshot-toggle[aria-expanded='true'] svg {
@@ -738,7 +738,7 @@
   line-height: 18px;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.12s;
+  transition: opacity var(--motion-quick) var(--ease-standard);
 }
 
 .image-thumb:hover .image-thumb-remove,
@@ -841,7 +841,7 @@
   left: 50%;
   max-width: none;
   max-height: none;
-  transition: transform 0.12s ease-out;
+  transition: transform var(--motion-quick) var(--ease-out);
   user-select: none;
 }
 
@@ -993,13 +993,13 @@
 .chat-entry {
   min-width: 0;
   border-radius: var(--radius);
-  transition: box-shadow 0.3s;
+  transition: box-shadow var(--motion-slow) var(--ease-standard);
 }
 /* What arrives while the chat is open rises into place; what was already there is simply there.
    The user's own message has its relay from the composer instead, which measures where the
    bubble lands and so must find it still. */
 .chat-entry[data-fresh]:not([data-user]),
-.chat-working { animation: chat-entry-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.chat-working { animation: chat-entry-in var(--motion-enter) var(--ease-standard) both; }
 @keyframes chat-entry-in {
   from { opacity: 0; transform: translateY(8px); }
 }
@@ -1034,7 +1034,7 @@
 }
 .chat-activity-node > svg { width: 14px; height: 14px; }
 @media (prefers-reduced-motion: no-preference) {
-  .chat-activity:has(> .chat-activity-content > .chat-entry[data-fresh]) > .chat-activity-node { animation: chat-entry-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .chat-activity:has(> .chat-activity-content > .chat-entry[data-fresh]) > .chat-activity-node { animation: chat-entry-in var(--motion-enter) var(--ease-standard) both; }
 }
 .chat-activity-node .chat-tool-icon,
 .chat-activity-node .chat-tool-icon svg { width: 14px; height: 14px; color: inherit; }
@@ -1305,12 +1305,12 @@
 .copy-button.copy-button-text svg { width: 12px; height: 12px; }
 
 /* A message's own actions, showing when the pointer is over it. */
-.chat-message-actions { display: flex; gap: 2px; height: 22px; margin-top: 2px; opacity: 0; transition: opacity 0.12s; }
+.chat-message-actions { display: flex; gap: 2px; height: 22px; margin-top: 2px; opacity: 0; transition: opacity var(--motion-quick) var(--ease-standard); }
 .chat-assistant:hover > .chat-message-actions,
 .chat-entry:hover > .chat-message-actions,
 .chat-message-actions:focus-within { opacity: 1; }
 /* The time and the copy button show together, on hover, as a reply's actions do. */
-.chat-user-footer { display: flex; align-items: center; justify-content: flex-end; gap: 4px; height: 22px; margin-top: 4px; opacity: 0; transition: opacity 0.12s; }
+.chat-user-footer { display: flex; align-items: center; justify-content: flex-end; gap: 4px; height: 22px; margin-top: 4px; opacity: 0; transition: opacity var(--motion-quick) var(--ease-standard); }
 .chat-entry:hover > .chat-user-footer,
 .chat-user-footer:focus-within { opacity: 1; }
 .chat-user-delivery { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; margin-top: 4px; font-size: var(--chat-font-small); color: var(--text-3); }
@@ -1592,7 +1592,7 @@
 .chat-tool-row:focus-visible .chat-tool-summary { color: var(--text); }
 .chat-tool-description { flex: 1; min-width: 0; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-tool-chevron { flex-shrink: 0; display: grid; place-items: center; width: 14px; height: 14px; color: var(--text-muted); }
-.chat-tool-chevron svg { width: 12px; height: 12px; transition: transform 0.12s; }
+.chat-tool-chevron svg { width: 12px; height: 12px; transition: transform var(--motion-quick) var(--ease-standard); }
 .chat-tool-row .chat-tool-chevron { opacity: 0; }
 .chat-tool-row:hover .chat-tool-chevron,
 .chat-tool-row:focus-visible .chat-tool-chevron,
@@ -1613,7 +1613,7 @@
   margin: 2px 0 2px 5.5px;
   padding-left: 8px;
   border-left: 1px solid var(--border-2);
-  transition: --chat-rail 0.5s ease-out;
+  transition: --chat-rail 0.5s var(--ease-out);
 }
 /* While the run goes, its line is a rail that fills top down as the calls finish; it rests once
    the run is over. */

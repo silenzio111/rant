@@ -16,7 +16,7 @@
 .grouped-checklist-fold { display: flex; flex: 1; align-items: center; gap: 4px; min-width: 0; padding: 2px 4px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .grouped-checklist-fold:hover:not(:disabled) { background: var(--fill); }
 .grouped-checklist-fold:disabled { cursor: default; }
-.grouped-checklist-chevron { display: grid; place-items: center; flex-shrink: 0; width: 14px; height: 14px; color: var(--text-muted); transition: transform 0.15s ease; }
+.grouped-checklist-chevron { display: grid; place-items: center; flex-shrink: 0; width: 14px; height: 14px; color: var(--text-muted); transition: transform var(--motion-quick) var(--ease-standard); }
 .grouped-checklist-chevron svg { width: 12px; height: 12px; }
 .grouped-checklist-fold[aria-expanded="true"] .grouped-checklist-chevron { transform: rotate(90deg); }
 .grouped-checklist-name { min-width: 0; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }

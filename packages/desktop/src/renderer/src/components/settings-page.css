@@ -97,7 +97,7 @@
 .theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .theme-option { position: relative; min-width: 0; cursor: pointer; }
 .theme-option > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.theme-option-image { display: flex; padding: 8px; height: 88px; border: 1px solid var(--border-2); border-radius: var(--radius); background: var(--bg); transition: border-color 120ms; }
+.theme-option-image { display: flex; padding: 8px; height: 88px; border: 1px solid var(--border-2); border-radius: var(--radius); background: var(--bg); transition: border-color var(--motion-quick) var(--ease-standard); }
 .theme-option:hover .theme-option-image { border-color: var(--text-muted); }
 .theme-option:has(:checked) .theme-option-image { border-color: var(--accent); outline: 1px solid var(--accent); }
 .theme-option:has(:focus-visible) .theme-option-image { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -173,7 +173,7 @@
   opacity: var(--backdrop-opacity, 0.65);
   filter: blur(var(--backdrop-blur, 0px));
   transform: scale(var(--backdrop-scale, 1));
-  transition: opacity 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+  transition: opacity var(--motion-enter) var(--ease-standard), filter var(--motion-enter) var(--ease-standard), transform var(--motion-enter) var(--ease-standard);
 }
 .appearance-preview-window[data-backdrop][data-backdrop-scope='frame'] .appearance-preview-toolbar {
   background: color-mix(in srgb, var(--palette-bg) var(--backdrop-scrim-alpha, 46%), transparent);
@@ -197,7 +197,7 @@
   z-index: -1;
   pointer-events: none;
   background: color-mix(in srgb, var(--palette-bg) var(--backdrop-scrim-alpha, 46%), transparent);
-  transition: background-color 0.2s ease;
+  transition: background-color var(--motion-enter) var(--ease-standard);
 }
 .appearance-preview-window[data-backdrop][data-backdrop-scope='full'] :is(.appearance-preview-toolbar, .appearance-preview-chat, .appearance-preview-terminal) { background: var(--surface); backdrop-filter: blur(var(--backdrop-glass-blur, 12px)); }
 .appearance-preview-window[data-backdrop][data-backdrop-scope='full'] .appearance-preview-terminal { background: var(--bg); }

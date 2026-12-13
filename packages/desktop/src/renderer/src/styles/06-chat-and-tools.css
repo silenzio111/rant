@@ -61,7 +61,7 @@
   stroke-width: 1;
   stroke-dasharray: 4 3;
   vector-effect: non-scaling-stroke;
-  transition: stroke 0.3s, stroke-width 0.15s, opacity 0.15s;
+  transition: stroke var(--motion-slow) var(--ease-standard), stroke-width var(--motion-quick) var(--ease-standard), opacity var(--motion-quick) var(--ease-standard);
 }
 .chat-subagents-wires path[data-status='done'] { stroke: var(--status-done); opacity: 0.7; }
 .chat-subagents-wires path[data-status='failed'] { stroke: var(--danger); opacity: 0.6; }
@@ -93,7 +93,7 @@
   font-size: 14px;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.12s, border-color 0.12s;
+  transition: background-color var(--motion-quick) var(--ease-standard), border-color var(--motion-quick) var(--ease-standard);
 }
 .chat-subagent-card:hover,
 .chat-subagent-card:focus-visible { background: var(--fill); }
@@ -104,7 +104,7 @@
 .chat-subagent-card:is(:hover, [aria-expanded='true']) .chat-subagent-title { color: var(--text); }
 /* A fan that arrives while the user watches unfolds: the wires draw out from the main agent, then
    the cards rise in one after another. */
-.chat-subagents[data-fresh] .chat-subagents-root { animation: chat-entry-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.chat-subagents[data-fresh] .chat-subagents-root { animation: chat-entry-in var(--motion-enter) var(--ease-standard) both; }
 .chat-subagents[data-fresh] .chat-subagents-wires { animation: chat-wire-in 0.35s ease-out 0.1s both; }
 .chat-subagents[data-fresh] .chat-subagent-lane {
   animation: chat-lane-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -143,7 +143,7 @@
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  animation: chat-entry-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: chat-entry-in var(--motion-enter) var(--ease-standard) both;
 }
 .chat-subagent-label { margin: 0 0 4px; padding-left: 4px; color: var(--text-3); font-size: 12px; font-weight: 500; }
 .chat-subagent-text { padding: 8px 12px; border-radius: var(--radius-lg); background: var(--fill); color: var(--text-muted); font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; }
@@ -235,7 +235,7 @@
 .chat-changes-more:hover { background: var(--fill); color: var(--text); }
 .chat-changes-more:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .chat-changes-more span { display: grid; place-items: center; width: 14px; height: 14px; }
-.chat-changes-more svg { width: 14px; height: 14px; transition: transform 0.12s; }
+.chat-changes-more svg { width: 14px; height: 14px; transition: transform var(--motion-quick) var(--ease-standard); }
 .chat-changes-more[aria-expanded='true'] svg { transform: rotate(180deg); }
 .chat-turn-actions { align-items: center; opacity: 1; }
 .chat-turn-summary-static {
@@ -351,7 +351,7 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.12s;
+  transition: background var(--motion-quick) var(--ease-standard);
 }
 .chat-ask-option:hover:not(:disabled) { background: var(--fill); }
 /* Picked: a filled row and a check at its end. The number keeps its colour, and the accent stays
@@ -566,7 +566,7 @@
 .background-item > .chat-background-stop { margin-top: 7px; margin-right: 4px; }
 /* Stops one piece of background work: the size of the 后台 badge beside it, with no box of its own
    until hovered, and the composer's stop square before the word. */
-.chat-background-stop { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--text-3); font: inherit; font-size: 11px; line-height: 16px; white-space: nowrap; cursor: pointer; transition: background-color 0.12s, color 0.12s; }
+.chat-background-stop { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--text-3); font: inherit; font-size: 11px; line-height: 16px; white-space: nowrap; cursor: pointer; transition: background-color var(--motion-quick) var(--ease-standard), color var(--motion-quick) var(--ease-standard); }
 .chat-background-stop::before { content: ''; width: 7px; height: 7px; border-radius: 1.5px; background: currentColor; }
 .chat-background-stop:hover:not(:disabled),
 .chat-background-stop:focus-visible { background: var(--fill-2); color: var(--text); }
@@ -740,7 +740,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  transition: color var(--motion-enter) var(--ease-standard), border-color var(--motion-enter) var(--ease-standard), background var(--motion-enter) var(--ease-standard);
 }
 .chat-intervention-tab:hover { color: var(--text); }
 .chat-intervention-tab[aria-selected='true'] { border-bottom-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
@@ -881,7 +881,7 @@
 .button.chat-handoff-send[aria-disabled='true'] { background: var(--fill); border-color: var(--border-2); color: var(--text-muted); cursor: help; }
 
 .chat-input-button {
-  animation: chat-button-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: chat-button-in var(--motion-enter) var(--ease-standard);
   display: grid;
   flex-shrink: 0;
   place-items: center;
@@ -963,7 +963,7 @@
 .chat-input-button:disabled { background: transparent; color: var(--text-muted); cursor: default; }
 /* Stopping is there to reach, not to look at: a quiet fill beside the accent send, and the filled
    square every chat app uses. The fills are translucent, so hover stacks one more. */
-.chat-input-button[data-stop] { background: var(--fill-2); color: var(--text); transition: background 0.12s; }
+.chat-input-button[data-stop] { background: var(--fill-2); color: var(--text); transition: background var(--motion-quick) var(--ease-standard); }
 .chat-input-button[data-stop]:hover { background: linear-gradient(var(--fill), var(--fill)), var(--fill-2); }
 .chat-input-button[data-stop] svg { fill: currentColor; }
 @keyframes chat-button-in {
@@ -1249,7 +1249,7 @@
   background: rgb(0 0 0 / 40%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.12s;
+  transition: opacity var(--motion-quick) var(--ease-standard);
 }
 
 .chat-image:hover .chat-image-actions,
@@ -1291,7 +1291,7 @@
   color: var(--text-muted);
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.12s;
+  transition: opacity var(--motion-quick) var(--ease-standard);
 }
 
 .chat-image:hover .chat-image-remove,
@@ -1426,7 +1426,7 @@
 .chat-todos-ring { flex-shrink: 0; width: 14px; height: 14px; transform: rotate(-90deg); }
 .chat-todos-ring circle { fill: none; stroke-width: 2; }
 .chat-todos-ring-track { stroke: var(--fill-2); }
-.chat-todos-ring-fill { stroke: var(--info); stroke-linecap: round; transition: stroke-dashoffset 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), stroke 0.3s; }
+.chat-todos-ring-fill { stroke: var(--info); stroke-linecap: round; transition: stroke-dashoffset 0.6s var(--ease-standard), stroke var(--motion-slow) var(--ease-standard); }
 .chat-todos-ring[data-done] .chat-todos-ring-fill { stroke: var(--status-done); }
 /* A beat for each step finished in view, in two names so one beat can follow another; a larger one
    when the last lands. */

@@ -12,11 +12,11 @@
 .pet-art[data-walking] .pet-art-body { clip-path: polygon(0 var(--pet-neck), var(--pet-arm-edge) var(--pet-neck), var(--pet-arm-edge) 55%, 100% 55%, 100% 100%, 0 100%); }
 .pet-art[data-walking] .pet-art-frame { transform-origin: 0 0; background-size: 400% 300%; animation: pet-stride var(--pet-stride-duration) steps(1, end) infinite; }
 /* Share the standing head so starting or stopping cannot change its size. */
-.pet-head { position: absolute; inset: 0; display: block; transform-origin: var(--pet-neck-x) var(--pet-neck); transition: transform .24s ease-out; }
+.pet-head { position: absolute; inset: 0; display: block; transform-origin: var(--pet-neck-x) var(--pet-neck); transition: transform .24s var(--ease-out); }
 .pet-head-frame { position: absolute; inset: 0; background-size: 400% 400%; background-repeat: no-repeat; clip-path: inset(0 0 calc(100% - var(--pet-neck))); }
 .pet-eyes { --pet-eye-open: 1; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .pet-eyelid { transform: scaleY(max(.03, var(--pet-eye-open))); opacity: clamp(0, calc(var(--pet-eye-open) * 6), 1); }
-.pet-pupil { transition: transform .09s ease-out; }
+.pet-pupil { transition: transform .09s var(--ease-out); }
 .pet-eye-closed { opacity: clamp(0, calc((.3 - var(--pet-eye-open)) * 4), 1); }
 @keyframes pet-stride {
   0%, 100% { background-position: 0% 0%; transform: var(--pet-step-0); }

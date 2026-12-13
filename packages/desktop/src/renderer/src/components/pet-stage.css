@@ -1,5 +1,5 @@
 /* The pet's stage: over everything it is given, taking no pointer but for the pet and its bubble. */
-.pet-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 50; transition: opacity .25s ease; }
+.pet-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 50; transition: opacity .25s var(--ease-standard); }
 .app > .pet-stage { position: fixed; }
 .pet-stage[data-hidden] { visibility: hidden; opacity: 0; }
 .pet-stage[data-hidden] .pet-walker, .pet-stage[data-hidden] .pet-bubble { pointer-events: none; }
