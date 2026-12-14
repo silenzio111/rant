@@ -888,6 +888,7 @@ body.stacked-panel-resizing * {
 .conversation-snippet mark { border-radius: 2px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
 .conversation-exit-failed { color: var(--danger); }
 .conversation-header, .task-terminal-header { flex-wrap: wrap; }
+.conversation-heading { display: contents; }
 /* Text of several sizes lines up by its baseline rather than by the middle of each box, which left
    the smaller text higher than the title; the group as a whole stays centred on the icon and the
    toolbar. */

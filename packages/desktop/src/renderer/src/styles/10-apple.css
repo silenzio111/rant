@@ -474,25 +474,60 @@
   font-size: 11px;
 }
 
-/* The conversation keeps its toolbar and composer in flow. Only the scrollport extends behind them. */
-:root[data-design='apple'] .conversation-view > .conversation-header {
+/* Only the transcript scrolls; the header retains its inset from the window edge. */
+:root[data-design='apple'] .conversation-view {
+  min-height: 0;
+  overflow: clip;
+}
+:root[data-design='apple'] .conversation-view > .conversation-header,
+:root[data-design='apple'][data-backdrop][data-backdrop-scope='full']:not([data-window='request-popup']) .conversation-view > .conversation-header {
   position: relative;
   z-index: 2;
-  flex-shrink: 0;
+  flex: none;
+  flex-wrap: nowrap;
   min-height: 44px;
-  margin-inline: 0;
-  padding: 5px 12px;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-:root[data-design='apple'] .conversation-header > .toolbar {
+:root[data-design='apple'][data-titlebar='inset'] .conversation-view {
+  padding-top: 6px;
+}
+:root[data-design='apple'] .conversation-header .conversation-heading {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 36px;
+  gap: 8px;
+  padding-inline: 12px;
+}
+:root[data-design='apple'] .conversation-heading .header-meta {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: hidden;
+}
+:root[data-design='apple'] .conversation-heading .header-meta > * {
   flex-shrink: 0;
-  gap: 2px;
-  padding: 2px 4px;
-  border-radius: var(--radius-lg);
-  background: var(--fill);
 }
-:root[data-design='apple'] .conversation-header > .toolbar .tool-button[aria-pressed='true'] {
-  background: var(--accent-bg);
-  color: var(--accent);
+:root[data-design='apple'] .conversation-heading .header-meta > :is(.conversation-title, .title-editor) {
+  flex-shrink: 1;
+  min-width: min(100%, 10ch);
+}
+:root[data-design='apple'] .conversation-view > .conversation-header > .toolbar {
+  flex: none;
+  gap: 6px;
+}
+:root[data-design='apple'] .conversation-view > .conversation-header > .toolbar .toolbar-separator {
+  display: none;
+}
+:root[data-design='apple'] .conversation-view > .conversation-header > .toolbar > .tool-button {
+  flex: none;
+  width: 36px;
+  height: 36px;
 }
 :root[data-design='apple'] .chat-view[data-floating] {
   display: grid;
@@ -510,9 +545,15 @@
   animation: none;
 }
 :root[data-design='apple'] .chat-view[data-floating]:not(:has(> .chat-find)) > .chat-list {
-  margin-top: calc(-1 * var(--chat-header-inset, 0px));
-  padding-top: calc(var(--chat-header-inset, 0px) + 8px);
-  scroll-padding-top: var(--chat-header-inset, 0px);
+  --chat-header-edge: var(--chat-header-inset, 0px);
+  margin-top: calc(-1 * var(--chat-header-edge));
+  padding-top: calc(var(--chat-header-edge) + 8px);
+  scroll-padding-top: var(--chat-header-edge);
+  /* Soften the line where text passes from the blurred header into the chat. */
+  mask-image: linear-gradient(to bottom,
+    color-mix(in srgb, var(--text) 40%, transparent),
+    color-mix(in srgb, var(--text) 15%, transparent) max(0px, calc(var(--chat-header-edge) - 4px)),
+    var(--text) calc(var(--chat-header-edge) + 8px));
 }
 :root[data-design='apple'] .chat-view[data-floating] > .chat-list > .chat-latest {
   bottom: calc(var(--chat-footer-inset, 0px) + 8px);
@@ -676,7 +717,7 @@
   border-color: var(--warning);
   background: color-mix(in srgb, var(--warning) 6%, var(--surface-elevated));
 }
-:root[data-design='apple'] :is(.conversation-view > .conversation-header, .chat-view[data-floating] .chat-input-card) {
+:root[data-design='apple'] :is(.conversation-heading, .conversation-view > .conversation-header > .toolbar > .tool-button, .chat-view[data-floating] .chat-input-card) {
   border: 0.5px solid var(--border-2);
   border-radius: calc(var(--radius-lg) + 4px);
   background: var(--surface-elevated);
@@ -685,18 +726,25 @@
   box-shadow: inset 0 1px 0 var(--apple-glass-rim), var(--apple-glass-shadow);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  :root[data-design='apple'] :is(.conversation-view > .conversation-header, .chat-view[data-floating] .chat-input-card) {
+  :root[data-design='apple'] :is(.conversation-heading, .conversation-view > .conversation-header > .toolbar > .tool-button, .chat-view[data-floating] .chat-input-card) {
     background: linear-gradient(var(--apple-glass-wash), transparent 55%), color-mix(in srgb, var(--surface-elevated) 78%, transparent);
     -webkit-backdrop-filter: blur(16px) saturate(1.25);
     backdrop-filter: blur(16px) saturate(1.25);
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root[data-design='apple'] :is(.conversation-view > .conversation-header, .chat-view[data-floating] .chat-input-card) {
+  :root[data-design='apple'] :is(.conversation-heading, .conversation-view > .conversation-header > .toolbar > .tool-button, .chat-view[data-floating] .chat-input-card) {
     background: var(--surface-elevated);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+:root[data-design='apple'] .conversation-header :is(.conversation-heading, .toolbar > .tool-button) {
+  border-radius: 999px;
+}
+:root[data-design='apple'] .conversation-view > .conversation-header > .toolbar .tool-button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 :root[data-design='apple'] .chat-view[data-floating] .chat-input-card:focus-within {
   border-color: var(--accent);
