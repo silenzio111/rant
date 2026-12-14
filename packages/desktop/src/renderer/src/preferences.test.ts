@@ -49,6 +49,19 @@ describe('the interface design', () => {
       expect(reloaded.getState().design).toBe(design)
     }
   })
+
+  it('defaults old Apple glass settings and persists both transparency endpoints', async () => {
+    storage.set('antumi.preferences', JSON.stringify({ design: 'apple' }))
+    const { usePreferences, setPreference, parsePreferences } = await import('./preferences')
+    expect(usePreferences.getState().appleGlassTransparency).toBe(22)
+    expect(parsePreferences({ appleGlassTransparency: 101 }).appleGlassTransparency).toBe(22)
+    for (const value of [0, 100]) {
+      setPreference('appleGlassTransparency', value)
+      vi.resetModules()
+      const { usePreferences: reloaded } = await import('./preferences')
+      expect(reloaded.getState().appleGlassTransparency).toBe(value)
+    }
+  })
 })
 
 describe('project color preferences', () => {

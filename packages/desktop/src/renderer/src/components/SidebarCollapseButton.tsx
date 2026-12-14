@@ -21,7 +21,7 @@ export function SidebarCollapseButton({ icon, label, count, collapsed, controls,
       onClick={onToggle}
     >
       <span className="sidebar-section-icon">{icon}</span>
-      <span>{label}</span>
+      <span className="sidebar-section-label">{label}</span>
       <span className="count">{count}</span>
       <span className="sidebar-collapse-icon"><ChevronDownIcon /></span>
     </button>

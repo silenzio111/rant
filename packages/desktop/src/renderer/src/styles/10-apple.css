@@ -20,7 +20,8 @@
   --palette-border-2: light-dark(rgb(0 0 0 / 18%), rgb(255 255 255 / 18%));
   --bg: var(--palette-bg);
   --surface: var(--palette-surface);
-  --surface-elevated: light-dark(#ffffff, #2c2c2e);
+  --apple-elevated: light-dark(#ffffff, #2c2c2e);
+  --surface-elevated: var(--apple-elevated);
   --surface-sticky: var(--surface);
   --surface-float: light-dark(#ffffff, #2c2c2e);
   --border: var(--palette-border);
@@ -407,10 +408,27 @@
 :root[data-design='apple'] :is(.sidebar-conversations > .inbox-entry, .sidebar-conversations .sidebar-tasks .inbox-entry)[aria-current='true'] > svg {
   color: inherit;
 }
-/* The collapsed icon rail reuses the same control corner; its selection stays the quieter
-   accent wash, so the open conversation is the one filled selection in the window. */
-:root[data-design='apple'] .sidebar-navigation .inbox-entry {
-  border-radius: var(--radius-sm);
+:root[data-design='apple'] .sidebar-conversations :is(.sidebar-navigation-label, .sidebar-section-label) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-design='apple'] .sidebar-conversations .sidebar-tasks-entry {
+  gap: 6px;
+  padding-inline: 8px;
+}
+:root[data-design='apple'] .sidebar-conversations .sidebar-tasks-entry > .inbox-entry {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+}
+:root[data-design='apple'] .sidebar-conversations .sidebar-tasks-add {
+  position: relative;
+  inset: auto;
+  align-self: center;
+  transform: none;
 }
 :root[data-design='apple'] .task-row {
   border-radius: var(--radius-sm);
@@ -445,9 +463,58 @@
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-:root[data-design='apple'] .task-list-header {
-  border-bottom: 0.5px solid var(--border);
+/* The section keeps its controls in flow while the list extends behind them. */
+:root[data-design='apple'] .conversation-list-controls {
+  position: relative;
+  z-index: 2;
+}
+:root[data-design='apple'] .conversation-list-controls .task-list-header {
+  gap: 6px;
+  padding: 6px 8px;
   background: transparent;
+}
+:root[data-design='apple'] .conversation-list-controls .sidebar-section-toggle {
+  min-height: 30px;
+  gap: 4px;
+  padding-inline: 8px;
+}
+:root[data-design='apple'] .conversation-list-controls .sidebar-collapse-icon {
+  width: 14px;
+  flex-shrink: 0;
+}
+:root[data-design='apple'] .conversation-list-controls .task-list-header > .icon-button,
+:root[data-design='apple'] .sidebar-conversations .sidebar-tasks-add {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+}
+:root[data-design='apple'] .sidebar .conversation-list-controls .sidebar-search {
+  margin: 0 8px 6px;
+  padding: 0;
+}
+:root[data-design='apple'] .conversation-list-controls .sidebar-search .input {
+  min-height: 30px;
+  padding: 4px 30px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-design='apple'] .conversation-list-controls .sidebar-search > svg,
+:root[data-design='apple'] .conversation-list-controls .sidebar-search-clear {
+  top: 50%;
+}
+:root[data-design='apple'] .conversation-list-controls .sidebar-search > svg { left: 10px; }
+:root[data-design='apple'] .conversation-list-controls .sidebar-search-clear { right: 6px; }
+:root[data-design='apple'] .conversation-list > .sidebar-section-content {
+  --sidebar-header-edge: var(--sidebar-header-inset, 0px);
+  margin-top: calc(-1 * var(--sidebar-header-edge));
+  padding-top: calc(var(--sidebar-header-edge) + 6px);
+  scroll-padding-top: var(--sidebar-header-edge);
+  mask-image: linear-gradient(to bottom,
+    color-mix(in srgb, var(--text) 35%, transparent),
+    color-mix(in srgb, var(--text) 15%, transparent) max(0px, calc(var(--sidebar-header-edge) - 4px)),
+    var(--text) calc(var(--sidebar-header-edge) + 6px));
 }
 :root[data-design='apple'] .conversation-group-title {
   font-weight: 600;
@@ -478,6 +545,7 @@
 :root[data-design='apple'] .conversation-view {
   min-height: 0;
   overflow: clip;
+  padding-top: 10px;
 }
 :root[data-design='apple'] .conversation-view > .conversation-header,
 :root[data-design='apple'][data-backdrop][data-backdrop-scope='full']:not([data-window='request-popup']) .conversation-view > .conversation-header {
@@ -492,9 +560,6 @@
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-}
-:root[data-design='apple'][data-titlebar='inset'] .conversation-view {
-  padding-top: 6px;
 }
 :root[data-design='apple'] .conversation-header .conversation-heading {
   display: flex;
@@ -717,30 +782,55 @@
   border-color: var(--warning);
   background: color-mix(in srgb, var(--warning) 6%, var(--surface-elevated));
 }
-:root[data-design='apple'] :is(.conversation-heading, .conversation-view > .conversation-header > .toolbar > .tool-button, .chat-view[data-floating] .chat-input-card) {
+:root[data-design='apple'] :is(.conversation-heading, .conversation-view > .conversation-header > .toolbar > .tool-button, .chat-view[data-floating] .chat-input-card),
+:root[data-design='apple'] .sidebar-navigation :is(.inbox-entry, .sidebar-pinned-agent-open),
+:root[data-design='apple'] .conversation-list-controls :is(.sidebar-section-toggle, .task-list-header > .icon-button, .sidebar-search, .conversation-list-filter),
+.appearance-preview-window[data-design='apple'][data-section='colors'] .appearance-preview-composer {
   border: 0.5px solid var(--border-2);
   border-radius: calc(var(--radius-lg) + 4px);
-  background: var(--surface-elevated);
+  background: var(--apple-elevated);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: inset 0 1px 0 var(--apple-glass-rim), var(--apple-glass-shadow);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  :root[data-design='apple'] :is(.conversation-heading, .conversation-view > .conversation-header > .toolbar > .tool-button, .chat-view[data-floating] .chat-input-card) {
-    background: linear-gradient(var(--apple-glass-wash), transparent 55%), color-mix(in srgb, var(--surface-elevated) 78%, transparent);
+  :root[data-design='apple'] :is(.conversation-heading, .conversation-view > .conversation-header > .toolbar > .tool-button, .chat-view[data-floating] .chat-input-card),
+  :root[data-design='apple'] .sidebar-navigation :is(.inbox-entry, .sidebar-pinned-agent-open),
+  :root[data-design='apple'] .conversation-list-controls :is(.sidebar-section-toggle, .task-list-header > .icon-button, .sidebar-search, .conversation-list-filter),
+  .appearance-preview-window[data-design='apple'][data-section='colors'] .appearance-preview-composer {
+    background: linear-gradient(var(--apple-glass-wash), transparent 55%),
+      color-mix(in srgb, var(--apple-elevated), transparent var(--apple-glass-transparency, 22%));
     -webkit-backdrop-filter: blur(16px) saturate(1.25);
     backdrop-filter: blur(16px) saturate(1.25);
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root[data-design='apple'] :is(.conversation-heading, .conversation-view > .conversation-header > .toolbar > .tool-button, .chat-view[data-floating] .chat-input-card) {
-    background: var(--surface-elevated);
+  :root[data-design='apple'] :is(.conversation-heading, .conversation-view > .conversation-header > .toolbar > .tool-button, .chat-view[data-floating] .chat-input-card),
+  :root[data-design='apple'] .sidebar-navigation :is(.inbox-entry, .sidebar-pinned-agent-open),
+  :root[data-design='apple'] .conversation-list-controls :is(.sidebar-section-toggle, .task-list-header > .icon-button, .sidebar-search, .conversation-list-filter),
+  .appearance-preview-window[data-design='apple'][data-section='colors'] .appearance-preview-composer {
+    background: var(--apple-elevated);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 }
-:root[data-design='apple'] .conversation-header :is(.conversation-heading, .toolbar > .tool-button) {
+:root[data-design='apple'] .conversation-header :is(.conversation-heading, .toolbar > .tool-button),
+:root[data-design='apple'] .sidebar-navigation :is(.inbox-entry, .sidebar-pinned-agent-open),
+:root[data-design='apple'] .conversation-list-controls :is(.sidebar-section-toggle, .task-list-header > .icon-button, .sidebar-search, .conversation-list-filter) {
   border-radius: 999px;
+}
+:root[data-design='apple'] .sidebar-navigation :is(.inbox-entry, .sidebar-pinned-agent-open):hover,
+:root[data-design='apple'] .conversation-list-controls :is(.sidebar-section-toggle, .task-list-header > .icon-button):hover {
+  border-color: var(--text-3);
+}
+:root[data-design='apple'] .sidebar-navigation :is(.inbox-entry, .sidebar-pinned-agent-open)[aria-current='true'],
+:root[data-design='apple'] .conversation-list-controls .icon-button:is([aria-pressed='true'], [aria-expanded='true']) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+:root[data-design='apple'] .sidebar .conversation-list-controls .sidebar-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus), var(--apple-glass-shadow);
 }
 :root[data-design='apple'] .conversation-view > .conversation-header > .toolbar .tool-button[aria-pressed='true'] {
   border-color: var(--accent);
@@ -858,11 +948,15 @@
   border-radius: 18px;
   background: var(--fill);
 }
-.appearance-preview-window[data-design='apple'] .appearance-preview-composer {
+.appearance-preview-window[data-design='apple']:where(:not([data-section='colors'])) .appearance-preview-composer {
   border: 0.5px solid var(--border-2);
   border-radius: 12px;
   background: var(--surface-elevated);
   box-shadow: var(--shadow);
+}
+.appearance-preview-window[data-design='apple'][data-section='colors'] .appearance-preview-composer {
+  position: relative;
+  margin-top: -18px;
 }
 .appearance-preview-window[data-design='apple'] .appearance-preview-composer svg {
   width: 28px;

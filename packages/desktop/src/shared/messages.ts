@@ -7891,6 +7891,14 @@ export const MESSAGES = {
     "zh": "Apple Design 使用系统字体、macOS 语义色、原生控件尺度和半透明侧栏，并跟随浅色或深色外观。",
     "en": "Apple Design uses the system font, macOS semantic colors, native control sizes and a translucent sidebar, following the light or dark appearance."
   },
+  "SettingsPage.appleGlassTransparency": {
+    "zh": "玻璃透明度",
+    "en": "Glass transparency"
+  },
+  "SettingsPage.appleGlassTransparencyDescription": {
+    "zh": "调整侧栏和聊天悬浮控件的玻璃底色。数值越高，越容易看见后方内容。",
+    "en": "Adjust the glass tint on floating sidebar and chat controls. Higher values reveal more of the content behind them."
+  },
   "SettingsPage.colorsForTheEntireInterfaceWithLightAnd": {
     "zh": "整套界面颜色，随主题切换浅色或深色；色卡左浅右深。",
     "en": "Colors for the entire interface, with light and dark variants. Swatches show light on the left, dark on the right."

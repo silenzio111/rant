@@ -2,7 +2,7 @@ import { SourceUpdatesPanel, SourceCommentBadge } from './SourceUpdatesPanel'
 import { PullRequestChip } from './PullRequestChip'
 import { livePullRequests, usePullRequests } from '../pull-requests'
 import { getLocale, localized, t, tr } from '../i18n'
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { sourceLabel, type Conversation, type Discussion, type Task } from '@antumi/protocol'
 import { openBeside, selectConversation, selectDiscussion, selectTask, useCore, useDiscussionsSupported, useSplitPanes, useTaskRowsSupported } from '../core-store'
 import { arrangeItems, conversationItem, discussionItem, GROUP_LIMIT, itemArchived, itemConversation, itemMatches, itemShown, shownRows, sortItems, taskItem, type ItemGroup, type ListItem } from '../conversation-list-items'
@@ -283,6 +283,26 @@ function useStableArray<T>(value: T[]): T[] {
 export function ConversationList() {
   const now = useMinute()
   const [collapsed, setCollapsed] = useState(false)
+  const floating = usePreferences((p) => p.design === 'apple')
+  const controls = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const header = controls.current
+    const list = content.current
+    if (!floating || collapsed || !header || !list) return
+    const measure = () => {
+      const height = header.offsetHeight
+      // A collapsed icon rail can hide the panel without unmounting it.
+      if (height > 0) list.style.setProperty('--sidebar-header-inset', `${height}px`)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(header)
+    return () => {
+      observer.disconnect()
+      list.style.removeProperty('--sidebar-header-inset')
+    }
+  }, [floating, collapsed])
   const conversations = useCore((s) => s.conversations)
   const discussions = useCore((s) => s.discussions)
   const tasks = useCore((s) => s.tasks)
@@ -494,43 +514,45 @@ export function ConversationList() {
 
   return (
     <nav className="conversation-list" data-collapsed={collapsed} data-density={density} aria-label={t('ConversationList.conversations')}>
-      <header className="task-list-header">
-        <SidebarCollapseButton icon={<ChatIcon />} label={t('sidebar.conversations')} count={visible.length} collapsed={collapsed} controls="sidebar-conversations" onToggle={() => setCollapsed((value) => !value)} />
-        <SidebarSearchToggle
-          label={t('ConversationList.searchConversations')}
-          query={query}
-          onToggle={() => {
-            setQuery((current) => (current === null ? '' : null))
-            setCollapsed(false)
-          }}
-        />
-        <button
-          ref={viewButton}
-          type="button"
-          className="icon-button sidebar-tool"
-          aria-label={t('ConversationList.groupAndSort')}
-          aria-haspopup="menu"
-          aria-expanded={viewAt !== null}
-          data-tooltip={t('ConversationList.groupAndSort')}
-          onClick={(event) => {
-            const box = event.currentTarget.getBoundingClientRect()
-            setViewAt((current) => (current ? null : { x: box.right, y: box.bottom + 4 }))
-          }}
-        >
-          <SlidersIcon />
-        </button>
-        <button type="button" className="icon-button task-list-add sidebar-add" aria-label={t('ConversationList.newConversation')} onClick={() => newConversation()}><PlusIcon /></button>
-      </header>
-      {query !== null && !collapsed && (
-        <SidebarSearchField label={t('ConversationList.searchConversations')} placeholder={t('ConversationList.titleProjectNameOrChatContent')} query={query} onChange={setQuery} />
-      )}
-      {kinds !== 'all' && !collapsed && (
-        <p className="conversation-list-filter">
-          <span>{KINDS_LABEL[kinds]}</span>
-          <button type="button" className="icon-button" aria-label={t('ConversationList.showAllKinds')} data-tooltip={t('ConversationList.showAllKinds')} onClick={() => setPreference('conversationKinds', 'all')}><CloseIcon /></button>
-        </p>
-      )}
-      <div id="sidebar-conversations" className="sidebar-section-content" hidden={collapsed}>
+      <div ref={controls} className="conversation-list-controls">
+        <header className="task-list-header">
+          <SidebarCollapseButton icon={<ChatIcon />} label={t('sidebar.conversations')} count={visible.length} collapsed={collapsed} controls="sidebar-conversations" onToggle={() => setCollapsed((value) => !value)} />
+          <SidebarSearchToggle
+            label={t('ConversationList.searchConversations')}
+            query={query}
+            onToggle={() => {
+              setQuery((current) => (current === null ? '' : null))
+              setCollapsed(false)
+            }}
+          />
+          <button
+            ref={viewButton}
+            type="button"
+            className="icon-button sidebar-tool"
+            aria-label={t('ConversationList.groupAndSort')}
+            aria-haspopup="menu"
+            aria-expanded={viewAt !== null}
+            data-tooltip={t('ConversationList.groupAndSort')}
+            onClick={(event) => {
+              const box = event.currentTarget.getBoundingClientRect()
+              setViewAt((current) => (current ? null : { x: box.right, y: box.bottom + 4 }))
+            }}
+          >
+            <SlidersIcon />
+          </button>
+          <button type="button" className="icon-button task-list-add sidebar-add" aria-label={t('ConversationList.newConversation')} onClick={() => newConversation()}><PlusIcon /></button>
+        </header>
+        {query !== null && !collapsed && (
+          <SidebarSearchField label={t('ConversationList.searchConversations')} placeholder={t('ConversationList.titleProjectNameOrChatContent')} query={query} onChange={setQuery} />
+        )}
+        {kinds !== 'all' && !collapsed && (
+          <p className="conversation-list-filter">
+            <span>{KINDS_LABEL[kinds]}</span>
+            <button type="button" className="icon-button" aria-label={t('ConversationList.showAllKinds')} data-tooltip={t('ConversationList.showAllKinds')} onClick={() => setPreference('conversationKinds', 'all')}><CloseIcon /></button>
+          </p>
+        )}
+      </div>
+      <div ref={content} id="sidebar-conversations" className="sidebar-section-content" hidden={collapsed}>
       {free.length === 0 ? <p className="task-list-empty">{kinds === 'discussions' ? t('ConversationList.noGroupChatsYet') : kinds === 'tasks' ? t('ConversationList.noStartedTasksYet') : t('ConversationList.noConversationsYetClickAtTheTopRight')}</p> :
         visible.length === 0 && archived.length === 0 ? snippets && <p className="task-list-empty">{tr('ConversationList.noConversationsMatch', { needle: needle })}</p> :
         groups.map((group) => {

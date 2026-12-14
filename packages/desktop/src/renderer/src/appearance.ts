@@ -30,8 +30,14 @@ function apply(preferences: Preferences): void {
 }
 
 export function startAppearance(): void {
-  apply(usePreferences.getState())
+  const root = document.documentElement
+  const current = usePreferences.getState()
+  apply(current)
+  root.style.setProperty('--apple-glass-transparency', `${current.appleGlassTransparency}%`)
   usePreferences.subscribe((next, previous) => {
+    if (next.appleGlassTransparency !== previous.appleGlassTransparency) {
+      root.style.setProperty('--apple-glass-transparency', `${next.appleGlassTransparency}%`)
+    }
     if (appearanceKeys.some((key) => next[key] !== previous[key])) {
       apply(next)
       if (themeKeys.some((key) => next[key] !== previous[key])) {

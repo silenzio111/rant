@@ -376,6 +376,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Keep keyboard focus and scroll gestures from moving the window frame. */
+:root:has(#root > .app > .workspace) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.app:has(> .workspace) {
+  overflow: clip;
+}
+
 button,
 input,
 select,
@@ -751,6 +761,7 @@ body.stacked-panel-resizing * {
 
 .conversation-list { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .task-list[data-collapsed='true'], .conversation-list[data-collapsed='true'] { flex: 0 0 auto; }
+.conversation-list-controls { flex-shrink: 0; }
 .sidebar-section-content { flex: 1; min-height: 0; overflow-y: auto; }
 .sidebar-section-toggle {
   flex: 1;

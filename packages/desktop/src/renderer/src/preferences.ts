@@ -34,6 +34,7 @@ const Preferences = z.object({
   // The interface's visual language: Rant's own, a complete Material Design 2 theme, or the
   // Apple Design theme for macOS. A saved choice wins; this fallback is the built-in default.
   design: z.enum(['rant', 'md2', 'apple']).catch('rant'),
+  appleGlassTransparency: z.number().int().min(0).max(100).catch(22),
   // The set of colours the interface is drawn in; each has a light and a dark side.
   palette: z.enum(PALETTES).catch('terracotta'),
   projectColors: z.record(z.string(), z.enum(PROJECT_COLORS)).catch({}),

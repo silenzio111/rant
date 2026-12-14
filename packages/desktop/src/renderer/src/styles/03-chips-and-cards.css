@@ -1305,6 +1305,22 @@ div.inspector-empty > p { margin: 0 0 8px; }
   height: 15px;
 }
 
+/* These buttons ship with the status bar, even before either panel is opened. */
+.statusbar :is(.statusbar-files, .statusbar-git) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 6px;
+}
+.statusbar :is(.statusbar-files, .statusbar-git) svg { width: 15px; height: 15px; }
+.statusbar :is(.statusbar-schedules, .statusbar-worktrees) + :is(.statusbar-files, .statusbar-git),
+.statusbar .statusbar-files + .statusbar-git,
+.statusbar :is(.statusbar-files, .statusbar-git) + :is(.statusbar-browser, .statusbar-terminal) { margin-left: 0; }
+.statusbar :is(.statusbar-files, .statusbar-git)[aria-pressed='true'] { background: var(--fill); color: var(--text); }
+
 .statusbar .statusbar-awake { position: relative; width: 24px; height: 24px; padding: 0 4px; }
 .statusbar .statusbar-awake svg { width: 15px; height: 15px; }
 /* Something live behind the button (an open page, a running shell, a listening port, the files

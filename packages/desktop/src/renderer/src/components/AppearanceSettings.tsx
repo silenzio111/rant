@@ -139,7 +139,7 @@ function AppearancePreview({ section, comparing, onCompare, draft }: { section: 
     <aside className="appearance-preview" aria-label={t('SettingsPage.livePreview')}>
       <div className="appearance-preview-heading"><h3>{t('SettingsPage.livePreview')}</h3><span>{section === 'markdown' ? resolveMarkdownTheme(markdownSelection, markdownPacks).name : design === 'md2' ? 'Material Design 2' : design === 'apple' ? 'Apple Design' : backdrop.kind === 'none' ? PALETTE_LABEL[palette].name : `${PALETTE_LABEL[palette].name} · ${backdrop.kind === 'preset' ? BACKDROP_LABEL[backdrop.preset] : t('Backdrop.modeImage')}`}</span></div>
       {section !== 'language' && <button type="button" className="button appearance-compare" disabled={!comparing && !(section === 'markdown' && draft) && changedAppearancePreferences(current, DEFAULT_PREFERENCES, section).length === 0} aria-pressed={comparing} onClick={onCompare}>{comparing ? t('SettingsPage.showCurrent') : t('SettingsPage.compareDefaults')}</button>}
-      <div className="appearance-preview-window" data-palette={palette} data-design={design === 'rant' ? undefined : design} data-backdrop={backdrop.kind === 'none' ? undefined : backdrop.kind === 'preset' ? backdrop.preset : 'custom'} data-backdrop-scope={backdrop.kind === 'none' ? undefined : backdrop.scope} data-section={section} data-comparing={comparing || undefined} style={{ colorScheme: scheme, ...{ '--md-color-scheme': scheme }, ...backdropCssVariables(preview, canManageWallpaper()) }}>
+      <div className="appearance-preview-window" data-palette={palette} data-design={design === 'rant' ? undefined : design} data-backdrop={backdrop.kind === 'none' ? undefined : backdrop.kind === 'preset' ? backdrop.preset : 'custom'} data-backdrop-scope={backdrop.kind === 'none' ? undefined : backdrop.scope} data-section={section} data-comparing={comparing || undefined} style={{ colorScheme: scheme, ...{ '--md-color-scheme': scheme, '--apple-glass-transparency': `${preview.appleGlassTransparency}%` }, ...backdropCssVariables(preview, canManageWallpaper()) }}>
         <div className="appearance-preview-toolbar"><ChatIcon /><span>Rant</span><span className="appearance-preview-sample">{t('SettingsPage.sample')}</span></div>
         {section === 'markdown' ? <MarkdownThemePreview theme={markdownSelection} packs={markdownPacks} reading={preview} /> : <>
         <div className="appearance-preview-chat chat-view" {...previewTypeface}>
@@ -182,7 +182,7 @@ export function AppearanceSettings() {
   }
   const {
     backdropMode, backdropScope, backdropOpacity, backdropBlur, backdropSurfaceOpacity, backdropGlassBlur, backdropFit,
-    design, language, terminalFontSize, terminalLineHeight, colorPrompt, chatFontSize, chatLineHeight, chatParagraphSpacing, chatWidth, foldTurns
+    design, appleGlassTransparency, language, terminalFontSize, terminalLineHeight, colorPrompt, chatFontSize, chatLineHeight, chatParagraphSpacing, chatWidth, foldTurns
   } = current
   const colorPromptSupported = useCore((s) => s.rpc?.features.includes('terminal-color-prompt') ?? false)
   return (
@@ -219,6 +219,20 @@ export function AppearanceSettings() {
             />
           ) : (
             <p className="settings-note">{design === 'md2' ? t('SettingsPage.materialDesign2PaletteNote') : t('SettingsPage.appleDesignPaletteNote')}</p>
+          )}
+          {design === 'apple' && (
+            <SettingsRow
+              label={t('SettingsPage.appleGlassTransparency')}
+              description={t('SettingsPage.appleGlassTransparencyDescription')}
+              control={(labelId) => (
+                <Resettable label={t('SettingsPage.appleGlassTransparency')} changed={appleGlassTransparency !== DEFAULT_PREFERENCES.appleGlassTransparency} onReset={() => setPreference('appleGlassTransparency', DEFAULT_PREFERENCES.appleGlassTransparency)}>
+                  <span className="appearance-slider">
+                    <input type="range" min={0} max={100} step={1} value={appleGlassTransparency} aria-labelledby={labelId} aria-valuetext={`${appleGlassTransparency}%`} onChange={(event) => setPreference('appleGlassTransparency', Number(event.target.value))} />
+                    <output>{appleGlassTransparency}%</output>
+                  </span>
+                </Resettable>
+              )}
+            />
           )}
         </SettingsGroup>
         <SettingsGroup title={t('Backdrop.title')} icon={<ImageIcon />}>
