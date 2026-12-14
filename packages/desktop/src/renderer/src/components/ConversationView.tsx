@@ -3,7 +3,7 @@ import { useAgentCalls, useAgentCallsSupported } from '../agent-calls'
 import { t, tr } from '../i18n'
 import { RouteBadge } from './RouteBadge'
 import { useHelper, useHelperSupported } from '../helper-conversations'
-import { useCallback, useEffect, useState, type DragEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react'
 import { usePlans } from '../chat-state'
 import { markRoutineRunSeen, openBeside, openOverview, selectConversation, selectDiscussion, setConversationInspectorOpen, setRoutinesOpen, useCore, useWireLogShown } from '../core-store'
 import { conversationState } from '../conversation-state'
@@ -59,6 +59,7 @@ export function useConversationPanel(conversation: Conversation | undefined) {
 // One conversation: the whole pane, or, in a split, one of its two columns (pane), whose header
 // says which and closes the column rather than the conversation. A split's inspector is its own.
 export function ConversationView({ id, pane }: { id: string; pane?: ConversationPane & { onClose: () => void } }) {
+  const header = useRef<HTMLElement>(null)
   const paneKey = useShortcutLabel(pane?.index === 1 ? 'focus-right' : 'focus-left')
   const conversation = useCore((state) => state.conversations[id])
   const helperSupported = useHelperSupported(conversation)
@@ -130,7 +131,7 @@ export function ConversationView({ id, pane }: { id: string; pane?: Conversation
     onFocusCapture={pane && !pane.active ? pane.focus : undefined}
     {...dropProps}
   >
-    <header className="detail-header conversation-header">
+    <header ref={header} className="detail-header conversation-header">
       {pane && <button type="button" className="pane-chip" data-active={pane.active} aria-label={[t('ConversationView.paneLabel', { number: pane.index + 1, active: pane.active ? t('ConversationView.active') : '' }), paneKey].filter(Boolean).join(' · ')} data-tooltip={paneKey || undefined} onClick={pane.focus}>{pane.index + 1}</button>}
       <ConversationStatus conversation={conversation} />
       <div className="header-meta">
@@ -177,7 +178,7 @@ export function ConversationView({ id, pane }: { id: string; pane?: Conversation
       </div>
     </header>
     <div className="terminal-body">
-      <ConversationChat conversation={conversation} onHandoff={conversation.discussionId || conversation.parentConversationId ? undefined : openHandoff} />
+      <ConversationChat conversation={conversation} header={header} onHandoff={conversation.discussionId || conversation.parentConversationId ? undefined : openHandoff} />
     </div>
     {dropping && <div className="split-drop" aria-hidden="true"><SplitIcon /><strong>{t('ConversationView.releaseToOpenInARightSplitPane')}</strong></div>}
   </section>

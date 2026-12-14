@@ -97,7 +97,9 @@ export function ChatFind({ state, scope, container, onOpen, loadOlder, hasOlder 
       }
     }
     const bounds = range.getBoundingClientRect()
-    list.scrollTo({ top: list.scrollTop + bounds.top - list.getBoundingClientRect().top - list.clientHeight / 2 + bounds.height / 2 })
+    const footer = Number.parseFloat(getComputedStyle(list).scrollPaddingBottom) || 0
+    const center = (list.clientHeight - footer) / 2
+    list.scrollTo({ top: list.scrollTop + bounds.top - list.getBoundingClientRect().top - center + bounds.height / 2 })
   }, [container])
   const next = useCallback((direction: number) => {
     current.current = nextFindIndex(current.current, direction, matches.current.length)

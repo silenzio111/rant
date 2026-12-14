@@ -4,7 +4,7 @@ import { getLocale, t, tr } from '../i18n'
 import { HelperTurnCost } from './HelperTurnCost'
 import { addQuote } from '../chat-quotes'
 import { focusChatInput } from '../helper-conversations'
-import { Fragment, createContext, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, createContext, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { shallow } from 'zustand/shallow'
 import { agentDescriptor, CODEX_IMAGE_GENERATION, cursorProviderError, isBrowserTool, isPlanApproval, isPreviewTool, chatReferencesIn, parseHandoffMessage, toolImagePath, type AgentKind, type ChatItem, type Conversation, type ConversationStage } from '@antumi/protocol'
 import { ChatBrowserTabs, firstBrowserCall, shouldOpenBrowser, useWatchBrowserTabs } from '../browser-state'
@@ -74,6 +74,10 @@ const PINNED_SLACK = 2
 const AWAY_SLACK = 240
 // A message this close under the top edge already counts as the one in view.
 const IN_VIEW_SLACK = 8
+
+function headerInset(list: HTMLElement): number {
+  return Number.parseFloat(getComputedStyle(list).scrollPaddingTop) || 0
+}
 
 // What a turn sent and received, when the agent counted: "↑ 42k ↓ 6.8k".
 function tokensText(item: Extract<ChatItem, { kind: 'turn' }>): string {
@@ -702,7 +706,7 @@ function Block({ conversationId, block, task, replies, fresh }: { conversationId
 // A conversation whose latest stage runs in chat mode: every stage in order, then the composer.
 // What it does beyond itself comes from the surface it is shown on: a free conversation's own
 // unless another is given, as a task's chat does.
-export function ConversationChat({ conversation, surface, onHandoff, variant = 'full' }: { conversation: Conversation; surface?: ChatSurface; onHandoff?: (agent?: AgentKind) => void; variant?: 'full' | 'compact' }) {
+export function ConversationChat({ conversation, surface, header, onHandoff, variant = 'full' }: { conversation: Conversation; surface?: ChatSurface; header?: RefObject<HTMLElement | null>; onHandoff?: (agent?: AgentKind) => void; variant?: 'full' | 'compact' }) {
   const { id } = conversation
   const initialMessage = useInitialMessages((messages) => messages[id])
   const deliveries = useChatDeliveries((messages) => messages[id] ?? NO_DELIVERIES)
@@ -718,6 +722,8 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
   const [stages, setStages] = useState<ConversationStage[]>([])
   const list = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
+  const footer = useRef<HTMLDivElement>(null)
+  const floating = usePreferences((s) => s.design) === 'apple' && header !== undefined
   const stream = useMemo(() => createChatStream(), [id])
   const pinned = useRef(true)
   const followedTo = useRef<number | null>(null)
@@ -909,9 +915,12 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
   useLayoutEffect(() => {
     const element = list.current
     const body = content.current
-    if (!element || !body || find.open) return
+    const chat = view.current
+    const toolbar = floating ? header?.current : null
+    const dock = floating ? footer.current : null
+    if (!element || !body || !chat) return
     const follow = () => {
-      if (!pinned.current) return
+      if (find.open || !pinned.current) return
       element.scrollTop = element.scrollHeight
       followedTo.current = element.scrollTop
     }
@@ -919,19 +928,42 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
     const observer = new ResizeObserver(follow)
     observer.observe(element)
     observer.observe(body)
-    return () => observer.disconnect()
-  }, [id, find.open])
+    if (!toolbar || !dock) return () => observer.disconnect()
+    let frame = 0
+    const measure = () => {
+      const top = `${toolbar.offsetHeight}px`
+      const bottom = `${dock.offsetHeight}px`
+      if (chat.style.getPropertyValue('--chat-header-inset') === top && chat.style.getPropertyValue('--chat-footer-inset') === bottom) return
+      chat.style.setProperty('--chat-header-inset', top)
+      chat.style.setProperty('--chat-footer-inset', bottom)
+      follow()
+    }
+    measure()
+    const edges = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      // Changing the insets can resize the observed scrollport in WebKit.
+      frame = requestAnimationFrame(measure)
+    })
+    edges.observe(toolbar, { box: 'border-box' })
+    edges.observe(dock, { box: 'border-box' })
+    return () => {
+      observer.disconnect()
+      edges.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [id, find.open, floating, header])
 
   // Scrolls to the nearest of the user's messages above what is in view.
   const previous = () => {
     const element = list.current
     if (!element) return
-    const top = element.scrollTop
+    const inset = floating ? headerInset(element) : 0
+    const top = element.scrollTop + inset
     const above = [...element.querySelectorAll<HTMLElement>('[data-user]')].filter((entry) => entry.offsetTop < top - IN_VIEW_SLACK)
     const target = above.at(-1)
     if (!target) return
     pinned.current = false
-    element.scrollTo({ top: target.offsetTop - IN_VIEW_SLACK, behavior: 'smooth' })
+    element.scrollTo({ top: target.offsetTop - inset - IN_VIEW_SLACK, behavior: 'smooth' })
   }
 
   // Brings a call into view from the working line's list of background work: opens the fold that
@@ -960,7 +992,8 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
     const target = element?.querySelector<HTMLElement>(`[data-entry-key="${CSS.escape(key)}"]`)
     if (!element || !target) return
     pinned.current = false
-    element.scrollTo({ top: target.offsetTop - IN_VIEW_SLACK, behavior: 'smooth' })
+    const inset = floating ? headerInset(element) : 0
+    element.scrollTo({ top: target.offsetTop - inset - IN_VIEW_SLACK, behavior: 'smooth' })
     target.dataset.flash = ''
     setTimeout(() => delete target.dataset.flash, 1500)
   }
@@ -1052,7 +1085,7 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
     <JumpToEntry.Provider value={jumpTo}>
     <ChatMessageRelay.Provider value={beginRelay}>
     <ChatStream.Provider value={stream}>
-    <div className="chat-view" data-variant={variant} data-conversation-id={id} ref={view} data-searching={find.searching || undefined} data-width={width} {...typeface}>
+    <div className="chat-view" data-variant={variant} data-conversation-id={id} ref={view} data-searching={find.searching || undefined} data-floating={floating || undefined} data-width={width} {...typeface}>
       {variant !== 'compact' && <ChatFind key={id} state={find} scope={view} container={list} onOpen={findOpened} hasOlder={Boolean(page?.before)} loadOlder={loadOlder} />}
       <div
         className="chat-list"
@@ -1124,8 +1157,10 @@ export function ConversationChat({ conversation, surface, onHandoff, variant = '
           >{tr('ConversationChat.jumpToLatest', { value1: <ArrowDownIcon /> })}</button>
         )}
       </div>
-      <ProjectRunNotice conversationId={conversation.id} />
-      <ChatDock compact={variant === 'compact'} conversation={conversation} state={state} pending={pending} tools={tools} finishedCalls={finishedCalls} onPrevious={previous} sent={sent} onJump={jump} waiting={<DelegationRequests conversation={conversation} />} />
+      <div ref={footer} className="chat-footer">
+        <ProjectRunNotice conversationId={conversation.id} />
+        <ChatDock compact={variant === 'compact'} conversation={conversation} state={state} pending={pending} tools={tools} finishedCalls={finishedCalls} onPrevious={previous} sent={sent} onJump={jump} waiting={<DelegationRequests conversation={conversation} />} />
+      </div>
       {variant !== 'compact' && <SelectionComment
         conversationId={id}
         container={list}

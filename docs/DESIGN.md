@@ -103,7 +103,7 @@ Antumi 是内容优先的 Agent 工作台：会话、代码、diff 和 Agent 的
 - 用 SF Pro 系统字体（中文 PingFang SC），正文 13px、小字 11px，不低于 10px；代码用 SF Mono / Menlo。控件按 macOS 桌面尺寸：默认 28px、最小 20px，6px 圆角；主按钮实色、次按钮描边、破坏性动作红色。
 - 分段控件是一段浮起的白色（深色为 `#48484A`）选中段；开关、复选框、单选、滑块和键盘焦点环使用系统强调蓝；标签页用同样的浮起选中段。
 - 只有功能层（侧栏、工具栏、状态栏、菜单、对话框、浮层）使用半透明材质和背景模糊；内容层（卡片、聊天、代码）保持不透明。WebView 提供减少透明度设置时退回不透明背景，增加对比度时加深文字和分隔线。
-- 侧栏是两级的 macOS 源列表：选中的会话和页面用系统蓝实底白字，图标只在导航入口使用强调色。聊天输入是 12px 圆角的浮起输入卡，发送键是唯一的实色动作。
+- 侧栏是两级的 macOS 源列表：选中的会话和页面用系统蓝实底白字，图标只在导航入口使用强调色。会话页的标题栏和输入卡采用悬浮玻璃，顶部图标按钮共用一层底色，发送键使用实色强调。正文可以从玻璃后滚过，首尾消息和跳转目标留在可读区域内。
 - 布局、信息密度、侧栏和检查器结构不动，仍是桌面版 Rant。
 
 规则只写在 [`styles/10-apple.css`](../packages/desktop/src/renderer/src/styles/10-apple.css)，根选择器是 `[data-design='apple']`。选择随偏好保存。取值依据 HIG 的 macOS 默认字号（`typography.md › macOS built-in text styles`）、控件尺寸（`accessibility.md › Mobility`）、按钮层级（`buttons.md › Style`）、功能层材质（`materials.md › Liquid Glass`、`liquid-glass.md › The two layers`）和两级侧栏（`sidebars.md › Best practices`）。HIG 建议 App 不另设外观开关；Rant 保留全局的浅色/深色/跟随系统设置，Apple Design 在两种外观下都完整定义。

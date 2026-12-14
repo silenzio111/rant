@@ -612,6 +612,7 @@
 
 /* Below the list: the project's changes, what waits on the user, and the composer. Only the
    input itself is boxed, so the dock reads as part of the conversation. */
+.chat-footer { display: contents; }
 .chat-dock {
   display: flex;
   flex-direction: column;

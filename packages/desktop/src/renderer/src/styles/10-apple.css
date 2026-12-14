@@ -54,6 +54,9 @@
   /* Content depth comes from surface lightness; shadows only lift the functional layer. */
   --shadow: 0 1px 2px light-dark(rgb(0 0 0 / 6%), transparent);
   --shadow-float: 0 10px 30px light-dark(rgb(0 0 0 / 18%), rgb(0 0 0 / 45%));
+  --apple-glass-rim: light-dark(color-mix(in srgb, var(--accent-text) 64%, transparent), color-mix(in srgb, var(--accent-text) 14%, transparent));
+  --apple-glass-wash: light-dark(color-mix(in srgb, var(--accent-text) 24%, transparent), color-mix(in srgb, var(--accent-text) 6%, transparent));
+  --apple-glass-shadow: 0 4px 16px light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 34%));
 
   /* SF Pro is the macOS system font; SF Mono is the developer tool face, Menlo the always-present
      fallback. PingFang and YaHei keep Chinese in the platform's own face. */
@@ -471,6 +474,63 @@
   font-size: 11px;
 }
 
+/* The conversation keeps its toolbar and composer in flow. Only the scrollport extends behind them. */
+:root[data-design='apple'] .conversation-view > .conversation-header {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  min-height: 44px;
+  margin-inline: 0;
+  padding: 5px 12px;
+}
+:root[data-design='apple'] .conversation-header > .toolbar {
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+}
+:root[data-design='apple'] .conversation-header > .toolbar .tool-button[aria-pressed='true'] {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+:root[data-design='apple'] .chat-view[data-floating] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+:root[data-design='apple'] .chat-view[data-floating] > .chat-find {
+  grid-area: 1 / 1;
+}
+:root[data-design='apple'] .chat-view[data-floating] > .chat-list {
+  grid-area: 2 / 1 / 4 / 2;
+  padding-bottom: calc(var(--chat-footer-inset, 0px) + 16px);
+  scroll-padding-bottom: var(--chat-footer-inset, 0px);
+  mask-image: none;
+  animation: none;
+}
+:root[data-design='apple'] .chat-view[data-floating]:not(:has(> .chat-find)) > .chat-list {
+  margin-top: calc(-1 * var(--chat-header-inset, 0px));
+  padding-top: calc(var(--chat-header-inset, 0px) + 8px);
+  scroll-padding-top: var(--chat-header-inset, 0px);
+}
+:root[data-design='apple'] .chat-view[data-floating] > .chat-list > .chat-latest {
+  bottom: calc(var(--chat-footer-inset, 0px) + 8px);
+  align-self: flex-end;
+  margin-left: auto;
+}
+:root[data-design='apple'] .chat-view[data-floating] > .chat-footer {
+  grid-area: 3 / 1;
+  display: block;
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+:root[data-design='apple'] .chat-view[data-floating] .chat-footer :is(.project-run-notice, .chat-dock > :not(.chat-dock-composer), .chat-input-card) {
+  pointer-events: auto;
+}
+
 /* Grouped content sits on elevated surfaces with a hairline and one soft shadow. Cards are the
    content layer, so they never take the material. */
 :root[data-design='apple'] :is(.settings-card, .task-card, .usage-card, .maintenance-card, .agent-card, .squad-card, .browser-site-card, .chat-quote-card, .chat-subagent-card, .markdown-community-card, .pet-style-card, .pg-card, .update-card, .wallpaper-card, .overview-panel, .dashboard-panel, .dashboard-kpi, .todo-group, .inbox-list, .task-board-column) {
@@ -615,6 +675,41 @@
 :root[data-design='apple'] .chat-input-card[data-awaiting] {
   border-color: var(--warning);
   background: color-mix(in srgb, var(--warning) 6%, var(--surface-elevated));
+}
+:root[data-design='apple'] :is(.conversation-view > .conversation-header, .chat-view[data-floating] .chat-input-card) {
+  border: 0.5px solid var(--border-2);
+  border-radius: calc(var(--radius-lg) + 4px);
+  background: var(--surface-elevated);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 1px 0 var(--apple-glass-rim), var(--apple-glass-shadow);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  :root[data-design='apple'] :is(.conversation-view > .conversation-header, .chat-view[data-floating] .chat-input-card) {
+    background: linear-gradient(var(--apple-glass-wash), transparent 55%), color-mix(in srgb, var(--surface-elevated) 78%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.25);
+    backdrop-filter: blur(16px) saturate(1.25);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-design='apple'] :is(.conversation-view > .conversation-header, .chat-view[data-floating] .chat-input-card) {
+    background: var(--surface-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+:root[data-design='apple'] .chat-view[data-floating] .chat-input-card:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus), var(--apple-glass-shadow);
+}
+:root[data-design='apple'] .chat-view[data-floating] .chat-input-card[data-working] {
+  border-color: color-mix(in srgb, var(--status-running) 45%, var(--border));
+}
+:root[data-design='apple'] .chat-view[data-floating] .chat-input-card[data-awaiting] {
+  border-color: var(--warning);
+}
+:root[data-design='apple'] .chat-view[data-floating] .chat-input-card[data-working]::before {
+  content: none;
 }
 /* The send control is the composer's one prominent action, tinted with the system accent. */
 :root[data-design='apple'] .chat-input-button {
