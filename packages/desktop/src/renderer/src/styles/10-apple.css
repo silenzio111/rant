@@ -633,7 +633,7 @@
   flex-shrink: 0;
   pointer-events: none;
 }
-:root[data-design='apple'] .chat-view[data-floating] .chat-footer :is(.project-run-notice, .chat-dock > :not(.chat-dock-composer), .chat-input-card) {
+:root[data-design='apple'] .chat-view[data-floating] .chat-footer :is(.project-run-notice, .chat-dock > :not(.chat-dock-composer), .chat-dock-composer > .chat-queue, .chat-input-card) {
   pointer-events: auto;
 }
 
