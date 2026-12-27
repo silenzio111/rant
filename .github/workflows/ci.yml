@@ -28,3 +28,49 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm --filter @antumi/desktop run build:tauri
+
+  build-macos:
+    needs: verify
+    name: Build macOS ${{ matrix.arch }} installer
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            target: aarch64-apple-darwin
+            runner: macos-15
+          - arch: x64
+            target: x86_64-apple-darwin
+            runner: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - name: Set up Rust
+        run: |
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          fi
+          export PATH="$HOME/.cargo/bin:$PATH"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add "${{ matrix.target }}"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm dist:mac
+        env:
+          RANT_UPDATE_REPO: ${{ github.repository }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rant-macos-${{ matrix.arch }}
+          path: packages/desktop-tauri/src-tauri/target/release/bundle/dmg/Rant_*.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
